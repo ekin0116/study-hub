@@ -307,7 +307,7 @@ function renderUploadTab() {
       <div class="field">
         <label for="upLang">${escapeHtml(t("admin.lessonLanguage", {}, uiLang))}</label>
         <select id="upLang">
-          ${["en", "fil", "ap", "en-fil", "zh", "zh-en"]
+          ${["en", "fil", "en-fil", "zh", "zh-en"]
             .map((code) => `<option value="${code}" ${d.language === code ? "selected" : ""}>${escapeHtml(t(`lessonLanguages.${code}`, {}, uiLang))}</option>`)
             .join("")}
         </select>
