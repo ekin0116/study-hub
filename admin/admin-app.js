@@ -1,6 +1,6 @@
 /**
  * Study Hub v0.5.0 — Private Parent / Admin Console (Part 1 of 2)
- * Holds scoped GitHub fine-grained PAT strictly in local device storage.
+ * Includes zero-padded filename/ID suggester and frontmatter auto-fill.
  */
 
 import {
@@ -33,6 +33,141 @@ import {
 import { validateLessonMarkdown } from "../core/markdown-parser.js";
 import { escapeHtml } from "../core/exports.js";
 
+const SUBJECT_CODE_MAP = Object.freeze({
+  science: "sci",
+  "araling-panlipunan": "ap",
+  filipino: "fil",
+  english: "eng",
+  chinese: "zh",
+  mandarin: "zh",
+  math: "math",
+  mathematics: "math"
+});
+
+const CHINESE_NUM_MAP = Object.freeze({
+  "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+  "六": 6, "七": 7, "八": 8, "九": 9, "十": 10
+});
+
+function pad2(num) {
+  const n = Number(num);
+  if (!Number.isFinite(n) || n < 0) return String(num);
+  return n < 10 ? `0${Math.floor(n)}` : String(Math.floor(n));
+}
+
+function slugify(str) {
+  return String(str || "")
+    .replace(/['’]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function padStandaloneDigits(slugText) {
+  return String(slugText || "").replace(/\b(\d)\b/g, "0$1");
+}
+
+function buildBookGradePrefix(levelId, subject, book) {
+  const subSlug = slugify(subject) || "gen";
+  const subCode = SUBJECT_CODE_MAP[subSlug] || subSlug.slice(0, 3);
+
+  const rawBookWords = String(book || "")
+    .replace(/['’]/g, "")
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean);
+
+  const skipWords = new Set(["of", "the", "and", "in", "for", "to", "grade"]);
+  const subWords = new Set(subSlug.split("-"));
+
+  let bookCode = "";
+  let bookGradeNum = "";
+
+  for (const w of rawBookWords) {
+    const low = w.toLowerCase();
+    if (/^\d+$/.test(low)) {
+      bookGradeNum = pad2(Number(low));
+      continue;
+    }
+    if (skipWords.has(low) || subWords.has(low)) continue;
+    bookCode += low[0];
+  }
+
+  let levelCode = bookGradeNum;
+  if (!levelCode) {
+    const lvMatch = String(levelId || "").match(/(\d+)/);
+    if (lvMatch) levelCode = pad2(Number(lvMatch[1]));
+    else if (levelId === "college") levelCode = "col";
+    else if (levelId === "quiz-bee") levelCode = "qb";
+  }
+
+  return `${subCode}${bookCode}${levelCode}`.replace(/[^a-z0-9]/g, "") || "lesson";
+}
+
+function parseZhOrArabicNum(token) {
+  if (!token) return null;
+  if (/^\d+$/.test(token)) return Number(token);
+  if (CHINESE_NUM_MAP[token]) return CHINESE_NUM_MAP[token];
+  return null;
+}
+
+function buildLessonTopicPart(title) {
+  let text = String(title || "").trim();
+  if (!text) return "new-lesson";
+
+  const tags = [];
+
+  const unitMatch = text.match(/\b(?:unit|yunit|module|mod|quarter|q)\s*(\d+)\b/i);
+  if (unitMatch) {
+    const label = unitMatch[0].toLowerCase().startsWith("m")
+      ? "m"
+      : unitMatch[0].toLowerCase().startsWith("q")
+      ? "q"
+      : "u";
+    tags.push(`${label}${pad2(Number(unitMatch[1]))}`);
+  }
+
+  const chMatch = text.match(/\b(?:chapter|ch|kabanata)\s*(\d+)\b/i);
+  if (chMatch) {
+    tags.push(`ch${pad2(Number(chMatch[1]))}`);
+  }
+
+  const lsArabic = text.match(/\b(?:lesson|l|aralin)\s*(\d+)\b/i);
+  const lsZh = text.match(/第\s*([0-9一二三四五六七八九十]+)\s*[课課]/);
+  if (lsArabic) {
+    tags.push(`l${pad2(Number(lsArabic[1]))}`);
+  } else if (lsZh) {
+    const num = parseZhOrArabicNum(lsZh[1]);
+    if (num !== null) tags.push(`l${pad2(num)}`);
+  }
+
+  // Prefer the specific topic after "Lesson X:" or "Aralin X:" if present
+  const afterLesson = text.match(/\b(?:lesson|l|aralin)\s*\d+\s*[:.\-–—]\s*(.+)$/i);
+  let topicRaw = afterLesson ? afterLesson[1] : text;
+  if (!afterLesson) {
+    topicRaw = topicRaw
+      .replace(/^(?:chapter|ch|kabanata|unit|yunit|module|mod)\s*\d+\s*[:.,\-–—]?\s*/i, "")
+      .replace(/^第\s*[0-9一二三四五六七八九十]+\s*[课課章]\s*[:：.\-–—]?\s*/, "");
+  }
+
+  let topicSlug = padStandaloneDigits(slugify(topicRaw));
+  if (!topicSlug) topicSlug = "lesson";
+
+  return [...tags, topicSlug].join("-");
+}
+
+export function buildSuggestedLessonSlug(draft) {
+  const prefix = buildBookGradePrefix(draft.levelId, draft.subject, draft.book);
+  const topicPart = buildLessonTopicPart(draft.title);
+  return `${prefix}-${topicPart}`;
+}
+
+export function buildSuggestedRepoPath(draft) {
+  const folder = slugify(draft.levelId) || "general";
+  const filenameSlug = buildSuggestedLessonSlug(draft);
+  return `library/lessons/${folder}/${filenameSlug}.md`;
+}
+
 const adminState = {
   activeTab: "github",
   catalog: { schemaVersion: 1, levels: [], lessons: [] },
@@ -43,23 +178,16 @@ const adminState = {
   uploadDraft: {
     levelId: "grade-5",
     subject: "Science",
-    book: "Science Links 5",
-    term: "Quarter 1",
+    book: "Science A Closer Look 5",
+    term: "Quarter 2",
     title: "",
     language: "en",
-    path: "library/lessons/grade-5/new-lesson.md",
+    path: "library/lessons/grade-5/sciacl05-new-lesson.md",
+    pathManuallyEdited: false,
     markdown: "",
     validation: null
   }
 };
-
-function slugify(str) {
-  return String(str || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "general";
-}
 
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(String(str ?? ""));
@@ -170,7 +298,7 @@ async function syncFromLocalOrGithub() {
       }
       return;
     } catch {
-      // Fallback to relative static files if token not yet verified
+      // Fallback to relative static files
     }
   }
 
@@ -188,6 +316,39 @@ async function syncFromLocalOrGithub() {
     if (metaRes?.ok) adminState.appMeta = cacheAppIdentity(await metaRes.json());
   } catch {
     // Ignore offline fallback error
+  }
+}
+
+/**
+ * Private Parent / Admin Console (Part 2 of 2)
+ */
+
+function applyFrontmatterToDraft(meta) {
+  if (!meta) return;
+  const d = adminState.uploadDraft;
+  const levels = adminState.catalog.levels || [];
+
+  if (meta.levelId && levels.some((l) => l.id === meta.levelId)) {
+    d.levelId = meta.levelId;
+  } else if (meta.level) {
+    const byName = levels.find((l) => l.name.toLowerCase() === meta.level.toLowerCase());
+    if (byName) d.levelId = byName.id;
+  }
+  if (meta.subject) d.subject = meta.subject;
+  if (meta.book) d.book = meta.book;
+  if (meta.term) d.term = meta.term;
+  if (meta.lessonTitle && meta.lessonTitle !== "Untitled Lesson") {
+    d.title = meta.lessonTitle;
+  }
+  if (meta.language) {
+    const langLow = String(meta.language).toLowerCase();
+    const cleanLang = langLow === "ap" ? "fil" : langLow;
+    if (["en", "fil", "en-fil", "zh", "zh-en"].includes(cleanLang)) {
+      d.language = cleanLang;
+    }
+  }
+  if (!d.pathManuallyEdited) {
+    d.path = buildSuggestedRepoPath(d);
   }
 }
 
@@ -230,6 +391,12 @@ function renderAdminTopbar() {
 function renderGithubTab() {
   const uiLang = getActiveUiLanguage();
   const cfg = getAdminGithubConfig();
+  const noticeCls =
+    adminState.statusKind === "success"
+      ? "notice-success"
+      : adminState.statusKind === "error"
+      ? "notice-error"
+      : "";
   return `
     <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.githubSectionTitle", {}, uiLang))}</h2>
     <div class="three-col-grid">
@@ -255,7 +422,7 @@ function renderGithubTab() {
       <button type="button" class="btn" id="ghTestBtn">${escapeHtml(t("admin.testConnection", {}, uiLang))}</button>
       <button type="button" class="btn btn-danger" id="ghClearTokenBtn">${escapeHtml(t("admin.clearToken", {}, uiLang))}</button>
     </div>
-    <div id="ghFeedbackBox" class="notice ${adminState.statusMsg ? "" : "hidden"}" style="margin-top:12px;">${escapeHtml(adminState.statusMsg)}</div>
+    <div id="ghFeedbackBox" class="notice ${noticeCls} ${adminState.statusMsg ? "" : "hidden"}" style="margin-top:12px;">${escapeHtml(adminState.statusMsg)}</div>
   `;
 }
 
@@ -302,7 +469,7 @@ function renderUploadTab() {
       </div>
       <div class="field">
         <label for="upTitle">${escapeHtml(t("admin.lessonTitle", {}, uiLang))}</label>
-        <input type="text" id="upTitle" value="${escapeHtml(d.title)}" placeholder="Lesson title">
+        <input type="text" id="upTitle" value="${escapeHtml(d.title)}" placeholder="Chapter 8, Lesson 1: Earth's Landforms">
       </div>
       <div class="field">
         <label for="upLang">${escapeHtml(t("admin.lessonLanguage", {}, uiLang))}</label>
@@ -316,7 +483,10 @@ function renderUploadTab() {
 
     <div class="field">
       <label for="upPath">${escapeHtml(t("admin.filePath", {}, uiLang))}</label>
-      <input type="text" id="upPath" class="mono" value="${escapeHtml(d.path)}">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" id="upPath" class="mono" value="${escapeHtml(d.path)}">
+        <button type="button" class="btn btn-sm" id="upRegenPathBtn" style="white-space:nowrap;">↻ Auto</button>
+      </div>
     </div>
 
     <div class="action-bar" style="margin-bottom:10px;">
@@ -337,10 +507,6 @@ function renderUploadTab() {
     </div>
   `;
 }
-
-/**
- * Private Parent / Admin Console (Part 2 of 2: Taxonomy, Custom Types, Identity, & Events)
- */
 
 function renderTaxonomyTab() {
   const uiLang = getActiveUiLanguage();
@@ -538,6 +704,14 @@ function openAdminAboutModal() {
   root.classList.remove("hidden");
 }
 
+function syncPathInputIfAuto() {
+  const d = adminState.uploadDraft;
+  if (d.pathManuallyEdited) return;
+  d.path = buildSuggestedRepoPath(d);
+  const pathInput = document.getElementById("upPath");
+  if (pathInput) pathInput.value = d.path;
+}
+
 function bindAdminEvents() {
   document.getElementById("adminThemeSelect").addEventListener("change", (e) => {
     const prefs = updateDevicePreferences({ theme: e.target.value });
@@ -569,16 +743,21 @@ function bindAdminEvents() {
 
   stage.addEventListener("input", (e) => {
     const d = adminState.uploadDraft;
-    if (e.target.id === "upSubject") d.subject = e.target.value;
-    else if (e.target.id === "upBook") d.book = e.target.value;
-    else if (e.target.id === "upTerm") d.term = e.target.value;
-    else if (e.target.id === "upTitle") {
+    if (e.target.id === "upSubject") {
+      d.subject = e.target.value;
+      syncPathInputIfAuto();
+    } else if (e.target.id === "upBook") {
+      d.book = e.target.value;
+      syncPathInputIfAuto();
+    } else if (e.target.id === "upTerm") {
+      d.term = e.target.value;
+    } else if (e.target.id === "upTitle") {
       d.title = e.target.value;
-      d.path = `library/lessons/${d.levelId}/${slugify(d.title)}.md`;
-      const pathInput = document.getElementById("upPath");
-      if (pathInput) pathInput.value = d.path;
-    } else if (e.target.id === "upPath") d.path = e.target.value;
-    else if (e.target.id === "upMarkdown") {
+      syncPathInputIfAuto();
+    } else if (e.target.id === "upPath") {
+      d.path = e.target.value;
+      d.pathManuallyEdited = true;
+    } else if (e.target.id === "upMarkdown") {
       d.markdown = e.target.value;
       d.validation = null;
     } else if (e.target.dataset.lessonTermId) {
@@ -591,7 +770,7 @@ function bindAdminEvents() {
     const d = adminState.uploadDraft;
     if (e.target.id === "upLevel") {
       d.levelId = e.target.value;
-      d.path = `library/lessons/${d.levelId}/${slugify(d.title || "lesson")}.md`;
+      syncPathInputIfAuto();
       renderAdminActiveTab();
     } else if (e.target.id === "upLang") {
       d.language = e.target.value;
@@ -599,11 +778,15 @@ function bindAdminEvents() {
       const file = e.target.files?.[0];
       if (!file) return;
       d.markdown = await file.text();
+      d.pathManuallyEdited = false;
+      d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      if (d.validation.parsed?.meta) {
+        applyFrontmatterToDraft(d.validation.parsed.meta);
+      }
       if (!d.title) {
         d.title = file.name.replace(/\.md$/i, "");
+        d.path = buildSuggestedRepoPath(d);
       }
-      d.path = `library/lessons/${d.levelId}/${slugify(d.title)}.md`;
-      d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
       renderAdminActiveTab();
     }
   });
@@ -637,17 +820,21 @@ function bindAdminEvents() {
         await githubGetFile("library/catalog.json");
         await syncFromLocalOrGithub();
         setAdminStatus(t("admin.connectionOk", {}, uiLang), "success");
-      } catch {
-        setAdminStatus(t("admin.connectionFail", {}, uiLang), "error");
+      } catch (err) {
+        setAdminStatus(`${t("admin.connectionFail", {}, uiLang)} (${err.message})`, "error");
       }
+      renderAdminActiveTab();
+    } else if (btn.id === "upRegenPathBtn") {
+      adminState.uploadDraft.pathManuallyEdited = false;
+      adminState.uploadDraft.path = buildSuggestedRepoPath(adminState.uploadDraft);
       renderAdminActiveTab();
     } else if (btn.id === "upChooseFileBtn") {
       document.getElementById("upFileInput").click();
     } else if (btn.id === "upValidateBtn") {
       const d = adminState.uploadDraft;
       d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
-      if (d.validation.parsed?.meta?.lessonTitle && !d.title) {
-        d.title = d.validation.parsed.meta.lessonTitle;
+      if (d.validation.parsed?.meta) {
+        applyFrontmatterToDraft(d.validation.parsed.meta);
       }
       renderAdminActiveTab();
     } else if (btn.id === "upCommitBtn") {
@@ -660,7 +847,8 @@ function bindAdminEvents() {
           return;
         }
         const levelObj = (adminState.catalog.levels || []).find((l) => l.id === d.levelId);
-        const lessonId = val.parsed.meta.lessonId || slugify(`${d.levelId}-${d.subject}-${d.title}`);
+        const hasExplicitId = /^id:\s*\S+/m.test(d.markdown);
+        const lessonId = hasExplicitId ? val.parsed.meta.lessonId : buildSuggestedLessonSlug(d);
         const cleanTitle = d.title.trim() || val.parsed.meta.lessonTitle;
 
         await githubPutFile(d.path.trim(), d.markdown, `Upload lesson: ${cleanTitle}`);
@@ -671,9 +859,9 @@ function bindAdminEvents() {
           title: cleanTitle,
           levelId: d.levelId,
           level: levelObj?.name || d.levelId,
-          subjectId: slugify(d.subject),
+          subjectId: slugify(d.subject) || "general",
           subject: d.subject.trim() || "General",
-          bookId: slugify(d.book),
+          bookId: slugify(d.book) || "general",
           book: d.book.trim() || "General",
           term: d.term.trim(),
           language: d.language,
