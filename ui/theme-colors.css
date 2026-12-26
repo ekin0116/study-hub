@@ -1,0 +1,329 @@
+/**
+ * UI Tweaking File (2): Theme & Colors
+ * Supports:
+ *   - System (follows OS prefers-color-scheme when data-theme="system" or unset)
+ *   - Light (data-theme="light")
+ *   - Dark (data-theme="dark")
+ *   - Warm Paper reading tone (data-theme="warm")
+ *   - Crisp White-Page Print & Export colors (@media print and .export-surface)
+ */
+
+:root,
+:root[data-theme="system"],
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-app: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-muted: #eef2f7;
+  --bg-hover: #e6ecf5;
+  --bg-input: #ffffff;
+  --bg-backdrop: rgba(15, 23, 42, 0.45);
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  /* Borders & Focus */
+  --border-subtle: #dbe3ee;
+  --border-strong: #94a3b8;
+  --focus-ring: #2563eb;
+
+  /* Brand & Primary Accent */
+  --accent-primary: #1d4ed8;
+  --accent-primary-hover: #1e40af;
+  --accent-soft: #dbeafe;
+  --accent-soft-text: #1e3a8a;
+  --accent-contrast: #ffffff;
+
+  /* Secondary / Neutral Accent */
+  --secondary-bg: #e2e8f0;
+  --secondary-hover: #cbd5e1;
+  --secondary-text: #0f172a;
+
+  /* Semantic Status */
+  --success-bg: #ecfdf5;
+  --success-border: #6ee7b7;
+  --success-text: #065f46;
+
+  --error-bg: #fef2f2;
+  --error-border: #fca5a5;
+  --error-text: #991b1b;
+
+  --warning-bg: #fffbeb;
+  --warning-border: #fcd34d;
+  --warning-text: #92400e;
+
+  --info-bg: #eff6ff;
+  --info-border: #93c5fd;
+  --info-text: #1e40af;
+
+  /* Competition Difficulty Badges */
+  --diff-easy-bg: #dcfce7;
+  --diff-easy-text: #166534;
+  --diff-avg-bg: #fef3c7;
+  --diff-avg-text: #92400e;
+  --diff-hard-bg: #fee2e2;
+  --diff-hard-text: #991b1b;
+
+  /* Study & Quiz Specific */
+  --highlight-target-bg: #fef08a;
+  --highlight-target-text: #713f12;
+  --tian-zi-ge-border: #475569;
+  --tian-zi-ge-guide: #cbd5e1;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --modal-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+/* System Automatic Dark Mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]),
+  :root[data-theme="system"] {
+    color-scheme: dark;
+
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-surface-elevated: #1e293b;
+    --bg-surface-muted: #1f2937;
+    --bg-hover: #293548;
+    --bg-input: #0f172a;
+    --bg-backdrop: rgba(2, 6, 23, 0.72);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-inverse: #0f172a;
+
+    --border-subtle: #283548;
+    --border-strong: #475569;
+    --focus-ring: #60a5fa;
+
+    --accent-primary: #3b82f6;
+    --accent-primary-hover: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --accent-soft-text: #bfdbfe;
+    --accent-contrast: #ffffff;
+
+    --secondary-bg: #283548;
+    --secondary-hover: #334155;
+    --secondary-text: #f1f5f9;
+
+    --success-bg: #052e22;
+    --success-border: #10b981;
+    --success-text: #6ee7b7;
+
+    --error-bg: #3b0d11;
+    --error-border: #ef4444;
+    --error-text: #fca5a5;
+
+    --warning-bg: #3b2606;
+    --warning-border: #f59e0b;
+    --warning-text: #fcd34d;
+
+    --info-bg: #0f2547;
+    --info-border: #3b82f6;
+    --info-text: #93c5fd;
+
+    --diff-easy-bg: #064e3b;
+    --diff-easy-text: #a7f3d0;
+    --diff-avg-bg: #451a03;
+    --diff-avg-text: #fde68a;
+    --diff-hard-bg: #450a0a;
+    --diff-hard-text: #fecaca;
+
+    --highlight-target-bg: #713f12;
+    --highlight-target-text: #fef08a;
+    --tian-zi-ge-border: #94a3b8;
+    --tian-zi-ge-guide: #475569;
+    --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --modal-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* Explicit Dark Mode */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #0b1120;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #1e293b;
+  --bg-surface-muted: #1f2937;
+  --bg-hover: #293548;
+  --bg-input: #0f172a;
+  --bg-backdrop: rgba(2, 6, 23, 0.72);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
+
+  --border-subtle: #283548;
+  --border-strong: #475569;
+  --focus-ring: #60a5fa;
+
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #60a5fa;
+  --accent-soft: #1e3a5f;
+  --accent-soft-text: #bfdbfe;
+  --accent-contrast: #ffffff;
+
+  --secondary-bg: #283548;
+  --secondary-hover: #334155;
+  --secondary-text: #f1f5f9;
+
+  --success-bg: #052e22;
+  --success-border: #10b981;
+  --success-text: #6ee7b7;
+
+  --error-bg: #3b0d11;
+  --error-border: #ef4444;
+  --error-text: #fca5a5;
+
+  --warning-bg: #3b2606;
+  --warning-border: #f59e0b;
+  --warning-text: #fcd34d;
+
+  --info-bg: #0f2547;
+  --info-border: #3b82f6;
+  --info-text: #93c5fd;
+
+  --diff-easy-bg: #064e3b;
+  --diff-easy-text: #a7f3d0;
+  --diff-avg-bg: #451a03;
+  --diff-avg-text: #fde68a;
+  --diff-hard-bg: #450a0a;
+  --diff-hard-text: #fecaca;
+
+  --highlight-target-bg: #713f12;
+  --highlight-target-text: #fef08a;
+  --tian-zi-ge-border: #94a3b8;
+  --tian-zi-ge-guide: #475569;
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --modal-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+/* Warm Paper Reading Tone */
+:root[data-theme="warm"] {
+  color-scheme: light;
+
+  --bg-app: #f4efe6;
+  --bg-surface: #fbf7ef;
+  --bg-surface-elevated: #fffdf8;
+  --bg-surface-muted: #efe7d8;
+  --bg-hover: #e7dcc7;
+  --bg-input: #fffdf9;
+  --bg-backdrop: rgba(45, 34, 20, 0.45);
+
+  --text-primary: #2c2419;
+  --text-secondary: #4e4232;
+  --text-muted: #786a56;
+  --text-inverse: #fffdf8;
+
+  --border-subtle: #dfd4c0;
+  --border-strong: #b4a287;
+  --focus-ring: #9a5b13;
+
+  --accent-primary: #9a5b13;
+  --accent-primary-hover: #7c470c;
+  --accent-soft: #f3e2c7;
+  --accent-soft-text: #6b3c08;
+  --accent-contrast: #fffdf8;
+
+  --secondary-bg: #e8decb;
+  --secondary-hover: #dccdb2;
+  --secondary-text: #2c2419;
+
+  --success-bg: #edf5ea;
+  --success-border: #76a86d;
+  --success-text: #225420;
+
+  --error-bg: #fbecec;
+  --error-border: #d98282;
+  --error-text: #852222;
+
+  --warning-bg: #fdf4dc;
+  --warning-border: #d4a644;
+  --warning-text: #734c09;
+
+  --info-bg: #edf3f7;
+  --info-border: #7fa7c4;
+  --info-text: #1c4c6b;
+
+  --diff-easy-bg: #e2f0dd;
+  --diff-easy-text: #225420;
+  --diff-avg-bg: #f8ecc9;
+  --diff-avg-text: #734c09;
+  --diff-hard-bg: #f6dada;
+  --diff-hard-text: #852222;
+
+  --highlight-target-bg: #f7df94;
+  --highlight-target-text: #472e04;
+  --tian-zi-ge-border: #5c4f3d;
+  --tian-zi-ge-guide: #d4c6ae;
+  --card-shadow: 0 1px 3px rgba(66, 48, 22, 0.08);
+  --modal-shadow: 0 18px 40px rgba(45, 34, 20, 0.2);
+}
+
+/* Crisp White-Page Print & Export Surface Override (Active even in Dark or Warm UI modes) */
+.export-surface,
+[data-export-surface="true"] {
+  color-scheme: light;
+  --bg-app: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-muted: #f8fafc;
+  --text-primary: #111827;
+  --text-secondary: #1f2937;
+  --text-muted: #4b5563;
+  --border-subtle: #d1d5db;
+  --border-strong: #374151;
+  --accent-primary: #111827;
+  --accent-soft: #f3f4f6;
+  --accent-soft-text: #111827;
+  --success-bg: #f0fdf4;
+  --success-border: #16a34a;
+  --success-text: #14532d;
+  --error-bg: #fef2f2;
+  --error-border: #dc2626;
+  --error-text: #7f1d1d;
+  --highlight-target-bg: #fef08a;
+  --highlight-target-text: #111827;
+  --tian-zi-ge-border: #111827;
+  --tian-zi-ge-guide: #9ca3af;
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light !important;
+    --bg-app: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-surface-elevated: #ffffff !important;
+    --bg-surface-muted: #f8fafc !important;
+    --text-primary: #000000 !important;
+    --text-secondary: #111827 !important;
+    --text-muted: #374151 !important;
+    --border-subtle: #cbd5e1 !important;
+    --border-strong: #111827 !important;
+    --accent-primary: #000000 !important;
+    --accent-soft: #f3f4f6 !important;
+    --accent-soft-text: #000000 !important;
+    --highlight-target-bg: #fef08a !important;
+    --highlight-target-text: #000000 !important;
+    --tian-zi-ge-border: #000000 !important;
+    --tian-zi-ge-guide: #9ca3af !important;
+    --card-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
