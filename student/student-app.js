@@ -1520,7 +1520,7 @@ function bindStudentEvents() {
     }
   });
 
-stage.addEventListener("click", async (e) => {
+  stage.addEventListener("click", async (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
     const id = btn.id;
@@ -1627,13 +1627,6 @@ stage.addEventListener("click", async (e) => {
       }
     } catch (err) {
       alert(err?.message || String(err));
-    }
-  });
-      downloadBlob(blob, `study-hub-${state.exportCfg.docType}.docx`);
-    } else if (id === "expSharePngBtn") {
-      await shareOrDownloadPngCards(state.exportCfg.pngCards, "Study Hub");
-    } else if (id === "expDownloadPngBtn") {
-      state.exportCfg.pngCards.forEach((c) => downloadBlob(c.blob, c.filename));
     }
   });
 
