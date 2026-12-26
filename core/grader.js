@@ -1,0 +1,285 @@
+/**
+ * Multilingual & Pattern-Aware Grading Engine
+ * Supports:
+ * - Case-insensitive default + per-lesson Case-Sensitive override
+ * - Extra space & trailing punctuation stripping
+ * - Slash-separated answer variants (including Simplified/Traditional Chinese)
+ * - Numeric equivalence (1,000 == 1000, 2.5 == 2.50, .5 == 0.5)
+ * - Filipino / AP optional accent & hyphen tolerance
+ * - Chinese Pinyin tone-mark or tone-number input (v accepted for ü), IME space & full/half-width normalization
+ * - Modified True or False standard (with replacement) & one-tap plain True or False mode
+ */
+
+const TONE_MAP = {
+  ā: "a1", á: "a2", ǎ: "a3", à: "a4",
+  ē: "e1", é: "e2", ě: "e3", è: "e4",
+  ī: "i1", í: "i2", ǐ: "i3", ì: "i4",
+  ō: "o1", ó: "o2", ǒ: "o3", ò: "o4",
+  ū: "u1", ú: "u2", ǔ: "u3", ù: "u4",
+  ǖ: "v1", ǘ: "v2", ǚ: "v3", ǜ: "v4",
+  ü: "v"
+};
+
+function toHalfWidth(str) {
+  return str.replace(/[\uFF01-\uFF5E]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+  ).replace(/\u3000/g, " ");
+}
+
+function stripTrailingPunctuation(str) {
+  return str.replace(/[.,;!?。，；！？、'"”’`~]+$/g, "").trim();
+}
+
+function stripFilipinoAccentsAndHyphens(str) {
+  const noMarks = str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return noMarks.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function normalizePinyinSyllable(syllable) {
+  let s = toHalfWidth(syllable).toLowerCase().trim();
+  s = s.replace(/ü/g, "v");
+  let detectedTone = "";
+  let out = "";
+  for (const ch of s) {
+    if (TONE_MAP[ch]) {
+      const mapped = TONE_MAP[ch];
+      out += mapped[0];
+      if (mapped.length > 1) detectedTone = mapped[1];
+    } else {
+      out += ch;
+    }
+  }
+  if (detectedTone && !/[1-5]$/.test(out)) {
+    out += detectedTone;
+  }
+  return out;
+}
+
+function normalizeChineseOrPinyin(str) {
+  const half = toHalfWidth(str).trim();
+  const hasCjk = /[\u4e00-\u9fff]/.test(half);
+  if (hasCjk) {
+    // Remove IME insertion spaces around CJK characters
+    return stripTrailingPunctuation(half.replace(/\s+/g, ""));
+  }
+  // Treat as Pinyin phrase
+  const tokens = stripTrailingPunctuation(half)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(normalizePinyinSyllable);
+  return tokens.join("");
+}
+
+function tryNormalizeNumeric(str) {
+  const clean = str.replace(/,/g, "").trim();
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(clean)) {
+    return null;
+  }
+  const num = Number(clean);
+  if (!Number.isFinite(num)) return null;
+  return String(num);
+}
+
+export function normalizeSingleAnswer(raw, options = {}) {
+  const {
+    caseSensitive = false,
+    accentTolerance = true,
+    lessonLanguage = "en"
+  } = options;
+
+  let text = toHalfWidth(String(raw ?? ""));
+  text = text.replace(/\s+/g, " ").trim();
+  text = stripTrailingPunctuation(text);
+
+  if (!caseSensitive) {
+    text = text.toLowerCase();
+  }
+
+  const numericForm = tryNormalizeNumeric(text);
+  if (numericForm !== null) {
+    return numericForm;
+  }
+
+  if (lessonLanguage === "zh" || lessonLanguage === "zh-en") {
+    const zhNorm = normalizeChineseOrPinyin(text);
+    return caseSensitive ? zhNorm : zhNorm.toLowerCase();
+  }
+
+  if (
+    accentTolerance &&
+    (lessonLanguage === "fil" || lessonLanguage === "ap" || lessonLanguage === "en-fil")
+  ) {
+    text = stripFilipinoAccentsAndHyphens(text);
+    if (!caseSensitive) text = text.toLowerCase();
+  }
+
+  return text;
+}
+
+function splitSlashVariants(answerKey) {
+  return String(answerKey || "")
+    .split("/")
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function normalizeBinary(val) {
+  const low = String(val || "").trim().toLowerCase();
+  if (low === "true" || low === "t" || low === "yes" || low === "tama") return "true";
+  if (low === "false" || low === "f" || low === "no" || low === "mali") return "false";
+  return "";
+}
+
+/**
+ * Grades a single quiz item against a student response.
+ * response shape depends on pattern:
+ * - single-choice / binary-choice / short-typed / ordered-sequence: { value: string }
+ * - binary-correction: { value: "true" | "false", replacement: string }
+ * - pair-matching: { matches: Record<string, string> } (left text -> selected right text)
+ * - open-ended: { value: string, parentVerdict?: "correct" | "missed" | "pending" }
+ */
+export function gradeQuizItem(item, response = {}, config = {}) {
+  const options = {
+    caseSensitive: config.caseSensitive ?? item.lessonMeta?.caseSensitive ?? false,
+    accentTolerance: config.accentTolerance ?? item.lessonMeta?.accentTolerance ?? true,
+    lessonLanguage: item.lessonMeta?.language || "en"
+  };
+
+  const runMtfAsPlainTf = Boolean(config.runMtfAsPlainTf);
+  const pattern = item.pattern;
+
+  if (pattern === "single-choice") {
+    const studentVal = String(response.value || "").trim();
+    const expectedKey = String(item.answer || "").trim();
+    const ok =
+      Boolean(studentVal) &&
+      normalizeSingleAnswer(studentVal, { ...options, caseSensitive: options.caseSensitive }) ===
+        normalizeSingleAnswer(expectedKey, { ...options, caseSensitive: options.caseSensitive });
+
+    return {
+      status: ok ? "correct" : "missed",
+      studentDisplay: studentVal || "",
+      correctDisplay: expectedKey,
+      replacementDisplay: ""
+    };
+  }
+
+  if (pattern === "binary-choice" || (pattern === "binary-correction" && runMtfAsPlainTf)) {
+    const studentBin = normalizeBinary(response.value);
+    const expectedBin = normalizeBinary(item.answer);
+    const ok = Boolean(studentBin) && studentBin === expectedBin;
+    return {
+      status: ok ? "correct" : "missed",
+      studentDisplay: studentBin ? (studentBin === "true" ? "True" : "False") : "",
+      correctDisplay: expectedBin === "true" ? "True" : "False",
+      replacementDisplay: ""
+    };
+  }
+
+  if (pattern === "binary-correction") {
+    const studentBin = normalizeBinary(response.value);
+    const expectedBin = normalizeBinary(item.answer);
+    const studentRep = String(response.replacement || "").trim();
+
+    let ok = Boolean(studentBin) && studentBin === expectedBin;
+    if (ok && expectedBin === "false") {
+      const variants = splitSlashVariants(item.replacement);
+      const normStudentRep = normalizeSingleAnswer(studentRep, options);
+      ok =
+        Boolean(normStudentRep) &&
+        variants.some((v) => normalizeSingleAnswer(v, options) === normStudentRep);
+    }
+
+    const studentDisp = studentBin
+      ? `${studentBin === "true" ? "True" : "False"}${
+          studentBin === "false" && studentRep ? ` (${studentRep})` : ""
+        }`
+      : "";
+    const correctDisp = `${expectedBin === "true" ? "True" : "False"}${
+      expectedBin === "false" && item.replacement ? ` (${item.replacement})` : ""
+    }`;
+
+    return {
+      status: ok ? "correct" : "missed",
+      studentDisplay: studentDisp,
+      correctDisplay: correctDisp,
+      replacementDisplay: expectedBin === "false" ? item.replacement : ""
+    };
+  }
+
+  if (pattern === "pair-matching") {
+    const matches = response.matches && typeof response.matches === "object" ? response.matches : {};
+    const pairs = Array.isArray(item.pairs) ? item.pairs : [];
+    let allMatched = pairs.length > 0;
+
+    const studentPairsSummary = [];
+    const correctPairsSummary = [];
+
+    for (let i = 0; i < pairs.length; i += 1) {
+      const pair = pairs[i];
+      const chosen = String(matches[pair.left] || "").trim();
+      const normChosen = normalizeSingleAnswer(chosen, options);
+      const normTarget = normalizeSingleAnswer(pair.right, options);
+      if (!normChosen || normChosen !== normTarget) {
+        allMatched = false;
+      }
+      studentPairsSummary.push(`${i + 1}: ${chosen || "-"}`);
+      correctPairsSummary.push(`${i + 1}: ${pair.right}`);
+    }
+
+    return {
+      status: allMatched ? "correct" : "missed",
+      studentDisplay: studentPairsSummary.join(" | "),
+      correctDisplay: correctPairsSummary.join(" | "),
+      replacementDisplay: ""
+    };
+  }
+
+  if (pattern === "ordered-sequence") {
+    const studentVal = String(response.value || "").trim();
+    const normStudent = studentVal
+      .split(/[,>|;]+/)
+      .map((s) => normalizeSingleAnswer(s, options))
+      .filter(Boolean)
+      .join(",");
+    const normExpected = String(item.answer || "")
+      .split(/[,>|;]+/)
+      .map((s) => normalizeSingleAnswer(s, options))
+      .filter(Boolean)
+      .join(",");
+
+    const ok = Boolean(normStudent) && normStudent === normExpected;
+    return {
+      status: ok ? "correct" : "missed",
+      studentDisplay: studentVal,
+      correctDisplay: item.answer,
+      replacementDisplay: ""
+    };
+  }
+
+  if (pattern === "open-ended") {
+    const verdict = response.parentVerdict;
+    const status = verdict === "correct" ? "correct" : verdict === "missed" ? "missed" : "pending";
+    return {
+      status,
+      studentDisplay: String(response.value || "").trim(),
+      correctDisplay: item.sampleAnswer || item.answer || "",
+      replacementDisplay: ""
+    };
+  }
+
+  // Default: short-typed (Identification / Fill in the Blanks / Custom short-typed)
+  const studentVal = String(response.value || "").trim();
+  const normStudent = normalizeSingleAnswer(studentVal, options);
+  const variants = splitSlashVariants(item.answer);
+  const ok =
+    Boolean(normStudent) &&
+    variants.some((v) => normalizeSingleAnswer(v, options) === normStudent);
+
+  return {
+    status: ok ? "correct" : "missed",
+    studentDisplay: studentVal,
+    correctDisplay: item.answer,
+    replacementDisplay: ""
+  };
+}
