@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Study Hub · v0.5.0</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-192.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.svg">
+  <link rel="stylesheet" href="./ui/theme-colors.css">
+  <link rel="stylesheet" href="./ui/responsive-layout.css">
+  <link rel="stylesheet" href="./ui/print-export.css">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-topbar no-print">
+      <div class="brand-cluster">
+        <img class="brand-logo" src="./assets/icon-192.svg" alt="Study Hub">
+        <div class="brand-title-wrap">
+          <h1 class="brand-title" id="studentAppTitle">Study Hub</h1>
+          <span class="mode-badge" id="studentModeBadge">Student Study View</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" class="profile-chip" id="profileSwitcherBtn" title="Switch Learner Profile">
+          <span class="profile-dot" id="activeProfileDot"></span>
+          <span id="activeProfileIcon">📘</span>
+          <span id="activeProfileName">Learner 1</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <select id="themeSelect" aria-label="Theme" style="width:auto;">
+          <option value="system">Follow System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="warm">Warm Paper</option>
+        </select>
+
+        <select id="uiLangSelect" aria-label="UI Language" style="width:auto;">
+          <option value="system">Follow System Language</option>
+          <option value="en">English</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+        </select>
+
+        <button type="button" class="btn btn-sm" id="pinStatusBtn">PIN</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="aboutBtn">About</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="workspace-grid">
+        <aside class="card sidebar-panel sidebar-sticky no-print" id="libraryPanel">
+          <div class="card-header">
+            <h2 class="card-title" id="libraryPanelTitle">Study Library</h2>
+            <label class="checkbox-row" style="font-size:0.8rem;">
+              <input type="checkbox" id="showArchivedToggle">
+              <span id="showArchivedLabel">Show Archived</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <input type="search" id="librarySearchInput" placeholder="Search...">
+          </div>
+
+          <div class="field">
+            <span class="section-subtitle" id="levelsHeading">Levels</span>
+            <div class="pill-list" id="levelsList"></div>
+          </div>
+
+          <div class="field">
+            <span class="section-subtitle" id="subjectsHeading">Subjects</span>
+            <div class="pill-list" id="subjectsList"></div>
+          </div>
+
+          <div class="field">
+            <span class="section-subtitle" id="booksHeading">Books / Modules</span>
+            <div class="pill-list" id="booksList"></div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="section-subtitle" style="margin:0;" id="lessonsHeading">Chapters / Lessons</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-sm" id="selectAllLessonsBtn">Select All</button>
+                <button type="button" class="btn btn-sm" id="clearLessonsBtn">Clear</button>
+              </div>
+            </div>
+            <div id="lessonsList"></div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:8px;">
+            <input type="file" id="localMdInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden">
+            <button type="button" class="btn btn-sm" id="loadLocalMdBtn" style="width:100%;">
+              Load Local .md File (On-Device Only)
+            </button>
+            <div id="localMdNotice" class="notice hidden" style="margin-top:8px;margin-bottom:0;"></div>
+          </div>
+        </aside>
+
+        <section id="workspaceStage">
+          <div id="setupView"></div>
+          <div id="studyGuideView" class="hidden"></div>
+          <div id="quizRunnerView" class="hidden"></div>
+          <div id="scoreReportView" class="hidden"></div>
+          <div id="exportCenterView" class="hidden"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer no-print">
+      <span id="appFooterIdentity">By Jayson Chua · v0.5.0</span>
+      <span id="footerStatusNote"></span>
+    </footer>
+  </div>
+
+  <div id="modalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script type="module" src="./student/student-app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
