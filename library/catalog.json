@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    { "id": "grade-1", "name": "Grade 1", "order": 1, "archived": false },
+    { "id": "grade-2", "name": "Grade 2", "order": 2, "archived": false },
+    { "id": "grade-3", "name": "Grade 3", "order": 3, "archived": false },
+    { "id": "grade-4", "name": "Grade 4", "order": 4, "archived": false },
+    { "id": "grade-5", "name": "Grade 5", "order": 5, "archived": false },
+    { "id": "grade-6", "name": "Grade 6", "order": 6, "archived": false },
+    { "id": "grade-7", "name": "Grade 7", "order": 7, "archived": false },
+    { "id": "grade-8", "name": "Grade 8", "order": 8, "archived": false },
+    { "id": "grade-9", "name": "Grade 9", "order": 9, "archived": false },
+    { "id": "grade-10", "name": "Grade 10", "order": 10, "archived": false },
+    { "id": "grade-11", "name": "Grade 11", "order": 11, "archived": false },
+    { "id": "grade-12", "name": "Grade 12", "order": 12, "archived": false },
+    { "id": "college", "name": "College", "order": 13, "archived": false, "isCollege": true },
+    { "id": "quiz-bee", "name": "Quiz Bee", "order": 14, "archived": false }
+  ],
+  "lessons": [
+    {
+      "id": "g5-science-matter-sample",
+      "title": "Properties of Matter & Mixtures",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-links-5",
+      "book": "Science Links 5",
+      "term": "Quarter 1",
+      "language": "en",
+      "path": "library/lessons/grade-5/science-sample.md",
+      "archived": false
+    },
+    {
+      "id": "g5-chinese-nature-sample",
+      "title": "第一课：春天的花园 (Spring Garden)",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "chinese",
+      "subject": "Chinese",
+      "bookId": "chinese-reader-5",
+      "book": "Huayu 5",
+      "term": "Term 1",
+      "language": "zh-en",
+      "path": "library/lessons/chinese-sample.md",
+      "archived": false
+    }
+  ]
+}
