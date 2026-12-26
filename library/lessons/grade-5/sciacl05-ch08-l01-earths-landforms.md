@@ -1,6 +1,6 @@
 ---
 id: sciacl05-ch08-l01-earths-landforms
-title: Chapter 8: Our Dynamic Earth — Lesson 1: Earth's Landforms
+title: "Chapter 8: Our Dynamic Earth — Lesson 1: Earth's Landforms"
 level: Grade 5
 level_id: grade-5
 subject: Science
