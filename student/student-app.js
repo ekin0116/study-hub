@@ -179,12 +179,19 @@ async function getSelectedParsedLessons() {
       ? available.filter((l) => state.selectedLessonIds.has(l.id))
       : available.slice(0, 1);
   const loaded = [];
+  const failedPaths = [];
   for (const entry of targets) {
-    loaded.push(await ensureLessonParsed(entry));
+    try {
+      loaded.push(await ensureLessonParsed(entry));
+    } catch {
+      failedPaths.push(entry.path || entry.title);
+    }
+  }
+  if (failedPaths.length > 0) {
+    alert(`Could not load:\n${failedPaths.join("\n")}`);
   }
   return loaded;
 }
-
 function filterItemsBySetup(lessons) {
   const profile = getActiveProfile();
   const profileItems = profile?.stats?.items || {};
@@ -1513,11 +1520,11 @@ function bindStudentEvents() {
     }
   });
 
-  stage.addEventListener("click", async (e) => {
+stage.addEventListener("click", async (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
     const id = btn.id;
-
+    try {
     if (btn.dataset.setupType) {
       const tp = btn.dataset.setupType;
       if (state.setup.selectedTestTypes.has(tp)) state.setup.selectedTestTypes.delete(tp);
@@ -1590,6 +1597,9 @@ function bindStudentEvents() {
           applyParentOverrideToProfile(rep.profileId, rep.sessionId, target.statKey);
           renderScoreReportView();
         }
+        } catch (err) {
+      alert(err?.message || String(err));
+    }
       });
     } else if (id === "reportRetakeMissedBtn" && state.lastReport) {
       const missedItems = state.lastReport.rows.filter((r) => r.status === "missed").map((r) => r.rawItem);
