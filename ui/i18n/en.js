@@ -179,7 +179,6 @@ export const EN_DICT = {
   lessonLanguages: {
     "en": "English",
     "fil": "Filipino",
-    "ap": "Araling Panlipunan",
     "en-fil": "Bilingual EN–FIL",
     "zh": "Chinese",
     "zh-en": "Bilingual CN–EN"
