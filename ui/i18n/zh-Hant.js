@@ -180,7 +180,6 @@ export const ZH_HANT_DICT = {
   lessonLanguages: {
     "en": "英語 (English)",
     "fil": "菲律賓語 (Filipino)",
-    "ap": "社會與歷史 (Araling Panlipunan)",
     "en-fil": "英菲雙語 (EN–FIL)",
     "zh": "中文 (Chinese)",
     "zh-en": "中英雙語 (CN–EN)"
