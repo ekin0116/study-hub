@@ -1524,103 +1524,111 @@ stage.addEventListener("click", async (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
     const id = btn.id;
+
     try {
-    if (btn.dataset.setupType) {
-      const tp = btn.dataset.setupType;
-      if (state.setup.selectedTestTypes.has(tp)) state.setup.selectedTestTypes.delete(tp);
-      else state.setup.selectedTestTypes.add(tp);
-      renderSetupView();
-    } else if (btn.dataset.compDiff) {
-      const df = btn.dataset.compDiff;
-      if (state.setup.selectedDifficulties.has(df)) state.setup.selectedDifficulties.delete(df);
-      else state.setup.selectedDifficulties.add(df);
-      renderSetupView();
-    } else if (id === "startQuizBtn") {
-      await startQuizSession();
-    } else if (id === "openStudyGuideBtn") {
-      await renderStudyGuideView();
-    } else if (id === "openExportsBtn" || id === "exportFromStudyBtn") {
-      state.exportCfg.docType = state.selectedLessonIds.size > 1 ? "study-guide-packet" : "study-guide-single";
-      await renderExportCenterView();
-    } else if (id === "backFromStudyBtn" || id === "exportBackBtn" || id === "reportNewRoundBtn") {
-      setActiveView("setup");
-      renderSetupView();
-    } else if (btn.dataset.choiceVal && state.session) {
-      const idx = state.session.currentIndex;
-      state.session.responses[idx] = { value: btn.dataset.choiceVal };
-      renderQuizRunnerView();
-    } else if (btn.dataset.binaryVal && state.session) {
-      const idx = state.session.currentIndex;
-      const prev = state.session.responses[idx] || {};
-      state.session.responses[idx] = { ...prev, value: btn.dataset.binaryVal };
-      renderQuizRunnerView();
-    } else if (btn.dataset.essayVerdict && state.session) {
-      const idx = state.session.currentIndex;
-      const prev = state.session.responses[idx] || {};
-      state.session.responses[idx] = { ...prev, parentVerdict: btn.dataset.essayVerdict };
-      renderQuizRunnerView();
-    } else if (id === "runnerCheckBtn" && state.session) {
-      stopQuestionTimer();
-      state.session.checkedMap[state.session.currentIndex] = true;
-      renderQuizRunnerView();
-    } else if (id === "runnerPrevBtn" && state.session && state.session.currentIndex > 0) {
-      state.session.currentIndex -= 1;
-      renderQuizRunnerView();
-      startQuestionTimer();
-    } else if (id === "runnerNextBtn" && state.session && state.session.currentIndex < state.session.items.length - 1) {
-      state.session.currentIndex += 1;
-      renderQuizRunnerView();
-      startQuestionTimer();
-    } else if (id === "runnerStartClincherBtn" && state.session && state.session.clincherQueue.length > 0) {
-      const nextClincher = state.session.clincherQueue.shift();
-      state.session.items.push({ ...nextClincher, isClincher: true });
-      state.session.currentIndex = state.session.items.length - 1;
-      renderQuizRunnerView();
-      startQuestionTimer();
-    } else if (id === "runnerSubmitAllBtn") {
-      finishQuizSession();
-    } else if (id === "reportFilterAllBtn") {
-      state.reportMissedOnly = false;
-      renderScoreReportView();
-    } else if (id === "reportFilterMissedBtn") {
-      state.reportMissedOnly = true;
-      renderScoreReportView();
-    } else if (btn.dataset.overrideIdx !== undefined) {
-      const rIdx = Number(btn.dataset.overrideIdx);
-      requireParentPinThen(() => {
-        const rep = state.lastReport;
-        const target = rep.rows.find((r) => r.itemIndex === rIdx);
-        if (target && target.status !== "correct" && target.status !== "override") {
-          target.status = "override";
-          rep.correctCount = rep.rows.filter((r) => r.status === "correct" || r.status === "override").length;
-          rep.accuracy = rep.totalItems > 0 ? Math.round((rep.correctCount / rep.totalItems) * 100) : 0;
-          applyParentOverrideToProfile(rep.profileId, rep.sessionId, target.statKey);
-          renderScoreReportView();
-        }
-        } catch (err) {
+      if (btn.dataset.setupType) {
+        const tp = btn.dataset.setupType;
+        if (state.setup.selectedTestTypes.has(tp)) state.setup.selectedTestTypes.delete(tp);
+        else state.setup.selectedTestTypes.add(tp);
+        renderSetupView();
+      } else if (btn.dataset.compDiff) {
+        const df = btn.dataset.compDiff;
+        if (state.setup.selectedDifficulties.has(df)) state.setup.selectedDifficulties.delete(df);
+        else state.setup.selectedDifficulties.add(df);
+        renderSetupView();
+      } else if (id === "startQuizBtn") {
+        await startQuizSession();
+      } else if (id === "openStudyGuideBtn") {
+        await renderStudyGuideView();
+      } else if (id === "openExportsBtn" || id === "exportFromStudyBtn") {
+        state.exportCfg.docType = state.selectedLessonIds.size > 1 ? "study-guide-packet" : "study-guide-single";
+        await renderExportCenterView();
+      } else if (id === "backFromStudyBtn" || id === "exportBackBtn" || id === "reportNewRoundBtn") {
+        setActiveView("setup");
+        renderSetupView();
+      } else if (btn.dataset.choiceVal && state.session) {
+        const idx = state.session.currentIndex;
+        state.session.responses[idx] = { value: btn.dataset.choiceVal };
+        renderQuizRunnerView();
+      } else if (btn.dataset.binaryVal && state.session) {
+        const idx = state.session.currentIndex;
+        const prev = state.session.responses[idx] || {};
+        state.session.responses[idx] = { ...prev, value: btn.dataset.binaryVal };
+        renderQuizRunnerView();
+      } else if (btn.dataset.essayVerdict && state.session) {
+        const idx = state.session.currentIndex;
+        const prev = state.session.responses[idx] || {};
+        state.session.responses[idx] = { ...prev, parentVerdict: btn.dataset.essayVerdict };
+        renderQuizRunnerView();
+      } else if (id === "runnerCheckBtn" && state.session) {
+        stopQuestionTimer();
+        state.session.checkedMap[state.session.currentIndex] = true;
+        renderQuizRunnerView();
+      } else if (id === "runnerPrevBtn" && state.session && state.session.currentIndex > 0) {
+        state.session.currentIndex -= 1;
+        renderQuizRunnerView();
+        startQuestionTimer();
+      } else if (id === "runnerNextBtn" && state.session && state.session.currentIndex < state.session.items.length - 1) {
+        state.session.currentIndex += 1;
+        renderQuizRunnerView();
+        startQuestionTimer();
+      } else if (id === "runnerStartClincherBtn" && state.session && state.session.clincherQueue.length > 0) {
+        const nextClincher = state.session.clincherQueue.shift();
+        state.session.items.push({ ...nextClincher, isClincher: true });
+        state.session.currentIndex = state.session.items.length - 1;
+        renderQuizRunnerView();
+        startQuestionTimer();
+      } else if (id === "runnerSubmitAllBtn") {
+        finishQuizSession();
+      } else if (id === "reportFilterAllBtn") {
+        state.reportMissedOnly = false;
+        renderScoreReportView();
+      } else if (id === "reportFilterMissedBtn") {
+        state.reportMissedOnly = true;
+        renderScoreReportView();
+      } else if (btn.dataset.overrideIdx !== undefined) {
+        const rIdx = Number(btn.dataset.overrideIdx);
+        requireParentPinThen(() => {
+          const rep = state.lastReport;
+          const target = rep.rows.find((r) => r.itemIndex === rIdx);
+          if (target && target.status !== "correct" && target.status !== "override") {
+            target.status = "override";
+            rep.correctCount = rep.rows.filter((r) => r.status === "correct" || r.status === "override").length;
+            rep.accuracy = rep.totalItems > 0 ? Math.round((rep.correctCount / rep.totalItems) * 100) : 0;
+            applyParentOverrideToProfile(rep.profileId, rep.sessionId, target.statKey);
+            renderScoreReportView();
+          }
+        });
+      } else if (id === "reportRetakeMissedBtn" && state.lastReport) {
+        const missedItems = state.lastReport.rows.filter((r) => r.status === "missed").map((r) => r.rawItem);
+        if (missedItems.length > 0) await startQuizSession(missedItems);
+      } else if (id === "reportExportBtn") {
+        state.exportCfg.docType = "score-report";
+        await renderExportCenterView();
+      } else if (id === "exportUnlockPinBtn") {
+        requireParentPinThen(() => renderExportCenterView());
+      } else if (id === "expRunPrintBtn") {
+        triggerPrintExport(getDevicePreferences());
+      } else if (id === "expRunDocxBtn") {
+        const payload = await getExportPayloadForDocType(state.exportCfg.docType);
+        const blob = exportToDocxBlob(state.exportCfg.docType, payload, {
+          uiLang: getActiveUiLanguage(),
+          appMeta: state.appMeta,
+          customTypes: state.customTypes,
+          pinyinMode: state.setup.pinyinMode,
+          tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
+          ...getDevicePreferences()
+        });
+        downloadBlob(blob, `study-hub-${state.exportCfg.docType}.docx`);
+      } else if (id === "expSharePngBtn") {
+        await shareOrDownloadPngCards(state.exportCfg.pngCards, "Study Hub");
+      } else if (id === "expDownloadPngBtn") {
+        state.exportCfg.pngCards.forEach((c) => downloadBlob(c.blob, c.filename));
+      }
+    } catch (err) {
       alert(err?.message || String(err));
     }
-      });
-    } else if (id === "reportRetakeMissedBtn" && state.lastReport) {
-      const missedItems = state.lastReport.rows.filter((r) => r.status === "missed").map((r) => r.rawItem);
-      if (missedItems.length > 0) await startQuizSession(missedItems);
-    } else if (id === "reportExportBtn") {
-      state.exportCfg.docType = "score-report";
-      await renderExportCenterView();
-    } else if (id === "exportUnlockPinBtn") {
-      requireParentPinThen(() => renderExportCenterView());
-    } else if (id === "expRunPrintBtn") {
-      triggerPrintExport(getDevicePreferences());
-    } else if (id === "expRunDocxBtn") {
-      const payload = await getExportPayloadForDocType(state.exportCfg.docType);
-      const blob = exportToDocxBlob(state.exportCfg.docType, payload, {
-        uiLang: getActiveUiLanguage(),
-        appMeta: state.appMeta,
-        customTypes: state.customTypes,
-        pinyinMode: state.setup.pinyinMode,
-        tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
-        ...getDevicePreferences()
-      });
+  });
       downloadBlob(blob, `study-hub-${state.exportCfg.docType}.docx`);
     } else if (id === "expSharePngBtn") {
       await shareOrDownloadPngCards(state.exportCfg.pngCards, "Study Hub");
