@@ -1,0 +1,30 @@
+{
+  "types": [
+    {
+      "id": "analogy",
+      "isBuiltIn": false,
+      "archived": false,
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Analogy",
+        "zh-Hans": "类比推理 (Analogy)",
+        "zh-Hant": "類比推理 (Analogy)"
+      },
+      "aliases": ["word analogy", "analogy"]
+    },
+    {
+      "id": "sequencing",
+      "isBuiltIn": false,
+      "archived": false,
+      "pattern": "ordered-sequence",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Sequencing",
+        "zh-Hans": "排序题 (Sequencing)",
+        "zh-Hant": "排序題 (Sequencing)"
+      },
+      "aliases": ["order", "chronological order", "sequencing"]
+    }
+  ]
+}
