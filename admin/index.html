@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Study Hub · Parent / Admin Console</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icon-192.svg">
+  <link rel="stylesheet" href="../ui/theme-colors.css">
+  <link rel="stylesheet" href="../ui/responsive-layout.css">
+  <link rel="stylesheet" href="../ui/print-export.css">
+  <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-topbar no-print">
+      <div class="brand-cluster">
+        <img class="brand-logo" src="../assets/icon-192.svg" alt="Study Hub Admin">
+        <div class="brand-title-wrap">
+          <h1 class="brand-title" id="adminAppTitle">Study Hub</h1>
+          <span class="mode-badge admin-badge" id="adminModeBadge">Parent / Admin Workspace</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <select id="adminThemeSelect" aria-label="Theme" style="width:auto;">
+          <option value="system">Follow System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="warm">Warm Paper</option>
+        </select>
+
+        <select id="adminLangSelect" aria-label="UI Language" style="width:auto;">
+          <option value="system">Follow System Language</option>
+          <option value="en">English</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+        </select>
+
+        <a href="../index.html" class="btn btn-sm" id="openStudentViewLink">Student View</a>
+        <button type="button" class="btn btn-sm btn-ghost" id="adminAboutBtn">About</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="notice notice-warning" id="adminPrivateWarning">
+        Private Admin Device Only: Never share this page link or your GitHub token with other families.
+      </div>
+
+      <nav class="nav-tabs" id="adminNavTabs">
+        <button type="button" class="nav-tab is-active" data-tab="github" id="tabBtnGithub">GitHub Sync & Token</button>
+        <button type="button" class="nav-tab" data-tab="upload" id="tabBtnUpload">Upload / Validate .md</button>
+        <button type="button" class="nav-tab" data-tab="taxonomy" id="tabBtnTaxonomy">Levels, Subjects & Archive</button>
+        <button type="button" class="nav-tab" data-tab="customTypes" id="tabBtnCustomTypes">Custom Test Types</button>
+        <button type="button" class="nav-tab" data-tab="identity" id="tabBtnIdentity">Author & Version Info</button>
+      </nav>
+
+      <section id="adminTabStage" class="card"></section>
+    </main>
+
+    <footer class="app-footer no-print">
+      <span id="adminFooterIdentity">By Jayson Chua · v0.5.0</span>
+      <span id="adminStatusBanner"></span>
+    </footer>
+  </div>
+
+  <div id="adminModalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="adminModalCard"></div>
+  </div>
+
+  <script type="module" src="./admin-app.js"></script>
+</body>
+</html>
