@@ -250,7 +250,7 @@ export const ZH_HANT_DICT = {
     outputFormat: "匯出格式",
     formatPdf: "列印 / 匯出 PDF",
     formatDocx: "Word 文件 (.docx)",
-    formatPngCards: "分頁 PNG 圖片卡（適配微信 / Messenger）",
+    formatPngCards: "分頁 PNG 圖片卡",
     paperSize: "紙張尺寸",
     paperFolio: "Folio / 長公文紙 (8.5 × 13 吋)",
     paperA4: "A4 (210 × 297 公釐)",
