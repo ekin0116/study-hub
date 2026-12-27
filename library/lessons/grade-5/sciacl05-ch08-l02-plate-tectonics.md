@@ -1,5 +1,5 @@
 ---
-id: sacl05-ch08-l02-plate-tectonics
+id: sciacl05-ch08-l02-plate-tectonics
 title: Chapter 8: Our Dynamic Earth — Lesson 2: Plate Tectonics
 level: Grade 5
 level_id: grade-5
