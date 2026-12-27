@@ -1211,7 +1211,20 @@ async function renderExportCenterView() {
       <div class="action-bar">
         ${!keyLocked && cfg.format === "pdf" ? `<button type="button" class="btn btn-primary" id="expRunPrintBtn">${escapeHtml(t("exports.openPrintDialog", {}, uiLang))}</button>` : ""}
         ${!keyLocked && cfg.format === "docx" ? `<button type="button" class="btn btn-primary" id="expRunDocxBtn">${escapeHtml(t("exports.downloadDocx", {}, uiLang))}</button>` : ""}
-        ${!keyLocked && cfg.format === "png" ? `<button type="button" class="btn btn-primary" id="expSharePngBtn">${escapeHtml(t("exports.sharePngCards", {}, uiLang))}</button><button type="button" class="btn" id="expDownloadPngBtn">${escapeHtml(t("exports.downloadPngCards", {}, uiLang))}</button>` : ""}
+        ${
+          !keyLocked && cfg.format === "png" && cfg.pngCards.length > 0
+            ? `<div class="png-page-picker" id="pngPagePicker" style="width:100%;">
+                <button type="button" class="png-page-chip is-active" data-png-page="all">All (${cfg.pngCards.length})</button>
+                ${cfg.pngCards
+                  .map(
+                    (c) => `<button type="button" class="png-page-chip is-active" data-png-page="${c.pageNumber}">Card ${c.pageNumber}</button>`
+                  )
+                  .join("")}
+              </div>
+              <button type="button" class="btn btn-primary" id="expSharePngBtn">${escapeHtml(t("exports.sharePngCards", {}, uiLang))}</button>
+              <button type="button" class="btn" id="expDownloadPngBtn">${escapeHtml(t("exports.downloadPngCards", {}, uiLang))}</button>`
+            : ""
+        }
       </div>
     </div>
     <div id="exportPreviewOutput">${previewHtml}</div>
