@@ -1114,19 +1114,39 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
       continue;
     }
 
-    const fontSize = blk.kind === "title" ? 36 : blk.kind === "heading" ? 28 : blk.kind === "subtitle" ? 23 : 24;
-    const weight = blk.kind === "title" || blk.kind === "heading" || blk.bold ? "700" : "400";
+    const fontFamily = '"Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif';
+    const fontSize =
+      blk.kind === "title" ? 36 : blk.kind === "heading" ? 28 : blk.kind === "subheading" ? 25 : blk.kind === "subtitle" ? 23 : 24;
+    const baseBold = blk.kind === "title" || blk.kind === "heading" || blk.kind === "subheading" || Boolean(blk.bold);
+    const indentPx = blk.indentPx ? Math.round(blk.indentPx * 1.4) : 0;
     const lineH = Math.round(fontSize * 1.42);
-    ctx.font = `${weight} ${fontSize}px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    const wrapped = wrapCanvasText(ctx, blk.text, contentWidth);
+    const plainText = parseInlineRuns(blk.text).map((r) => r.text).join("");
+    const boldWordSet = new Set(
+      parseInlineRuns(blk.text)
+        .filter((r) => r.bold)
+        .flatMap((r) => r.text.split(/\s+/))
+        .filter(Boolean)
+    );
+
+    ctx.font = `${baseBold ? "700" : "400"} ${fontSize}px ${fontFamily}`;
+    const wrapped = wrapCanvasText(ctx, plainText, contentWidth - indentPx);
 
     for (const line of wrapped) {
       if (cursorY + lineH > maxY) startNewPage();
+      let drawX = padX + indentPx;
       ctx.fillStyle = blk.kind === "subtitle" ? "#4b5563" : "#111827";
-      ctx.fillText(line, padX, cursorY + fontSize);
+      const tokens = line.split(/(\s+)/);
+      for (const tok of tokens) {
+        if (!tok) continue;
+        const cleanTok = tok.replace(/^[,.;:()[\]]+|[,.;:()[\]]+$/g, "");
+        const isBold = baseBold || (cleanTok && boldWordSet.has(cleanTok));
+        ctx.font = `${isBold ? "700" : "400"} ${fontSize}px ${fontFamily}`;
+        ctx.fillText(tok, drawX, cursorY + fontSize);
+        drawX += ctx.measureText(tok).width;
+      }
       cursorY += lineH;
     }
-    cursorY += blk.kind === "title" ? 14 : blk.kind === "heading" ? 10 : 8;
+    cursorY += blk.kind === "title" ? 14 : blk.kind === "heading" ? 10 : blk.kind === "subheading" ? 6 : 6;
   }
 
   const footerStr = spec.includeFooter
