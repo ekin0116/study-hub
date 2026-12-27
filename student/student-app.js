@@ -1960,21 +1960,44 @@ function bindStudentEvents() {
         requireParentPinThen(() => renderExportCenterView());
       } else if (id === "expRunPrintBtn") {
         triggerPrintExport(getDevicePreferences());
+      } else if (btn.dataset.pngPage !== undefined) {
+        const cards = state.exportCfg.pngCards || [];
+        const picked = new Set(state.exportCfg.selectedPngPages || []);
+        if (btn.dataset.pngPage === "all") {
+          cards.forEach((c) => picked.add(c.pageNumber));
+        } else {
+          const num = Number(btn.dataset.pngPage);
+          if (picked.has(num) && picked.size > 1) picked.delete(num);
+          else picked.add(num);
+        }
+        state.exportCfg.selectedPngPages = cards
+          .map((c) => c.pageNumber)
+          .filter((n) => picked.has(n));
+        const allOn = state.exportCfg.selectedPngPages.length === cards.length;
+        document.querySelectorAll("#pngPagePicker [data-png-page]").forEach((chip) => {
+          const val = chip.dataset.pngPage;
+          chip.classList.toggle("is-active", val === "all" ? allOn : picked.has(Number(val)));
+        });
       } else if (id === "expRunDocxBtn") {
         const payload = await getExportPayloadForDocType(state.exportCfg.docType);
-        const blob = exportToDocxBlob(state.exportCfg.docType, payload, {
+        const exportOpts = {
           uiLang: getActiveUiLanguage(),
           appMeta: state.appMeta,
           customTypes: state.customTypes,
           pinyinMode: state.setup.pinyinMode,
           tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
           ...getDevicePreferences()
-        });
-        downloadBlob(blob, `study-hub-${state.exportCfg.docType}.docx`);
+        };
+        const blob = exportToDocxBlob(state.exportCfg.docType, payload, exportOpts);
+        downloadBlob(blob, buildExportFilename(state.exportCfg.docType, payload, "docx", exportOpts));
       } else if (id === "expSharePngBtn") {
-        await shareOrDownloadPngCards(state.exportCfg.pngCards, "Study Hub");
+        const chosen = new Set(state.exportCfg.selectedPngPages || []);
+        const targetCards = state.exportCfg.pngCards.filter((c) => chosen.has(c.pageNumber));
+        await shareOrDownloadPngCards(targetCards.length ? targetCards : state.exportCfg.pngCards, "Study Hub");
       } else if (id === "expDownloadPngBtn") {
-        state.exportCfg.pngCards.forEach((c) => downloadBlob(c.blob, c.filename));
+        const chosen = new Set(state.exportCfg.selectedPngPages || []);
+        const targetCards = state.exportCfg.pngCards.filter((c) => chosen.has(c.pageNumber));
+        (targetCards.length ? targetCards : state.exportCfg.pngCards).forEach((c) => downloadBlob(c.blob, c.filename));
       }
     } catch (err) {
       alert(err?.message || String(err));
