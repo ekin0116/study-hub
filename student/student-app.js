@@ -1804,7 +1804,9 @@ function bindStudentEvents() {
     const id = btn.id;
 
     try {
-      if (btn.dataset.setupType) {
+      if (btn.hasAttribute("data-reopen-library")) {
+        setLibraryPanelOpen(true);
+      } else if (btn.dataset.setupType) {
         const tp = btn.dataset.setupType;
         if (state.setup.selectedTestTypes.has(tp)) state.setup.selectedTestTypes.delete(tp);
         else state.setup.selectedTestTypes.add(tp);
