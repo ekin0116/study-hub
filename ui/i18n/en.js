@@ -249,7 +249,7 @@ export const EN_DICT = {
     outputFormat: "Format",
     formatPdf: "Print / Save as PDF",
     formatDocx: "Word Document (.docx)",
-    formatPngCards: "Paginated PNG Cards (WeChat / Messenger)",
+    formatPngCards: "Paginated PNG Cards",
     paperSize: "Paper Size",
     paperFolio: "Folio / Long Bond (8.5 × 13 in)",
     paperA4: "A4 (210 × 297 mm)",
