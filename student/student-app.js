@@ -97,7 +97,8 @@ const state = {
   exportCfg: {
     docType: "study-guide-single",
     format: "pdf",
-    pngCards: []
+    pngCards: [],
+    selectedPngPages: []
   }
 };
 
