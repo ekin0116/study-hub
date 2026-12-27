@@ -280,6 +280,58 @@ function formatInlineStudyHtml(text) {
     .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 }
 
+function formatStudyNotesHtml(prose) {
+  const lines = String(prose || "").split("\n");
+  const out = [];
+  let listTag = "";
+
+  const closeList = () => {
+    if (listTag) {
+      out.push(`</${listTag}>`);
+      listTag = "";
+    }
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      closeList();
+      continue;
+    }
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h3) {
+      closeList();
+      out.push(`<h4 style="margin:14px 0 6px;">${formatInlineStudyHtml(h3[1])}</h4>`);
+      continue;
+    }
+    const ul = line.match(/^[-*]\s+(.+)$/);
+    if (ul) {
+      if (listTag !== "ul") {
+        closeList();
+        listTag = "ul";
+        out.push('<ul style="margin:6px 0 10px;padding-left:20px;">');
+      }
+      out.push(`<li style="margin-bottom:6px;">${formatInlineStudyHtml(ul[1])}</li>`);
+      continue;
+    }
+    const ol = line.match(/^\d+[.)]\s+(.+)$/);
+    if (ol) {
+      if (listTag !== "ol") {
+        closeList();
+        listTag = "ol";
+        out.push('<ol style="margin:6px 0 10px;padding-left:20px;">');
+      }
+      out.push(`<li style="margin-bottom:6px;">${formatInlineStudyHtml(ol[1])}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p style="margin:6px 0;">${formatInlineStudyHtml(line)}</p>`);
+  }
+
+  closeList();
+  return out.join("");
+}
+
 function renderTopbarControls() {
   const uiLang = getActiveUiLanguage();
   const prefs = getDevicePreferences();
@@ -568,7 +620,7 @@ async function renderStudyGuideView() {
             <span class="badge">${escapeHtml(t(`lessonLanguages.${m.language || "en"}`, {}, uiLang))}</span>
           </div>
           ${g.summary ? `<h3>${escapeHtml(t("runner.storySummary", {}, uiLang))}</h3><p>${formatInlineStudyHtml(g.summary).replace(/\n/g, "<br>")}</p>` : ""}
-          ${(g.notes || []).map((n) => `<h3>${escapeHtml(n.title)}</h3>${n.prose ? `<p>${formatInlineStudyHtml(n.prose).replace(/\n/g, "<br>")}</p>` : ""}${n.table ? renderStudyTableHtml(n.table) : ""}`).join("")}
+          ${(g.notes || []).map((n) => `<h3>${escapeHtml(n.title)}</h3>${n.prose ? formatStudyNotesHtml(n.prose) : ""}${n.table ? renderStudyTableHtml(n.table) : ""}`).join("")}
           ${(g.affixTables || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.affixTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
           ${(g.timelines || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.timelineTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
           ${(g.comparisonTables || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.comparisonTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
