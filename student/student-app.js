@@ -52,6 +52,7 @@ import {
   generatePrintableHtmlDocument,
   exportToDocxBlob,
   renderPaginatedPngCards,
+  buildExportFilename,
   downloadBlob,
   shareOrDownloadPngCards,
   triggerPrintExport,
