@@ -142,6 +142,74 @@ function formatPromptForPrint(item) {
     .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, "<u><strong>$1</strong></u>");
 }
 
+function parseInlineRuns(text) {
+  const src = String(text ?? "");
+  const runs = [];
+  const tokenRe = /`([^`\n]+)`|\*\*([^*\n]+)\*\*/g;
+  let lastIdx = 0;
+  let match;
+  while ((match = tokenRe.exec(src)) !== null) {
+    if (match.index > lastIdx) {
+      runs.push({ text: src.slice(lastIdx, match.index), bold: false });
+    }
+    runs.push({ text: match[1] ?? match[2] ?? "", bold: true });
+    lastIdx = tokenRe.lastIndex;
+  }
+  if (lastIdx < src.length) {
+    runs.push({ text: src.slice(lastIdx), bold: false });
+  }
+  return runs.length ? runs : [{ text: "", bold: false }];
+}
+
+function formatInlineExportHtml(text) {
+  return parseInlineRuns(text)
+    .map((r) => (r.bold ? `<strong>${escapeHtml(r.text)}</strong>` : escapeHtml(r.text)))
+    .join("");
+}
+
+function parseStudyProseLines(prose) {
+  const items = [];
+  for (const raw of String(prose ?? "").split("\n")) {
+    const expanded = raw.replace(/\u00a0/g, " ").replace(/\t/g, "  ");
+    const indent = (expanded.match(/^( *)/) || ["", ""])[1].length;
+    const line = expanded.trim();
+    if (!line) continue;
+
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h3) {
+      items.push({ kind: "subheading", text: h3[1].trim(), indentPx: 0 });
+      continue;
+    }
+    const ul = line.match(/^[-*•◦▪]\s+(.+)$/);
+    if (ul) {
+      const level = indent >= 1 ? Math.max(1, Math.ceil(indent / 2)) : 0;
+      const marker = level === 0 ? "•" : level === 1 ? "◦" : "▪";
+      items.push({ kind: "bullet", text: `${marker} ${ul[1].trim()}`, indentPx: level * 18 });
+      continue;
+    }
+    const ol = line.match(/^(\d+[.)])\s+(.+)$/);
+    if (ol) {
+      const level = indent >= 1 ? Math.max(1, Math.ceil(indent / 2)) : 0;
+      items.push({ kind: "numbered", text: `${ol[1]} ${ol[2].trim()}`, indentPx: level * 18 });
+      continue;
+    }
+    items.push({ kind: "text", text: line, indentPx: 0 });
+  }
+  return items;
+}
+
+function formatStudyNotesExportHtml(prose) {
+  return parseStudyProseLines(prose)
+    .map((entry) => {
+      if (entry.kind === "subheading") {
+        return `<div style="font-weight:700;margin:10px 0 4px;">${formatInlineExportHtml(entry.text)}</div>`;
+      }
+      const leftPad = entry.kind === "text" ? 0 : 14 + entry.indentPx;
+      return `<p style="margin:3px 0 3px ${leftPad}px;">${formatInlineExportHtml(entry.text)}</p>`;
+    })
+    .join("");
+}
+
 function buildLessonStudySectionHtml(lesson, options = {}) {
   const uiLang = options.uiLang || getActiveUiLanguage();
   const showPinyin = options.pinyinMode !== "off";
