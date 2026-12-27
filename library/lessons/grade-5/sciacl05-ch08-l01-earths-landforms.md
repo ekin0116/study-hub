@@ -25,13 +25,41 @@ Earth's surface includes land features, bodies of water, and ocean-floor landfor
 - `waterfall`: a natural stream of water falling from a high place.
 - `lake`: a body of water surrounded by land.
 - `inlet`: a narrow body of water off of a larger body of water.
-- Ocean floor path from shore to deepest point: `ocean basin` (large underwater area between continents), `continental shelf` (shallow, gradually sloping floor along a continent's coast), `continental slope` (sharp slope often cut by steep-sided `submarine canyons` near large river mouths), `continental rise` (gradual downward slope below the continental slope), `abyssal plain` (wide, flat area covering about 40% of the ocean floor), `mid-ocean ridges` (underwater mountain ranges with a `rift valley` down the center), `seamount` (underwater mountain that stops before reaching the surface), and `trenches` (long, narrow, deepest parts of the ocean floor).
-- Ocean-floor slope directions: features that angle downward are `continental shelf`, `continental slope`, `continental rise`, `submarine canyon`, `trench`, and `rift valley`; features that angle upward are `seamount` and `mid-ocean ridge`.
-- Scientists map the ocean floor by sending sounds down and waiting for the echo to measure depth, and by sending underwater vehicles with cameras, measuring instruments, and mechanical arms to gather samples.
+
+### Ocean Floor Path (From Shore to Deepest Point)
+1. `ocean basin`: large underwater area between continents
+2. `continental shelf`: shallow, gradually sloping floor along a continent's coast
+3. `continental slope`: sharp slope often cut by steep-sided `submarine canyons` near large river mouths
+4. `continental rise`: gradual downward slope below the continental slope
+5. `abyssal plain`: wide, flat area covering about 40% of the ocean floor
+6. `mid-ocean ridges`: underwater mountain ranges with a `rift valley` down the center
+7. `seamount`: underwater mountain that stops before reaching the surface
+8. `trenches`: long, narrow, deepest parts of the ocean floor
+- Ocean-floor slope directions:
+  - Angle downward: `continental shelf`, `continental slope`, `continental rise`, `submarine canyon`, `trench`, and `rift valley`
+  - Angle upward: `seamount` and `mid-ocean ridge`
+- How scientists map the ocean floor:
+  - Send sounds down and wait for the echo to measure depth
+  - Send underwater vehicles with cameras, measuring instruments, and mechanical arms to gather samples
+
+### Mapping Elevation on Flat Maps
 - A `surveyor` measures `elevation` (height of land above sea level) and may leave a `benchmark` (permanent reference point for that elevation).
-- Outer spheres: `atmosphere` (gases surrounding Earth), `hydrosphere` (all liquid and solid water—oceans, lakes, rivers, glaciers, and ice caps—covering about 70% of Earth's surface), and `biosphere` (parts of Earth where living things are found, from the lower atmosphere to the ocean floor).
-- Interior layers from outside to center: `crust` (rocky layer including continents and ocean basins), `mantle` (`lithosphere` = crust plus solid top of the upper mantle; `asthenosphere` = rest of the upper mantle made of almost-melted rock; `lower mantle` = solid rock), and `core` (`outer core` = liquid metals; `inner core` = solid metals).
+
+### Earth's Layers (Outside to Center)
+1. Outer spheres:
+  - `atmosphere`: gases surrounding Earth
+  - `hydrosphere`: all liquid and solid water (oceans, lakes, rivers, glaciers, and ice caps), covering about 70% of Earth's surface
+  - `biosphere`: parts of Earth where living things are found, from the lower atmosphere to the ocean floor
+2. `crust`: rocky layer including continents and ocean basins
+3. `mantle`:
+  - `lithosphere`: crust plus solid top of the upper mantle
+  - `asthenosphere`: rest of the upper mantle made of almost-melted rock
+  - `lower mantle`: solid rock
+4. `core`:
+  - `outer core`: liquid metals
+  - `inner core`: solid metals
 - Test Watch: The page 356 FACT box prints "liquid and solid rock" for Earth's core, while the main paragraph on the same page says liquid metals (outer core) and solid metals (inner core). Use metals (iron and nickel in real science) unless your teacher quotes the FACT box directly.
+
 
 ## Comparison Table
 
