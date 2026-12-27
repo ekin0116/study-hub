@@ -250,7 +250,7 @@ export const ZH_HANS_DICT = {
     outputFormat: "导出格式",
     formatPdf: "打印 / 导出 PDF",
     formatDocx: "Word 文档 (.docx)",
-    formatPngCards: "分页 PNG 图片卡（适配微信 / Messenger）",
+    formatPngCards: "分页 PNG 图片卡",
     paperSize: "纸张尺寸",
     paperFolio: "Folio / 长公文纸 (8.5 × 13 英寸)",
     paperA4: "A4 (210 × 297 毫米)",
