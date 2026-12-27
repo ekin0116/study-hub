@@ -657,12 +657,21 @@ async function renderStudyGuideView() {
 
   container.innerHTML = `
     <div class="action-bar" style="margin-bottom:12px;">
+      <button
+        type="button"
+        class="btn library-reopen-btn"
+        id="reopenLibraryFromStudyBtn"
+        data-reopen-library
+        aria-controls="libraryPanel"
+        aria-expanded="${String(Boolean(isLibraryOpen))}"
+      >» Library</button>
       <button type="button" class="btn" id="backFromStudyBtn">← ${escapeHtml(t("common.back", {}, uiLang))}</button>
       <button type="button" class="btn btn-primary" id="exportFromStudyBtn">${escapeHtml(t("quizSetup.generateExports", {}, uiLang))}</button>
     </div>
     ${blocksHtml}
   `;
   setActiveView("studyGuide");
+  syncLibraryToggleUi();
 }
 
 function stopQuestionTimer() {
@@ -1401,6 +1410,205 @@ function openAboutModal() {
     <p>${escapeHtml(t("about.description", {}, uiLang))}</p>
     <p style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(t("about.deviceStorageNote", {}, uiLang))}</p>
   `);
+}
+
+const libraryWideMedia = window.matchMedia("(min-width: 680px)");
+let isLibraryOpen = libraryWideMedia.matches;
+let lastLibraryWideState = libraryWideMedia.matches;
+
+function injectLibraryCollapseStyles() {
+  if (document.getElementById("studyLibraryResponsiveStyles")) return;
+  const style = document.createElement("style");
+  style.id = "studyLibraryResponsiveStyles";
+  style.textContent = `
+    .study-two-col-shell {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .study-two-col-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #libraryPanel {
+      box-sizing: border-box;
+      flex: 0 0 300px;
+      width: 300px;
+    }
+
+    @media (min-width: 1024px) {
+      #libraryPanel {
+        flex: 0 0 320px;
+        width: 320px;
+      }
+    }
+
+    @media (min-width: 680px) {
+      body.library-collapsed #libraryPanel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 679.98px) {
+      body.library-collapsed #libraryPanel {
+        display: none;
+      }
+
+      body:not(.library-collapsed) #libraryPanel {
+        position: fixed;
+        inset: 12px auto 12px 12px;
+        width: min(88vw, 340px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        z-index: 40;
+        margin: 0;
+      }
+    }
+
+    #libraryDrawerBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+
+    #libraryDrawerBackdrop.hidden {
+      display: none;
+    }
+
+    .library-collapse-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .library-reopen-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    body:not(.library-collapsed) .library-reopen-btn {
+      display: none;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function ensureLibraryShellControls() {
+  const panel = document.getElementById("libraryPanel");
+  const stage = document.getElementById("workspaceStage");
+  if (!panel || !stage) return;
+
+  if (panel.parentElement && panel.parentElement === stage.parentElement) {
+    panel.parentElement.classList.add("study-two-col-shell");
+  }
+  stage.classList.add("study-two-col-main");
+
+  if (!document.getElementById("libraryCollapseBtn")) {
+    const titleEl = document.getElementById("libraryPanelTitle");
+    const archivedToggle = document.getElementById("showArchivedToggle");
+    const archivedWrap = archivedToggle ? archivedToggle.closest("label") || archivedToggle : null;
+    const headerRow =
+      (titleEl && titleEl.parentElement) ||
+      (archivedWrap && archivedWrap.parentElement) ||
+      panel;
+
+    headerRow.style.display = "flex";
+    headerRow.style.alignItems = "center";
+    headerRow.style.justifyContent = "space-between";
+    headerRow.style.gap = "8px";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "libraryCollapseBtn";
+    btn.className = "btn btn-sm library-collapse-btn";
+    btn.textContent = "«";
+    btn.title = "Collapse Study Library";
+    btn.setAttribute("aria-label", "Collapse Study Library");
+    btn.setAttribute("aria-controls", "libraryPanel");
+    btn.addEventListener("click", () => {
+      setLibraryPanelOpen(false);
+    });
+
+    const rightControls = document.createElement("div");
+    rightControls.style.display = "inline-flex";
+    rightControls.style.alignItems = "center";
+    rightControls.style.gap = "8px";
+    rightControls.style.marginLeft = "auto";
+
+    if (archivedWrap && archivedWrap.parentElement === headerRow) {
+      rightControls.appendChild(archivedWrap);
+    }
+    rightControls.appendChild(btn);
+    headerRow.appendChild(rightControls);
+  }
+
+  if (!document.getElementById("libraryDrawerBackdrop")) {
+    const backdrop = document.createElement("div");
+    backdrop.id = "libraryDrawerBackdrop";
+    backdrop.className = "hidden";
+    backdrop.addEventListener("click", () => {
+      setLibraryPanelOpen(false);
+    });
+    document.body.appendChild(backdrop);
+  }
+}
+
+function syncLibraryToggleUi() {
+  const isWide = libraryWideMedia.matches;
+  document.body.classList.toggle("library-collapsed", !isLibraryOpen);
+
+  const backdrop = document.getElementById("libraryDrawerBackdrop");
+  if (backdrop) {
+    backdrop.classList.toggle("hidden", isWide || !isLibraryOpen);
+  }
+
+  const expandedValue = String(Boolean(isLibraryOpen));
+  const collapseBtn = document.getElementById("libraryCollapseBtn");
+  if (collapseBtn) {
+    collapseBtn.setAttribute("aria-expanded", expandedValue);
+    collapseBtn.setAttribute("aria-controls", "libraryPanel");
+  }
+
+  document.querySelectorAll("[data-reopen-library]").forEach((btn) => {
+    btn.setAttribute("aria-expanded", expandedValue);
+    btn.setAttribute("aria-controls", "libraryPanel");
+  });
+}
+
+function setLibraryPanelOpen(open) {
+  isLibraryOpen = Boolean(open);
+  syncLibraryToggleUi();
+}
+
+function initResponsiveLibraryLayout() {
+  injectLibraryCollapseStyles();
+  ensureLibraryShellControls();
+  syncLibraryToggleUi();
+
+  libraryWideMedia.addEventListener("change", (e) => {
+    if (e.matches !== lastLibraryWideState) {
+      lastLibraryWideState = e.matches;
+      isLibraryOpen = e.matches;
+      syncLibraryToggleUi();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !libraryWideMedia.matches && isLibraryOpen) {
+      setLibraryPanelOpen(false);
+    }
+  });
 }
 
 function bindStudentEvents() {
