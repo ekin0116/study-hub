@@ -81,13 +81,14 @@ export function cacheAppIdentity(meta) {
  * @returns {string}
  */
 export function formatIdentityFooter(lang, identity = getAppIdentity()) {
+  const appName = sanitizeIdentityValue(identity?.appName) || DEFAULT_APP_IDENTITY.appName;
   const author = sanitizeIdentityValue(identity?.authorName) || DEFAULT_APP_IDENTITY.authorName;
   const version = sanitizeIdentityValue(identity?.version) || DEFAULT_APP_IDENTITY.version;
 
   if (lang === "zh-Hans" || lang === "zh-Hant") {
-    return `作者：${author} · v${version}`;
+    return `作者：${author} · ${appName} v${version}`;
   }
-  return `By ${author} · v${version}`;
+  return `By ${author} · ${appName} v${version}`;
 }
 
 /**
