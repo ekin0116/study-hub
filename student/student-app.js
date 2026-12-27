@@ -2018,6 +2018,7 @@ async function initStudentApp() {
   renderLibrarySidebar();
   renderSetupView();
   bindStudentEvents();
+  initResponsiveLibraryLayout();
 }
 
 initStudentApp();
