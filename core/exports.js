@@ -899,11 +899,23 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
   return blocks;
 }
 
-function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100 } = {}) {
-  const rPr = xmlTag("w:rPr", {}, (bold ? xmlTag("w:b") : "") + xmlTag("w:sz", { "w:val": sizeHalfPt }) + xmlTag("w:szCs", { "w:val": sizeHalfPt }));
-  const pPr = xmlTag("w:pPr", {}, xmlTag("w:spacing", { "w:after": after }));
-  const run = xmlTag("w:r", {}, rPr + xmlTag("w:t", { "xml:space": "preserve" }, escapeXml(text)));
-  return xmlTag("w:p", {}, pPr + run);
+function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100, indentPx = 0 } = {}) {
+  const spacing = xmlTag("w:spacing", { "w:after": after });
+  const ind = indentPx > 0 ? xmlTag("w:ind", { "w:left": Math.round(indentPx * 15) }) : "";
+  const pPr = xmlTag("w:pPr", {}, spacing + ind);
+  const runs = parseInlineRuns(text)
+    .map((part) => {
+      const rPr = xmlTag(
+        "w:rPr",
+        {},
+        (bold || part.bold ? xmlTag("w:b") : "") +
+          xmlTag("w:sz", { "w:val": sizeHalfPt }) +
+          xmlTag("w:szCs", { "w:val": sizeHalfPt })
+      );
+      return xmlTag("w:r", {}, rPr + xmlTag("w:t", { "xml:space": "preserve" }, escapeXml(part.text)));
+    })
+    .join("");
+  return xmlTag("w:p", {}, pPr + runs);
 }
 
 function buildDocxTable(headers = [], rows = []) {
