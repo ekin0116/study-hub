@@ -1187,6 +1187,78 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
   return results;
 }
 
+function slugifyFilenamePart(value, fallback = "item") {
+  const slug = String(value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || fallback;
+}
+
+function padTwo(num) {
+  return String(Math.max(1, Number(num) || 1)).padStart(2, "0");
+}
+
+function getLocalDateStamp() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getSharedLessonPrefix(lessons) {
+  const ids = lessons
+    .map((l) => slugifyFilenamePart(l?.meta?.id || l?.id || l?.meta?.lessonTitle, ""))
+    .filter(Boolean);
+  if (!ids.length) return "study-hub";
+  if (ids.length === 1) return ids[0];
+
+  const splitParts = ids.map((id) => id.split("-"));
+  const shared = [];
+  for (let i = 0; i < splitParts[0].length; i += 1) {
+    const token = splitParts[0][i];
+    if (splitParts.every((parts) => parts[i] === token)) {
+      shared.push(token);
+    } else {
+      break;
+    }
+  }
+  return shared.length ? shared.join("-") : splitParts[0].slice(0, 2).join("-");
+}
+
+export function buildExportFilename(docType, payload, ext = "docx", options = {}) {
+  const cleanExt = String(ext || "docx").replace(/^\./, "").toLowerCase();
+  const list = Array.isArray(payload) ? payload : payload ? [payload] : [];
+  const firstLesson = list[0] || payload?.lesson || (Array.isArray(payload?.lessons) ? payload.lessons[0] : null);
+  const singleId = slugifyFilenamePart(
+    payload?.lessonId || firstLesson?.meta?.id || firstLesson?.id || firstLesson?.meta?.lessonTitle,
+    "lesson"
+  );
+  const setCode = slugifyFilenamePart(payload?.shuffleCode || options.shuffleCode || "", "");
+  const setPart = setCode ? `-set-${setCode}` : "";
+
+  let stem = `${singleId}-study-guide`;
+  if (docType === "study-guide-packet" || ((docType === "study-guide-single" || docType === "study-guide-packet") && list.length > 1)) {
+    stem = `${getSharedLessonPrefix(list)}-packet-${list.length}-lessons-study-guide`;
+  } else if (docType === "textbook-qa-key") {
+    stem = `${singleId}-qa-key`;
+  } else if (docType === "blank-quiz") {
+    stem = `${singleId}-quiz${setPart}`;
+  } else if (docType === "matching-answer-key") {
+    stem = `${singleId}-answer-key${setPart}`;
+  } else if (docType === "score-report") {
+    const learnerSlug = slugifyFilenamePart(payload?.learnerNickname || options.learnerNickname, "learner");
+    stem = `${singleId}-score-report-${learnerSlug}${setPart}-${getLocalDateStamp()}`;
+  }
+
+  if (options.pageNumber && options.totalPages) {
+    stem += `-p${padTwo(options.pageNumber)}-of-${padTwo(options.totalPages)}`;
+  }
+  return `${stem}.${cleanExt}`;
+}
+
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
