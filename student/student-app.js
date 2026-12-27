@@ -1115,6 +1115,7 @@ async function renderExportCenterView() {
 
     if (cfg.format === "png") {
       cfg.pngCards = await renderPaginatedPngCards(cfg.docType, payload, exportOptions);
+      cfg.selectedPngPages = cfg.pngCards.map((c) => c.pageNumber);
       previewHtml = `
         <div class="png-cards-grid">
           ${cfg.pngCards
