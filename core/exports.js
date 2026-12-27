@@ -230,12 +230,12 @@ function buildLessonStudySectionHtml(lesson, options = {}) {
 
   if (guides.summary) {
     html += `<div class="export-section-title">${escapeHtml(t("runner.storySummary", {}, uiLang))}</div>`;
-    html += `<p>${escapeHtml(guides.summary).replace(/\n/g, "<br>")}</p>`;
+    html += `<p>${formatInlineExportHtml(guides.summary).replace(/\n/g, "<br>")}</p>`;
   }
 
   for (const note of guides.notes || []) {
     html += `<div class="export-section-title">${escapeHtml(note.title)}</div>`;
-    if (note.prose) html += `<p>${escapeHtml(note.prose).replace(/\n/g, "<br>")}</p>`;
+    if (note.prose) html += formatStudyNotesExportHtml(note.prose);
     if (note.table) html += renderHtmlTable(note.table);
   }
 
