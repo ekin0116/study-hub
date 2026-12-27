@@ -270,7 +270,14 @@ function formatPromptHtml(promptText) {
   return escapeHtml(promptText)
     .replace(/==([^=]+)==/g, '<span class="mtf-target">$1</span>')
     .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<span class="mtf-target">$1</span>')
-    .replace(/\*\*([^*]+)\*\*/g, '<span class="mtf-target">$1</span>');
+    .replace(/\*\*([^*]+)\*\*/g, '<span class="mtf-target">$1</span>')
+    .replace(/`([^`\n]+)`/g, "<strong>$1</strong>");
+}
+
+function formatInlineStudyHtml(text) {
+  return escapeHtml(text)
+    .replace(/`([^`\n]+)`/g, "<strong>$1</strong>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 }
 
 function renderTopbarControls() {
@@ -396,8 +403,8 @@ function renderStudyTableHtml(tbl) {
   return `
     <div class="report-table-wrap">
       <table class="study-ref-table">
-        <thead><tr>${tbl.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
-        <tbody>${(tbl.rows || []).map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+        <thead><tr>${tbl.headers.map((h) => `<th>${formatInlineStudyHtml(h)}</th>`).join("")}</tr></thead>
+        <tbody>${(tbl.rows || []).map((r) => `<tr>${r.map((c) => `<td>${formatInlineStudyHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>
       </table>
     </div>
   `;
@@ -560,8 +567,8 @@ async function renderStudyGuideView() {
             </div>
             <span class="badge">${escapeHtml(t(`lessonLanguages.${m.language || "en"}`, {}, uiLang))}</span>
           </div>
-          ${g.summary ? `<h3>${escapeHtml(t("runner.storySummary", {}, uiLang))}</h3><p>${escapeHtml(g.summary).replace(/\n/g, "<br>")}</p>` : ""}
-          ${(g.notes || []).map((n) => `<h3>${escapeHtml(n.title)}</h3>${n.prose ? `<p>${escapeHtml(n.prose).replace(/\n/g, "<br>")}</p>` : ""}${n.table ? renderStudyTableHtml(n.table) : ""}`).join("")}
+          ${g.summary ? `<h3>${escapeHtml(t("runner.storySummary", {}, uiLang))}</h3><p>${formatInlineStudyHtml(g.summary).replace(/\n/g, "<br>")}</p>` : ""}
+          ${(g.notes || []).map((n) => `<h3>${escapeHtml(n.title)}</h3>${n.prose ? `<p>${formatInlineStudyHtml(n.prose).replace(/\n/g, "<br>")}</p>` : ""}${n.table ? renderStudyTableHtml(n.table) : ""}`).join("")}
           ${(g.affixTables || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.affixTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
           ${(g.timelines || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.timelineTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
           ${(g.comparisonTables || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.comparisonTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
@@ -575,7 +582,7 @@ async function renderStudyGuideView() {
                   <div><strong>${idx + 1}.</strong> ${formatPromptHtml(item.prompt)}</div>
                   ${showPinyin && item.pinyin ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
                   <div style="color:var(--success-text);font-weight:600;">→ ${escapeHtml(ans)}</div>
-                  ${item.note ? `<div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ""}
+                  ${item.note ? `<div style="font-size:0.84rem;color:var(--text-muted);">${formatInlineStudyHtml(item.note)}</div>` : ""}
                 </div>
               `;
             })
