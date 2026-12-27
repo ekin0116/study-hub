@@ -657,14 +657,6 @@ async function renderStudyGuideView() {
 
   container.innerHTML = `
     <div class="action-bar" style="margin-bottom:12px;">
-      <button
-        type="button"
-        class="btn library-reopen-btn"
-        id="reopenLibraryFromStudyBtn"
-        data-reopen-library
-        aria-controls="libraryPanel"
-        aria-expanded="${String(Boolean(isLibraryOpen))}"
-      >» Library</button>
       <button type="button" class="btn" id="backFromStudyBtn">← ${escapeHtml(t("common.back", {}, uiLang))}</button>
       <button type="button" class="btn btn-primary" id="exportFromStudyBtn">${escapeHtml(t("quizSetup.generateExports", {}, uiLang))}</button>
     </div>
