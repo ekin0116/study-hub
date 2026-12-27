@@ -1497,7 +1497,8 @@ function injectLibraryCollapseStyles() {
       white-space: nowrap;
     }
 
-    body:not(.library-collapsed) .library-reopen-btn {
+    body:not(.library-collapsed) .library-reopen-btn,
+    body:not(.library-collapsed) #libraryGlobalReopenBar {
       display: none;
     }
   `;
