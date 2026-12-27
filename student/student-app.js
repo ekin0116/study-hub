@@ -1514,6 +1514,28 @@ function ensureLibraryShellControls() {
   }
   stage.classList.add("study-two-col-main");
 
+  if (!document.getElementById("libraryGlobalReopenBar")) {
+    const reopenBar = document.createElement("div");
+    reopenBar.id = "libraryGlobalReopenBar";
+    reopenBar.className = "action-bar no-print";
+    reopenBar.style.marginBottom = "10px";
+
+    const reopenBtn = document.createElement("button");
+    reopenBtn.type = "button";
+    reopenBtn.id = "reopenLibraryGlobalBtn";
+    reopenBtn.className = "btn library-reopen-btn";
+    reopenBtn.setAttribute("data-reopen-library", "");
+    reopenBtn.setAttribute("aria-controls", "libraryPanel");
+    reopenBtn.setAttribute("aria-expanded", String(Boolean(isLibraryOpen)));
+    reopenBtn.textContent = "» Library";
+    reopenBtn.addEventListener("click", () => {
+      setLibraryPanelOpen(true);
+    });
+
+    reopenBar.appendChild(reopenBtn);
+    stage.insertBefore(reopenBar, stage.firstChild);
+  }
+
   if (!document.getElementById("libraryCollapseBtn")) {
     const titleEl = document.getElementById("libraryPanelTitle");
     const archivedToggle = document.getElementById("showArchivedToggle");
