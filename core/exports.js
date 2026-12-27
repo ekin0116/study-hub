@@ -124,9 +124,9 @@ function buildTianZiGeHtml(charCount = 6, prefilledChars = "") {
 
 function renderHtmlTable(tableObj) {
   if (!tableObj || !Array.isArray(tableObj.headers)) return "";
-  const ths = tableObj.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+  const ths = tableObj.headers.map((h) => `<th>${formatInlineExportHtml(h)}</th>`).join("");
   const trs = (tableObj.rows || [])
-    .map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
+    .map((row) => `<tr>${row.map((c) => `<td>${formatInlineExportHtml(c)}</td>`).join("")}</tr>`)
     .join("");
   return `
     <table class="export-table">
