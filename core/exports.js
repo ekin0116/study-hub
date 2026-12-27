@@ -735,7 +735,19 @@ function buildLessonGuideBlocks(lesson, options = {}) {
   }
   for (const note of guides.notes || []) {
     blocks.push({ kind: "heading", text: note.title });
-    if (note.prose) blocks.push({ kind: "paragraph", text: note.prose });
+    if (note.prose) {
+      for (const entry of parseStudyProseLines(note.prose)) {
+        if (entry.kind === "subheading") {
+          blocks.push({ kind: "subheading", bold: true, text: entry.text });
+        } else {
+          blocks.push({
+            kind: "paragraph",
+            text: entry.text,
+            indentPx: entry.kind === "text" ? 0 : 12 + entry.indentPx
+          });
+        }
+      }
+    }
     if (note.table) blocks.push({ kind: "table", headers: note.table.headers, rows: note.table.rows });
   }
   const tableGroups = [
