@@ -1495,6 +1495,46 @@ function injectLibraryCollapseStyles() {
     body:not(.library-collapsed) #libraryGlobalReopenBar {
       display: none;
     }
+
+    @media screen {
+      #exportPrintStage.export-preview-stage {
+        display: block !important;
+        text-align: left !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #exportPrintStage .export-sheet[data-export-surface="true"] {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+    }
+
+    .png-page-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+
+    .png-page-chip {
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      background: var(--surface-card, #ffffff);
+      color: var(--text-primary, #1e293b);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .png-page-chip.is-active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      font-weight: 600;
+    }
   `;
   document.head.appendChild(style);
 }
