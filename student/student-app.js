@@ -293,7 +293,9 @@ function formatStudyNotesHtml(prose) {
   };
 
   for (const raw of lines) {
-    const line = raw.trim();
+    const expanded = raw.replace(/\t/g, "  ");
+    const indent = (expanded.match(/^(\s*)/) || ["", ""])[1].length;
+    const line = expanded.trim();
     if (!line) {
       closeList();
       continue;
@@ -305,6 +307,15 @@ function formatStudyNotesHtml(prose) {
       continue;
     }
     const ul = line.match(/^[-*]\s+(.+)$/);
+    if (ul && indent >= 2) {
+      const level = Math.floor(indent / 2);
+      const marker = level === 1 ? "◦" : "▪";
+      const marginLeft = 18 + level * 18;
+      out.push(
+        `<div style="margin:4px 0 4px ${marginLeft}px;display:flex;gap:8px;"><span>${marker}</span><span>${formatInlineStudyHtml(ul[1])}</span></div>`
+      );
+      continue;
+    }
     if (ul) {
       if (listTag !== "ul") {
         closeList();
