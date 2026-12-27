@@ -199,6 +199,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch08-l05-shaping-earths-surface.md",
       "archived": false
+    },
+    {
+      "id": "sciacl05-ch08-review-our-dynamic-earth",
+      "title": "Chapter 8: Our Dynamic Earth — Chapter Review",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-a-closer-look-5",
+      "book": "Science A Closer Look 5",
+      "term": "Term 3",
+      "language": "en",
+      "path": "library/lessons/grade-5/sciacl05-ch08-our-dynamic-earth-chapter-review.md",
+      "archived": false
     }
   ]
 }
