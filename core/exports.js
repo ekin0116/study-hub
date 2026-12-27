@@ -1178,7 +1178,11 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
     results.push({
       blob,
       dataUrl: pageCanvas.toDataURL("image/png"),
-      filename: `study-hub-${docType}-card-${i + 1}-of-${totalPages}.png`,
+      filename: buildExportFilename(docType, payload, "png", {
+        ...options,
+        pageNumber: i + 1,
+        totalPages
+      }),
       pageNumber: i + 1,
       totalPages
     });
