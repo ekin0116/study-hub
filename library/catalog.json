@@ -157,6 +157,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch08-l02-plate-tectonics.md",
       "archived": false
+    },
+    {
+      "id": "sciacl05-ch08-l03-volcanoes",
+      "title": "Chapter 8: Our Dynamic Earth — Lesson 3: Volcanoes",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-a-closer-look",
+      "book": "Science: A Closer Look",
+      "term": "Term 3",
+      "language": "en",
+      "path": "library/lessons/grade-5/sciacl05-ch08-l03-volcanoes.md",
+      "archived": false
     }
   ]
 }
