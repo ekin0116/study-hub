@@ -935,7 +935,8 @@ export function exportToDocxBlob(docType, payload, options = {}) {
     if (blk.kind === "title") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 30, after: 120 }));
     else if (blk.kind === "subtitle") bodyNodes.push(buildDocxParagraph(blk.text, { sizeHalfPt: 20, after: 140 }));
     else if (blk.kind === "heading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 24, after: 90 }));
-    else if (blk.kind === "paragraph") bodyNodes.push(buildDocxParagraph(blk.text, { bold: Boolean(blk.bold), sizeHalfPt: 21, after: 80 }));
+    else if (blk.kind === "subheading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 22, after: 60 }));
+    else if (blk.kind === "paragraph") bodyNodes.push(buildDocxParagraph(blk.text, { bold: Boolean(blk.bold), sizeHalfPt: 21, after: 70, indentPx: blk.indentPx || 0 }));
     else if (blk.kind === "answerBlank") bodyNodes.push(buildDocxParagraph(blk.tianZiGe ? Array(blk.charCount || 6).fill("[田]").join(" ") : "________________________________________", { after: 120 }));
     else if (blk.kind === "table") bodyNodes.push(buildDocxTable(blk.headers, blk.rows));
     else if (blk.kind === "pageBreak") bodyNodes.push(xmlTag("w:p", {}, xmlTag("w:r", {}, xmlTag("w:br", { "w:type": "page" }))));
