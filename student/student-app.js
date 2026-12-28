@@ -1235,6 +1235,11 @@ async function renderExportCenterView() {
         </div>
       </div>
 
+      <label class="checkbox-row" style="margin-bottom:8px;">
+        <input type="checkbox" id="expIncludeFullReading" ${cfg.includeFullReading ? "checked" : ""}>
+        <span>Include Full Text / Story / Lesson / Pagbasa section</span>
+      </label>
+
       <label class="checkbox-row" style="margin-bottom:12px;">
         <input type="checkbox" id="expIncludeFooter" ${prefs.includeExportFooter ? "checked" : ""}>
         <span>${escapeHtml(t("exports.includeFooter", {}, uiLang))}</span>
