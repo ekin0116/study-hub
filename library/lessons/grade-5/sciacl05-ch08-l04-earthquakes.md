@@ -1,11 +1,11 @@
 ---
 id: sciacl05-ch08-l04-earthquakes
-title: Chapter 8: Our Dynamic Earth — Lesson 4: Earthquakes
+title: "Chapter 8: Our Dynamic Earth — Lesson 4: Earthquakes"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science: A Closer Look 5
+book: "Science: A Closer Look 5"
 book_id: science-a-closer-look
 term: Term 3
 language: en
