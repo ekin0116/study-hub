@@ -982,7 +982,12 @@ function bindAdminEvents() {
       renderAdminActiveTab();
     } else if (btn.id === "upValidateBtn") {
       const d = adminState.uploadDraft;
-      d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      let res = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      if (res.fixedMarkdown && res.fixedMarkdown !== d.markdown) {
+        d.markdown = res.fixedMarkdown;
+        res = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      }
+      d.validation = res;
       if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
       renderAdminActiveTab();
     } else if (btn.id === "upCommitBtn") {
