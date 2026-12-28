@@ -227,6 +227,20 @@
       "language": "fil",
       "path": "library/lessons/grade-5/filp05-l01-ang-tulay-na-kawayan.md",
       "archived": false
+    },
+    {
+      "id": "sciacl05-ch03-l01-cells",
+      "title": "Chapter 3: Cells and Kingdoms — Lesson 1: Cells",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-a-closer-look-5",
+      "book": "Science: A Closer Look 5",
+      "term": "Term 2",
+      "language": "en",
+      "path": "library/lessons/grade-5/sciacl05-ch03-l01-cells.md",
+      "archived": false
     }
   ]
 }
