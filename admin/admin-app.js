@@ -29,7 +29,11 @@ import {
   VALID_PRINT_LAYOUTS,
   sanitizeCustomType
 } from "../core/test-types.js";
-import { validateLessonMarkdown } from "../core/markdown-parser.js";
+import {
+  validateLessonMarkdown,
+  DEFAULT_READING_ALIASES,
+  DEFAULT_READING_TAB_LABELS
+} from "../core/markdown-parser.js";
 import { escapeHtml } from "../core/exports.js";
 
 const SUBJECT_CODE_MAP = Object.freeze({
