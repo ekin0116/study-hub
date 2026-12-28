@@ -68,6 +68,7 @@ const state = {
   parsedLessonCache: new Map(),
   localLessons: [],
   activeView: "setup",
+  studyGuideTab: "guide",
   selectedLevelIds: new Set(),
   selectedSubjectIds: new Set(),
   selectedBookIds: new Set(),
@@ -97,6 +98,7 @@ const state = {
   exportCfg: {
     docType: "study-guide-single",
     format: "pdf",
+    includeFullReading: false,
     pngCards: [],
     selectedPngPages: []
   }
