@@ -620,20 +620,48 @@ async function renderStudyGuideView() {
     return;
   }
 
+  const hasReading = lessons.some((les) => Boolean(les.fullReadingText));
+  if (!hasReading) state.studyGuideTab = "guide";
+  const activeTab = hasReading && state.studyGuideTab === "reading" ? "reading" : "guide";
+  const firstWithReading = lessons.find((les) => Boolean(les.fullReadingText));
+  const secondTabLabel = firstWithReading?.readingTabLabel || firstWithReading?.meta?.readingTabLabel || "Full Text";
+
+  const tabSwitcherHtml = hasReading
+    ? `<div class="pill-list" style="margin-bottom:12px;">
+        <button type="button" class="chip-btn ${activeTab === "guide" ? "is-active" : ""}" data-study-tab="guide">Study Guide</button>
+        <button type="button" class="chip-btn ${activeTab === "reading" ? "is-active" : ""}" data-study-tab="reading">${escapeHtml(secondTabLabel)}</button>
+      </div>`
+    : "";
+
   const showPinyin = state.setup.pinyinMode !== "off";
   const blocksHtml = lessons
     .map((les) => {
       const m = les.meta || {};
       const g = les.studyGuides || {};
+      const headerHtml = `
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${escapeHtml(m.lessonTitle)}</h2>
+            <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml([m.level, m.subject, m.book, m.term].filter(Boolean).join(" · "))}</div>
+          </div>
+          <span class="badge">${escapeHtml(t(`lessonLanguages.${m.language || "en"}`, {}, uiLang))}</span>
+        </div>
+      `;
+
+      if (activeTab === "reading") {
+        const secLabel = les.readingTabLabel || m.readingTabLabel || "Full Text";
+        return `
+          <div class="card" style="margin-bottom:14px;">
+            ${headerHtml}
+            <h3>${escapeHtml(secLabel)}</h3>
+            ${les.fullReadingText ? formatStudyNotesHtml(les.fullReadingText) : '<p style="color:var(--text-muted);">No reading text in this lesson.</p>'}
+          </div>
+        `;
+      }
+
       return `
         <div class="card" style="margin-bottom:14px;">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">${escapeHtml(m.lessonTitle)}</h2>
-              <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml([m.level, m.subject, m.book, m.term].filter(Boolean).join(" · "))}</div>
-            </div>
-            <span class="badge">${escapeHtml(t(`lessonLanguages.${m.language || "en"}`, {}, uiLang))}</span>
-          </div>
+          ${headerHtml}
           ${g.summary ? `<h3>${escapeHtml(t("runner.storySummary", {}, uiLang))}</h3><p>${formatInlineStudyHtml(g.summary).replace(/\n/g, "<br>")}</p>` : ""}
           ${(g.notes || []).map((n) => `<h3>${escapeHtml(n.title)}</h3>${n.prose ? formatStudyNotesHtml(n.prose) : ""}${n.table ? renderStudyTableHtml(n.table) : ""}`).join("")}
           ${(g.affixTables || []).map((tb) => `<h3>${escapeHtml(tb.title || t("runner.affixTable", {}, uiLang))}</h3>${renderStudyTableHtml(tb)}`).join("")}
@@ -664,6 +692,7 @@ async function renderStudyGuideView() {
       <button type="button" class="btn" id="backFromStudyBtn">← ${escapeHtml(t("common.back", {}, uiLang))}</button>
       <button type="button" class="btn btn-primary" id="exportFromStudyBtn">${escapeHtml(t("quizSetup.generateExports", {}, uiLang))}</button>
     </div>
+    ${tabSwitcherHtml}
     ${blocksHtml}
   `;
   setActiveView("studyGuide");
