@@ -1,11 +1,11 @@
 ---
 id: sciacl05-ch08-review-our-dynamic-earth
-title: Chapter 8: Our Dynamic Earth — Chapter Review
+title: "Chapter 8: Our Dynamic Earth — Chapter Review"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science: A Closer Look 5
+book: "Science: A Closer Look 5"
 book_id: science-a-closer-look
 term: Term 3
 language: en
