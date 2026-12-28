@@ -5,26 +5,40 @@
 
 import { resolveTestType, buildTypeRegistry } from "./test-types.js";
 
-const READING_SECTION_ALIASES = new Set([
+export const DEFAULT_READING_ALIASES = Object.freeze([
   "full text",
+  "full lesson",
   "full lesson text",
   "full story",
   "pagbasa"
 ]);
 
-function resolveReadingTabLabel(contentKind) {
+export const DEFAULT_READING_TAB_LABELS = Object.freeze({
+  pagbasa: "Pagbasa",
+  story: "Full Story",
+  lesson: "Full Lesson",
+  grammar: "Full Lesson",
+  wika: "Full Lesson",
+  math: "Full Lesson",
+  default: "Full Text"
+});
+
+function buildReadingAliasSet(config) {
+  const list = Array.isArray(config?.readingAliases) && config.readingAliases.length > 0
+    ? config.readingAliases
+    : DEFAULT_READING_ALIASES;
+  return new Set(
+    list.map((item) => String(item || "").trim().toLowerCase()).filter(Boolean)
+  );
+}
+
+function resolveReadingTabLabel(contentKind, config) {
   const kind = String(contentKind || "").trim().toLowerCase();
-  if (kind === "pagbasa") return "Pagbasa";
-  if (kind === "story") return "Full Story";
-  if (
-    kind === "lesson" ||
-    kind === "grammar" ||
-    kind === "wika" ||
-    kind === "math"
-  ) {
-    return "Full Lesson";
-  }
-  return "Full Text";
+  const map = {
+    ...DEFAULT_READING_TAB_LABELS,
+    ...(config?.readingTabLabels || {})
+  };
+  return map[kind] || map.default || "Full Text";
 }
 
 function parseYamlScalar(val) {
