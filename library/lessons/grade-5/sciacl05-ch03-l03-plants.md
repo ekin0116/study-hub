@@ -267,6 +267,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) seedless
 - D) gymnosperm
 **Answer:** A
+**Note:** A) angiosperm
 **Difficulty:** easy
 
 ### 18. [multiple-choice] Which is found inside the stem of a plant?
@@ -275,6 +276,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) root hairs
 - D) leaves
 **Answer:** B
+**Note:** B) xylem
 **Difficulty:** easy
 
 ### 19. [short-essay] What are the structures of plants and their functions?
@@ -290,6 +292,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) nonvascular plants
 - D) seedless vascular plants
 **Answer:** C
+**Note:** C) nonvascular plants
 **Difficulty:** easy
 
 ### 21. [multiple-choice] About how tall can trees with a vascular system grow?
@@ -298,6 +301,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) more than 66 m (200 ft)
 - D) up to 600 km (390 miles)
 **Answer:** C
+**Note:** C) more than 66 m (200 ft)
 **Difficulty:** easy
 
 ### 22. [multiple-choice] Which plant is an example of a seedless vascular plant?
@@ -306,6 +310,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) mango
 - D) moss
 **Answer:** A
+**Note:** A) fern
 **Difficulty:** easy
 
 ### 23. [multiple-choice] Which statement accurately describes gymnosperms?
@@ -314,6 +319,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) They reproduce only with single-celled spores.
 - D) They survive without xylem or phloem.
 **Answer:** B
+**Note:** B) They are seed plants that do not produce flowers and have hard, uncovered seeds.
 **Difficulty:** average
 
 ### 24. [multiple-choice] About how many different kinds of angiosperms exist?
@@ -322,6 +328,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) 250,000
 - D) 2,500,000
 **Answer:** C
+**Note:** C) 250,000
 **Difficulty:** average
 
 ### 25. [multiple-choice] Which layer of a root lies directly under the epidermis and stores food and nutrients?
@@ -330,6 +337,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) cambium
 - D) cuticle
 **Answer:** B
+**Note:** B) cortex
 **Difficulty:** easy
 
 ### 26. [multiple-choice] Which plants commonly have prop roots at the bottom of their stems for support?
@@ -338,6 +346,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) corn plants and mangrove trees
 - D) pines and firs
 **Answer:** C
+**Note:** C) corn plants and mangrove trees
 **Difficulty:** average
 
 ### 27. [multiple-choice] When can xylem cells function as water transport vessels?
@@ -346,6 +355,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) only when guard cells shrink and close stomata
 - D) only inside the waxy cuticle
 **Answer:** B
+**Note:** B) only after the cells die and become hollow
 **Difficulty:** difficult
 
 ### 28. [multiple-choice] Which three raw materials do leaves need to perform photosynthesis?
@@ -354,6 +364,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) chlorophyll, oxygen, and soil
 - D) nitrogen, sugar, and heat
 **Answer:** B
+**Note:** B) sunlight, water, and carbon dioxide
 **Difficulty:** easy
 
 ### 29. [multiple-choice] Where inside plant and animal cells does cellular respiration occur?
@@ -362,6 +373,7 @@ Plants use these products of cellular respiration to perform photosynthesis.
 - C) mitochondria
 - D) root cap
 **Answer:** C
+**Note:** C) mitochondria
 **Difficulty:** easy
 
 ### 30. [modified-true-false] A ==spore== contains an undeveloped plant, stored food, and a protective covering.
