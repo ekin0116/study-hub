@@ -2205,7 +2205,9 @@ async function initStudentApp() {
       fetch("./library/catalog.json", { cache: "no-cache" }).catch(() => null)
     ]);
     if (metaRes && metaRes.ok) {
-      state.appMeta = cacheAppIdentity(await metaRes.json());
+      const rawMeta = await metaRes.json();
+      cacheAppIdentity(rawMeta);
+      state.appMeta = rawMeta;
     }
     if (typesRes && typesRes.ok) {
       const td = await typesRes.json();
