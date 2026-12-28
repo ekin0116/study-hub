@@ -16,7 +16,14 @@ content_kind: pagbasa
 
 ## Pagbasa
 
-Maagang gumising si Lito upang tumulong sa pag-aayos ng maliit na tulay na kawayan sa tabi ng sapa. Napansin niyang lumuwag ang tali sa gilid matapos ang malakas na ulan kagabi.
+## Pagbasa
+
+Maagang gumising si Lito upang tumulong sa pag-aayos ng maliit na tulay na kawayan sa tabi ng sapa.
+> EN: Lito woke up early to help fix the small bamboo bridge beside the stream.
+
+Napansin niyang lumuwag ang tali sa gilid matapos ang malakas na ulan kagabi.
+> EN: He noticed that the rope on the side had loosened after last night's heavy rain.
+
 
 ### Alam Mo Ba?
 - Ang `kawayan` ay matibay at magaan na halaman na karaniwang ginagamit sa paggawa ng tulay at kubo.
