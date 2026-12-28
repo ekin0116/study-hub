@@ -1,5 +1,21 @@
 {
   "appName": "Study Hub",
   "authorName": "Jayson Chua",
-  "version": "0.6.8"
+  "version": "0.6.8",
+  "readingAliases": [
+    "full text",
+    "full lesson",
+    "full lesson text",
+    "full story",
+    "pagbasa"
+  ],
+  "readingTabLabels": {
+    "pagbasa": "Pagbasa",
+    "story": "Full Story",
+    "lesson": "Full Lesson",
+    "grammar": "Full Lesson",
+    "wika": "Full Lesson",
+    "math": "Full Lesson",
+    "default": "Full Text"
+  }
 }
