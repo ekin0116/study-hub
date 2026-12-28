@@ -69,6 +69,7 @@ const state = {
   localLessons: [],
   activeView: "setup",
   studyGuideTab: "guide",
+  showReadingTranslation: false,
   selectedLevelIds: new Set(),
   selectedSubjectIds: new Set(),
   selectedBookIds: new Set(),
@@ -345,6 +346,40 @@ function formatStudyNotesHtml(prose) {
 
   closeList();
   return out.join("");
+}
+
+function hasInlineEnTranslation(text) {
+  return /^>\s*EN:\s*.+/im.test(String(text || ""));
+}
+
+function formatReadingWithTranslationHtml(text, showEn) {
+  const lines = String(text || "").split("\n");
+  const kept = [];
+  for (const raw of lines) {
+    const trMatch = raw.trim().match(/^>\s*EN:\s*(.+)$/i);
+    if (trMatch) {
+      if (showEn) {
+        kept.push("EN_LINE::" + trMatch[1].trim());
+      }
+      continue;
+    }
+    kept.push(raw);
+  }
+  return kept
+    .map((line) => {
+      if (line.startsWith("EN_LINE::")) {
+        const enText = line.slice("EN_LINE::".length);
+        return (
+          '<div style="margin:-2px 0 10px 12px;padding:4px 10px;' +
+          "border-left:2px solid var(--border-subtle, #94a3b8);" +
+          'font-size:0.9rem;color:var(--text-muted);">' +
+          formatInlineStudyHtml(enText) +
+          "</div>"
+        );
+      }
+      return formatStudyNotesHtml(line);
+    })
+    .join("");
 }
 
 function renderTopbarControls() {
@@ -650,13 +685,29 @@ async function renderStudyGuideView() {
 
       if (activeTab === "reading") {
         const secLabel = les.readingTabLabel || m.readingTabLabel || "Full Text";
-        return `
-          <div class="card" style="margin-bottom:14px;">
-            ${headerHtml}
-            <h3>${escapeHtml(secLabel)}</h3>
-            ${les.fullReadingText ? formatStudyNotesHtml(les.fullReadingText) : '<p style="color:var(--text-muted);">No reading text in this lesson.</p>'}
-          </div>
-        `;
+        const hasTr = hasInlineEnTranslation(les.fullReadingText);
+        const toggleHtml = hasTr
+          ? '<label class="checkbox-row" style="margin:6px 0 10px;">' +
+            '<input type="checkbox" id="studyShowEnTranslation"' +
+            (state.showReadingTranslation ? " checked" : "") +
+            "><span>Show English translation</span></label>"
+          : "";
+        const bodyHtml = les.fullReadingText
+          ? formatReadingWithTranslationHtml(
+              les.fullReadingText,
+              Boolean(hasTr && state.showReadingTranslation)
+            )
+          : '<p style="color:var(--text-muted);">No reading text in this lesson.</p>';
+        return (
+          '<div class="card" style="margin-bottom:14px;">' +
+          headerHtml +
+          "<h3>" +
+          escapeHtml(secLabel) +
+          "</h3>" +
+          toggleHtml +
+          bodyHtml +
+          "</div>"
+        );
       }
 
       return `
