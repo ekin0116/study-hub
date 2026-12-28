@@ -496,7 +496,11 @@ async function syncFromLocalOrGithub() {
       const td = await typesRes.json();
       adminState.customTypes = Array.isArray(td?.types) ? td.types : [];
     }
-    if (metaRes?.ok) adminState.appMeta = cacheAppIdentity(await metaRes.json());
+    if (metaRes?.ok) {
+      const rawMeta = await metaRes.json();
+      cacheAppIdentity(rawMeta);
+      adminState.appMeta = rawMeta;
+    }
   } catch {
     // Ignore offline fallback error
   }
