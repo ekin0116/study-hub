@@ -311,10 +311,12 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
     content: s.lines.join("\n").trim()
   }));
 
-  const studyGuides = extractStudyGuides(finalizedSections);
+  const readingConfig = fallbackMeta.readingConfig || null;
+  const aliasSet = buildReadingAliasSet(readingConfig);
+  const studyGuides = extractStudyGuides(finalizedSections, aliasSet);
 
   const readingSections = finalizedSections.filter((s) =>
-    READING_SECTION_ALIASES.has(s.heading.trim().toLowerCase())
+    aliasSet.has(s.heading.trim().toLowerCase())
   );
   const fullReadingText = readingSections
     .map((s) => s.content)
@@ -368,7 +370,7 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
   const contentKind = String(meta.content_kind || fallbackMeta.contentKind || "")
     .trim()
     .toLowerCase();
-  const readingTabLabel = resolveReadingTabLabel(contentKind);
+  const readingTabLabel = resolveReadingTabLabel(contentKind, readingConfig);
 
   const lessonMeta = {
     lessonId: String(meta.id || fallbackMeta.lessonId || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")),
