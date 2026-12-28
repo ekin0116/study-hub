@@ -1940,6 +1940,9 @@ function bindStudentEvents() {
     } else if (id === "expMargins") {
       updateDevicePreferences({ marginPreset: e.target.value });
       await renderExportCenterView();
+    } else if (id === "studyShowEnTranslation") {
+      state.showReadingTranslation = e.target.checked;
+      await renderStudyGuideView();
     } else if (id === "expIncludeFullReading") {
       state.exportCfg.includeFullReading = e.target.checked;
       await renderExportCenterView();
