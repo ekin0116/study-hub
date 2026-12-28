@@ -1183,16 +1183,33 @@ function bindAdminEvents() {
       }
     } else if (btn.id === "idSaveBtn") {
       try {
+        const rawAliases = document.getElementById("idReadingAliases")?.value || "";
+        const readingAliases = rawAliases
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+        const readingTabLabels = {};
+        const rawLabels = document.getElementById("idReadingLabels")?.value || "";
+        for (const line of rawLabels.split("\n")) {
+          const idx = line.indexOf(":");
+          if (idx <= 0) continue;
+          const k = line.slice(0, idx).trim().toLowerCase();
+          const v = line.slice(idx + 1).trim();
+          if (k && v) readingTabLabels[k] = v;
+        }
         const meta = {
           appName: "Study Hub",
           authorName: sanitizeIdentityValue(document.getElementById("idAuthor").value) || "Jayson Chua",
-          version: sanitizeIdentityValue(document.getElementById("idVersion").value) || "0.5.0"
+          version: sanitizeIdentityValue(document.getElementById("idVersion").value) || "0.5.0",
+          readingAliases: readingAliases.length ? readingAliases : [...DEFAULT_READING_ALIASES],
+          readingTabLabels: Object.keys(readingTabLabels).length ? readingTabLabels : { ...DEFAULT_READING_TAB_LABELS }
         };
-        adminState.appMeta = cacheAppIdentity(meta);
+        cacheAppIdentity(meta);
+        adminState.appMeta = meta;
         await githubPutFile(
           "library/app-meta.json",
           JSON.stringify(meta, null, 2),
-          "Update app identity metadata"
+          "Update app identity and reading settings"
         );
         renderAdminTopbar();
         renderAdminActiveTab();
