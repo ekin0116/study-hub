@@ -1955,6 +1955,10 @@ function bindStudentEvents() {
       await renderStudyGuideView();
     } else if (id === "expIncludeFullReading") {
       state.exportCfg.includeFullReading = e.target.checked;
+      if (!e.target.checked) state.exportCfg.includeEnTranslation = false;
+      await renderExportCenterView();
+    } else if (id === "expIncludeEnTranslation") {
+      state.exportCfg.includeEnTranslation = e.target.checked;
       await renderExportCenterView();
     } else if (id === "expIncludeFooter") {
       updateDevicePreferences({ includeExportFooter: e.target.checked });
