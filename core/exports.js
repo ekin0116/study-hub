@@ -210,6 +210,21 @@ function formatStudyNotesExportHtml(prose) {
     .join("");
 }
 
+function filterReadingTranslationText(rawText, includeEn = false) {
+  const out = [];
+  for (const raw of String(rawText || "").split("\n")) {
+    const trMatch = raw.trim().match(/^>\s*EN:\s*(.+)$/i);
+    if (trMatch) {
+      if (includeEn) {
+        out.push("EN: " + trMatch[1].trim());
+      }
+      continue;
+    }
+    out.push(raw);
+  }
+  return out.join("\n").trim();
+}
+
 function buildLessonStudySectionHtml(lesson, options = {}) {
   const uiLang = options.uiLang || getActiveUiLanguage();
   const showPinyin = options.pinyinMode !== "off";
@@ -230,8 +245,12 @@ function buildLessonStudySectionHtml(lesson, options = {}) {
 
   if (options.includeFullReading && lesson.fullReadingText) {
     const readingLabel = lesson.readingTabLabel || meta.readingTabLabel || "Full Text";
+    const filteredReading = filterReadingTranslationText(
+      lesson.fullReadingText,
+      Boolean(options.includeEnTranslation)
+    );
     html += `<div class="export-section-title">${escapeHtml(readingLabel)}</div>`;
-    html += formatStudyNotesExportHtml(lesson.fullReadingText);
+    html += formatStudyNotesExportHtml(filteredReading);
   }
 
   if (guides.summary) {
@@ -737,8 +756,12 @@ function buildLessonGuideBlocks(lesson, options = {}) {
 
   if (options.includeFullReading && lesson.fullReadingText) {
     const readingLabel = lesson.readingTabLabel || meta.readingTabLabel || "Full Text";
+    const filteredReading = filterReadingTranslationText(
+      lesson.fullReadingText,
+      Boolean(options.includeEnTranslation)
+    );
     blocks.push({ kind: "heading", text: readingLabel });
-    for (const entry of parseStudyProseLines(lesson.fullReadingText)) {
+    for (const entry of parseStudyProseLines(filteredReading)) {
       if (entry.kind === "subheading") {
         blocks.push({ kind: "subheading", bold: true, text: entry.text });
       } else {
