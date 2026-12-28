@@ -1837,7 +1837,10 @@ function bindStudentEvents() {
     const file = e.target.files?.[0];
     if (!file) return;
     const text = await file.text();
-    const parsed = parseLessonMarkdown(text, state.customTypes, { title: file.name.replace(/\.md$/i, "") });
+    const parsed = parseLessonMarkdown(text, state.customTypes, {
+      title: file.name.replace(/\.md$/i, ""),
+      readingConfig: state.appMeta
+    });
     const id = `local-${Date.now().toString(36)}`;
     parsed.meta.lessonId = id;
     const catalogEntry = {
