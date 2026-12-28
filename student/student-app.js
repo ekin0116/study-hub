@@ -100,6 +100,7 @@ const state = {
     docType: "study-guide-single",
     format: "pdf",
     includeFullReading: false,
+    includeEnTranslation: false,
     pngCards: [],
     selectedPngPages: []
   }
