@@ -87,7 +87,7 @@ function parseMarkdownTable(lines) {
   return { headers, rows };
 }
 
-function extractStudyGuides(sections) {
+function extractStudyGuides(sections, aliasSet = buildReadingAliasSet()) {
   const guides = {
     summary: "",
     notes: [],
@@ -103,7 +103,7 @@ function extractStudyGuides(sections) {
       titleLower === "questions" ||
       titleLower === "quiz" ||
       titleLower === "items" ||
-      READING_SECTION_ALIASES.has(titleLower)
+      aliasSet.has(titleLower)
     ) {
       continue;
     }
