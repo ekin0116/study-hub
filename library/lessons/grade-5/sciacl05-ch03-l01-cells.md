@@ -1,11 +1,11 @@
 ---
 id: sciacl05-ch03-l01-cells
-title: Chapter 3: Cells and Kingdoms — Lesson 1: Cells
+title: "Chapter 3: Cells and Kingdoms — Lesson 1: Cells"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science: A Closer Look 5
+book: "Science: A Closer Look 5"
 book_id: science-a-closer-look
 term: Term 2
 language: en
