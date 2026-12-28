@@ -172,7 +172,8 @@ async function ensureLessonParsed(catalogEntry) {
     book: catalogEntry.book,
     bookId: catalogEntry.bookId,
     term: catalogEntry.term,
-    language: catalogEntry.language
+    language: catalogEntry.language,
+    readingConfig: state.appMeta
   });
   state.parsedLessonCache.set(catalogEntry.id, parsed);
   return parsed;
