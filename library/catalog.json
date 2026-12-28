@@ -213,6 +213,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch08-review-our-dynamic-earth.md",
       "archived": false
+    },
+    {
+      "id": "fil-sample-pagbasa-test",
+      "title": "Aralin 1: Ang Tulay na Kawayan",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "filipino",
+      "subject": "Filipino",
+      "bookId": "pagbasa-5",
+      "book": "Pagbasa 5",
+      "term": "Term 1",
+      "language": "fil",
+      "path": "library/lessons/grade-5/filp05-l01-ang-tulay-na-kawayan.md",
+      "archived": false
     }
   ]
 }
