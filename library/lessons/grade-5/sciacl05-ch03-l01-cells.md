@@ -62,6 +62,7 @@ Every living thing (`organism`) is made of `cells`, the smallest units that can 
 | Organization step | `tissue`: similar cells doing the same job | `organ`: group of tissues doing a specific function | Same cells vs. grouped tissues |
 | Higher organization | `organ`: single structure (heart, liver, brain, skin) | `organ system`: organs working together (circulatory, digestive) | One organ vs. team of organs |
 | Typical shape and size | Often rounded; slightly smaller | Often boxlike; a bit larger | Plant cells stack more easily |
+
 ## Full Lesson
 
 ### Chapter 3: Cells and Kingdoms (Pages 98–109)
