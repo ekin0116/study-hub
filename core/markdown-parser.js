@@ -408,7 +408,7 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
 /**
  * Pre-Upload Item & Answer-Key Validator for the Parent/Admin page.
  */
-export function validateLessonMarkdown(mdText, customTypes = []) {
+export function validateLessonMarkdown(mdText, customTypes = [], readingConfig = null) {
   const issues = [];
   const raw = String(mdText || "").trim();
   if (!raw) {
