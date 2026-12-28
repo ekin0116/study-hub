@@ -1,11 +1,11 @@
 ---
 id: sciacl05-ch08-l02-plate-tectonics
-title: Chapter 8: Our Dynamic Earth — Lesson 2: Plate Tectonics
+title: "Chapter 8: Our Dynamic Earth — Lesson 2: Plate Tectonics"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science: A Closer Look 5
+book: "Science: A Closer Look 5"
 book_id: science-a-close-look-5
 term: Term 3
 language: en
