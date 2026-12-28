@@ -475,7 +475,9 @@ async function syncFromLocalOrGithub() {
         adminState.customTypes = Array.isArray(td?.types) ? td.types : [];
       }
       if (metaFile?.content) {
-        adminState.appMeta = cacheAppIdentity(JSON.parse(metaFile.content));
+        const rawMeta = JSON.parse(metaFile.content);
+        cacheAppIdentity(rawMeta);
+        adminState.appMeta = rawMeta;
       }
       return;
     } catch {
