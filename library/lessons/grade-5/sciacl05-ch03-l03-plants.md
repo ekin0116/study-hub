@@ -1,13 +1,13 @@
 ---
 id: sciacl05-ch03-l03-plants
-title: "Chapter 3: Classifying Organisms — Lesson 3: Plants"
+title: "Chapter 3: Cells and Kingdoms — Lesson 3: Plants"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
 book: "Science: A Closer Look 5"
-book_id: science-a-closer-look
-term: TERM 2
+book_id: science-a-closer-look-5
+term: Term 2
 language: en
 content_kind: lesson
 case_sensitive: false
