@@ -5,9 +5,9 @@ level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science A Closer Look 5
+book: Science: A Closer Look 5
 book_id: science-a-closer-look-5
-term: Quarter 2
+term: Term 3
 language: en
 case_sensitive: false
 source: Pages 348-357
