@@ -1194,6 +1194,7 @@ async function renderExportCenterView() {
       pinyinMode: state.setup.pinyinMode,
       tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
       includeFullReading: Boolean(cfg.includeFullReading),
+      includeEnTranslation: Boolean(cfg.includeFullReading && cfg.includeEnTranslation),
       ...prefs
     };
 
@@ -1291,6 +1292,14 @@ async function renderExportCenterView() {
         <input type="checkbox" id="expIncludeFullReading" ${cfg.includeFullReading ? "checked" : ""}>
         <span>Include Full Text / Story / Lesson / Pagbasa section</span>
       </label>
+      ${
+        cfg.includeFullReading
+          ? `<label class="checkbox-row" style="margin:0 0 8px 20px;">
+              <input type="checkbox" id="expIncludeEnTranslation" ${cfg.includeEnTranslation ? "checked" : ""}>
+              <span>Include English translations (&gt; EN:)</span>
+            </label>`
+          : ""
+      }
 
       <label class="checkbox-row" style="margin-bottom:12px;">
         <input type="checkbox" id="expIncludeFooter" ${prefs.includeExportFooter ? "checked" : ""}>
