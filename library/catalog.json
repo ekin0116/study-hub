@@ -297,6 +297,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch03-l05-animal-systems.md",
       "archived": false
+    },
+    {
+      "id": "sciacl05-ch03-review-cells-and-kingdoms",
+      "title": "Chapter 3: Cells and Kingdoms — Chapter Review",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-a-closer-look-5",
+      "book": "Science: A Closer Look 5",
+      "term": "Term 2",
+      "language": "en",
+      "path": "library/lessons/grade-5/sciacl05-ch03-cells-and-kingdoms-chapter-review.md",
+      "archived": false
     }
   ]
 }
