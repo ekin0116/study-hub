@@ -498,6 +498,7 @@ export function validateLessonMarkdown(mdText, customTypes = []) {
     valid: issues.length === 0,
     itemCount: parsed.items.length,
     parsed,
+    fixedMarkdown,
     issues
   };
 }
