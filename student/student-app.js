@@ -2099,6 +2099,9 @@ function bindStudentEvents() {
           pinyinMode: state.setup.pinyinMode,
           tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
           includeFullReading: Boolean(state.exportCfg.includeFullReading),
+          includeEnTranslation: Boolean(
+            state.exportCfg.includeFullReading && state.exportCfg.includeEnTranslation
+          ),
           ...getDevicePreferences()
         };
         const blob = exportToDocxBlob(state.exportCfg.docType, payload, exportOpts);
