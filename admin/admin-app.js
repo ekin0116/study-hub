@@ -439,7 +439,7 @@ async function openRepoLessonInEditor(repoPath) {
   d.path = cleanPath;
   d.pathManuallyEdited = true;
   d.markdown = file.content;
-  d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
+  d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes, adminState.appMeta);
 
   const existingLog = (adminState.catalog.lessons || []).find(
     (l) => String(l.path || "").trim() === cleanPath
@@ -945,7 +945,7 @@ function bindAdminEvents() {
       if (!file) return;
       d.markdown = await file.text();
       d.pathManuallyEdited = false;
-      d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes, adminState.appMeta);
       if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
       if (!d.title) {
         d.title = file.name.replace(/\.md$/i, "");
@@ -1004,10 +1004,10 @@ function bindAdminEvents() {
       renderAdminActiveTab();
     } else if (btn.id === "upValidateBtn") {
       const d = adminState.uploadDraft;
-      let res = validateLessonMarkdown(d.markdown, adminState.customTypes);
+      let res = validateLessonMarkdown(d.markdown, adminState.customTypes, adminState.appMeta);
       if (res.fixedMarkdown && res.fixedMarkdown !== d.markdown) {
         d.markdown = res.fixedMarkdown;
-        res = validateLessonMarkdown(d.markdown, adminState.customTypes);
+        res = validateLessonMarkdown(d.markdown, adminState.customTypes, adminState.appMeta);
       }
       d.validation = res;
       if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
@@ -1015,7 +1015,7 @@ function bindAdminEvents() {
     } else if (btn.id === "upCommitBtn") {
       try {
         const d = adminState.uploadDraft;
-        const val = validateLessonMarkdown(d.markdown, adminState.customTypes);
+        const val = validateLessonMarkdown(d.markdown, adminState.customTypes, adminState.appMeta);
         if (!val.valid) {
           d.validation = val;
           renderAdminActiveTab();
