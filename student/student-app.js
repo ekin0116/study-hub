@@ -1889,6 +1889,9 @@ function bindStudentEvents() {
     } else if (id === "expMargins") {
       updateDevicePreferences({ marginPreset: e.target.value });
       await renderExportCenterView();
+    } else if (id === "expIncludeFullReading") {
+      state.exportCfg.includeFullReading = e.target.checked;
+      await renderExportCenterView();
     } else if (id === "expIncludeFooter") {
       updateDevicePreferences({ includeExportFooter: e.target.checked });
       await renderExportCenterView();
@@ -1926,7 +1929,11 @@ function bindStudentEvents() {
         renderSetupView();
       } else if (id === "startQuizBtn") {
         await startQuizSession();
+      } else if (btn.dataset.studyTab) {
+        state.studyGuideTab = btn.dataset.studyTab;
+        await renderStudyGuideView();
       } else if (id === "openStudyGuideBtn") {
+        state.studyGuideTab = "guide";
         await renderStudyGuideView();
       } else if (id === "openExportsBtn" || id === "exportFromStudyBtn") {
         state.exportCfg.docType = state.selectedLessonIds.size > 1 ? "study-guide-packet" : "study-guide-single";
