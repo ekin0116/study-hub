@@ -399,7 +399,35 @@ export function validateLessonMarkdown(mdText, customTypes = []) {
     return { valid: false, itemCount: 0, issues: ["Markdown content is empty."] };
   }
 
-  const parsed = parseLessonMarkdown(raw, customTypes);
+  const fmMatch = raw.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---/);
+  let fixedMarkdown = raw;
+  if (fmMatch) {
+    const fmLines = fmMatch[1].split("\n");
+    const fixedFmLines = fmLines.map((line, idx) => {
+      const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.+)$/);
+      if (!kv) return line;
+      const key = kv[1].trim();
+      const val = kv[2].trim();
+      const isQuoted =
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"));
+      if (!isQuoted && /:\s/.test(val)) {
+        issues.push(
+          `Frontmatter line ${idx + 1} (\`${key}:\`): Unquoted ": " in value — wrap in double quotes.`
+        );
+        const escaped = val.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        return `${key}: "${escaped}"`;
+      }
+      return line;
+    });
+    if (fixedFmLines.join("\n") !== fmMatch[1]) {
+      fixedMarkdown = raw
+        .replace(/\r\n/g, "\n")
+        .replace(/^---\n[\s\S]*?\n---/, `---\n${fixedFmLines.join("\n")}\n---`);
+    }
+  }
+
+  const parsed = parseLessonMarkdown(fixedMarkdown, customTypes);
   if (!parsed.meta.lessonTitle || parsed.meta.lessonTitle === "Untitled Lesson") {
     issues.push("Lesson title is missing (add `title:` in YAML frontmatter or a `# Heading`).");
   }
