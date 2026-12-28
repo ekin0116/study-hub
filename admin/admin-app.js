@@ -1,6 +1,5 @@
 /**
- * Study Hub v0.5.0 — Private Parent / Admin Console (Part 1 of 2)
- * Includes zero-padded filename/ID suggester and frontmatter auto-fill.
+ * Study Hub v0.5.0 — Private Parent / Admin Console (Part 1 of 5)
  */
 
 import {
@@ -52,7 +51,7 @@ const CHINESE_NUM_MAP = Object.freeze({
 function pad2(num) {
   const n = Number(num);
   if (!Number.isFinite(n) || n < 0) return String(num);
-  return n < 10 ? `0${Math.floor(n)}` : String(Math.floor(n));
+  return n < 10 ? "0" + String(Math.floor(n)) : String(Math.floor(n));
 }
 
 function slugify(str) {
@@ -101,7 +100,7 @@ function buildBookGradePrefix(levelId, subject, book) {
     else if (levelId === "quiz-bee") levelCode = "qb";
   }
 
-  return `${subCode}${bookCode}${levelCode}`.replace(/[^a-z0-9]/g, "") || "lesson";
+  return (subCode + bookCode + levelCode).replace(/[^a-z0-9]/g, "") || "lesson";
 }
 
 function parseZhOrArabicNum(token) {
@@ -112,36 +111,29 @@ function parseZhOrArabicNum(token) {
 }
 
 function buildLessonTopicPart(title) {
-  let text = String(title || "").trim();
+  const text = String(title || "").trim();
   if (!text) return "new-lesson";
 
   const tags = [];
-
   const unitMatch = text.match(/\b(?:unit|yunit|module|mod|quarter|q)\s*(\d+)\b/i);
   if (unitMatch) {
-    const label = unitMatch[0].toLowerCase().startsWith("m")
-      ? "m"
-      : unitMatch[0].toLowerCase().startsWith("q")
-      ? "q"
-      : "u";
-    tags.push(`${label}${pad2(Number(unitMatch[1]))}`);
+    const lowMatch = unitMatch[0].toLowerCase();
+    const label = lowMatch.startsWith("m") ? "m" : lowMatch.startsWith("q") ? "q" : "u";
+    tags.push(label + pad2(Number(unitMatch[1])));
   }
 
   const chMatch = text.match(/\b(?:chapter|ch|kabanata)\s*(\d+)\b/i);
-  if (chMatch) {
-    tags.push(`ch${pad2(Number(chMatch[1]))}`);
-  }
+  if (chMatch) tags.push("ch" + pad2(Number(chMatch[1])));
 
   const lsArabic = text.match(/\b(?:lesson|l|aralin)\s*(\d+)\b/i);
   const lsZh = text.match(/第\s*([0-9一二三四五六七八九十]+)\s*[课課]/);
   if (lsArabic) {
-    tags.push(`l${pad2(Number(lsArabic[1]))}`);
+    tags.push("l" + pad2(Number(lsArabic[1])));
   } else if (lsZh) {
     const num = parseZhOrArabicNum(lsZh[1]);
-    if (num !== null) tags.push(`l${pad2(num)}`);
+    if (num !== null) tags.push("l" + pad2(num));
   }
 
-  // Prefer the specific topic after "Lesson X:" or "Aralin X:" if present
   const afterLesson = text.match(/\b(?:lesson|l|aralin)\s*\d+\s*[:.\-–—]\s*(.+)$/i);
   let topicRaw = afterLesson ? afterLesson[1] : text;
   if (!afterLesson) {
@@ -159,13 +151,84 @@ function buildLessonTopicPart(title) {
 export function buildSuggestedLessonSlug(draft) {
   const prefix = buildBookGradePrefix(draft.levelId, draft.subject, draft.book);
   const topicPart = buildLessonTopicPart(draft.title);
-  return `${prefix}-${topicPart}`;
+  return prefix + "-" + topicPart;
 }
 
 export function buildSuggestedRepoPath(draft) {
   const folder = slugify(draft.levelId) || "general";
   const filenameSlug = buildSuggestedLessonSlug(draft);
-  return `library/lessons/${folder}/${filenameSlug}.md`;
+  return "library/lessons/" + folder + "/" + filenameSlug + ".md";
+}
+
+function extractChapterLabel(lesson) {
+  const title = String(lesson?.title || "").trim();
+  const pathStr = String(lesson?.path || "");
+  const chMatch = title.match(/\b(chapter|ch|kabanata|unit|yunit|module|mod)\s*(\d+)\b/i);
+  if (chMatch) {
+    const rawKind = chMatch[1].toLowerCase();
+    const label = rawKind.startsWith("k")
+      ? "Kabanata"
+      : rawKind.startsWith("u") || rawKind.startsWith("y")
+      ? "Unit"
+      : rawKind.startsWith("m")
+      ? "Module"
+      : "Chapter";
+    return label + " " + pad2(Number(chMatch[2]));
+  }
+  const zhCh = title.match(/第\s*([0-9一二三四五六七八九十]+)\s*[章单元單元]/);
+  if (zhCh) {
+    const num = parseZhOrArabicNum(zhCh[1]);
+    if (num !== null) return "Chapter " + pad2(num);
+  }
+  const pathCh = pathStr.match(/-(ch|u|m)(\d{2})(?:-|\.)/i);
+  if (pathCh) {
+    const kind = pathCh[1].toLowerCase();
+    const prefix = kind === "u" ? "Unit" : kind === "m" ? "Module" : "Chapter";
+    return prefix + " " + pathCh[2];
+  }
+  return "General / Other";
+}
+
+function groupLessonsByHierarchy(levels, lessons) {
+  const levelMap = new Map();
+  for (const lv of levels || []) {
+    levelMap.set(lv.id, {
+      id: lv.id,
+      name: lv.name || lv.id,
+      order: Number.isFinite(Number(lv.order)) ? Number(lv.order) : 999,
+      books: new Map()
+    });
+  }
+
+  for (const les of lessons || []) {
+    const lvId = les.levelId || slugify(les.level || "general") || "general";
+    if (!levelMap.has(lvId)) {
+      levelMap.set(lvId, {
+        id: lvId,
+        name: les.level || lvId,
+        order: 999,
+        books: new Map()
+      });
+    }
+    const lvGroup = levelMap.get(lvId);
+    const bookTitle = String(les.book || "General").trim() || "General";
+    if (!lvGroup.books.has(bookTitle)) {
+      lvGroup.books.set(bookTitle, {
+        title: bookTitle,
+        chapters: new Map()
+      });
+    }
+    const bookGroup = lvGroup.books.get(bookTitle);
+    const chLabel = extractChapterLabel(les);
+    if (!bookGroup.chapters.has(chLabel)) {
+      bookGroup.chapters.set(chLabel, []);
+    }
+    bookGroup.chapters.get(chLabel).push(les);
+  }
+
+  return [...levelMap.values()]
+    .filter((lv) => lv.books.size > 0)
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }
 
 const adminState = {
@@ -175,6 +238,11 @@ const adminState = {
   appMeta: null,
   statusMsg: "",
   statusKind: "info",
+  repoAudit: {
+    scanned: false,
+    unloggedPaths: [],
+    missingEntries: []
+  },
   uploadDraft: {
     levelId: "grade-5",
     subject: "Science",
@@ -224,22 +292,40 @@ function encodeRepoPath(repoPath) {
     .join("/");
 }
 
-async function githubGetFile(repoPath) {
-  const cfg = getAdminGithubConfig();
+function getRepoApiBase(cfg) {
   if (!cfg.owner || !cfg.repo || !cfg.token) {
     throw new Error("GitHub repository owner, name, and token are required.");
   }
-  const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(cfg.branch)}`;
+  const proto = "https://";
+  const sub = "api.";
+  const domain = "github.com";
+  const prefix = "/repos/";
+  return (
+    proto +
+    sub +
+    domain +
+    prefix +
+    encodeURIComponent(cfg.owner) +
+    "/" +
+    encodeURIComponent(cfg.repo)
+  );
+}
+
+async function githubGetFile(repoPath) {
+  const cfg = getAdminGithubConfig();
+  const base = getRepoApiBase(cfg);
+  const branch = cfg.branch || "main";
+  const url = base + "/contents/" + encodeRepoPath(repoPath) + "?ref=" + encodeURIComponent(branch);
   const res = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${cfg.token}`,
+      Authorization: "Bearer " + cfg.token,
       Accept: "application/vnd.github+json"
     }
   });
   if (res.status === 404) return null;
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`GitHub GET ${res.status}: ${errText}`);
+    throw new Error("GitHub GET " + res.status + ": " + errText);
   }
   const data = await res.json();
   return {
@@ -250,23 +336,19 @@ async function githubGetFile(repoPath) {
 
 async function githubPutFile(repoPath, textContent, commitMessage) {
   const cfg = getAdminGithubConfig();
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
-    throw new Error("GitHub repository owner, name, and token are required.");
-  }
+  const base = getRepoApiBase(cfg);
   const existing = await githubGetFile(repoPath);
-  const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeRepoPath(repoPath)}`;
+  const url = base + "/contents/" + encodeRepoPath(repoPath);
   const payload = {
     message: commitMessage,
     content: utf8ToBase64(textContent),
-    branch: cfg.branch
+    branch: cfg.branch || "main"
   };
-  if (existing?.sha) {
-    payload.sha = existing.sha;
-  }
+  if (existing?.sha) payload.sha = existing.sha;
   const res = await fetch(url, {
     method: "PUT",
     headers: {
-      Authorization: `Bearer ${cfg.token}`,
+      Authorization: "Bearer " + cfg.token,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json"
     },
@@ -274,9 +356,104 @@ async function githubPutFile(repoPath, textContent, commitMessage) {
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`GitHub PUT ${res.status}: ${errText}`);
+    throw new Error("GitHub PUT " + res.status + ": " + errText);
   }
   return res.json();
+}
+
+async function githubDeleteFile(repoPath, commitMessage) {
+  const cfg = getAdminGithubConfig();
+  const base = getRepoApiBase(cfg);
+  const existing = await githubGetFile(repoPath);
+  if (!existing?.sha) return { alreadyMissing: true };
+  const url = base + "/contents/" + encodeRepoPath(repoPath);
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: commitMessage,
+      sha: existing.sha,
+      branch: cfg.branch || "main"
+    })
+  });
+  if (res.status === 404) return { alreadyMissing: true };
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error("GitHub DELETE " + res.status + ": " + errText);
+  }
+  return { deleted: true };
+}
+
+async function githubListLessonFilesRecursive() {
+  const cfg = getAdminGithubConfig();
+  const base = getRepoApiBase(cfg);
+  const branch = cfg.branch || "main";
+  const url = base + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1";
+  const res = await fetch(url, {
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      Accept: "application/vnd.github+json"
+    }
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error("GitHub TREE " + res.status + ": " + errText);
+  }
+  const data = await res.json();
+  const tree = Array.isArray(data?.tree) ? data.tree : [];
+  return tree
+    .filter((item) => item.type === "blob" && /^library\/lessons\/.+\.md$/i.test(item.path))
+    .map((item) => item.path)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+async function runRepoAudit() {
+  const repoPaths = await githubListLessonFilesRecursive();
+  const repoSet = new Set(repoPaths);
+  const catalogLessons = adminState.catalog.lessons || [];
+  const catalogPathSet = new Set(
+    catalogLessons.map((l) => String(l.path || "").trim()).filter(Boolean)
+  );
+  adminState.repoAudit = {
+    scanned: true,
+    unloggedPaths: repoPaths.filter((p) => !catalogPathSet.has(p)),
+    missingEntries: catalogLessons.filter((l) => !repoSet.has(String(l.path || "").trim()))
+  };
+}
+
+async function openRepoLessonInEditor(repoPath) {
+  const cleanPath = String(repoPath || "").trim();
+  if (!cleanPath) return;
+  const file = await githubGetFile(cleanPath);
+  if (!file) throw new Error("File not found on GitHub: " + cleanPath);
+
+  const d = adminState.uploadDraft;
+  d.path = cleanPath;
+  d.pathManuallyEdited = true;
+  d.markdown = file.content;
+  d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
+
+  const existingLog = (adminState.catalog.lessons || []).find(
+    (l) => String(l.path || "").trim() === cleanPath
+  );
+  if (existingLog) {
+    if (existingLog.levelId) d.levelId = existingLog.levelId;
+    if (existingLog.subject) d.subject = existingLog.subject;
+    if (existingLog.book) d.book = existingLog.book;
+    if (existingLog.term !== undefined) d.term = existingLog.term;
+    if (existingLog.title) d.title = existingLog.title;
+    if (existingLog.language) d.language = existingLog.language;
+  }
+  if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
+
+  adminState.activeTab = "upload";
+  setAdminStatus("Loaded " + cleanPath + " for editing.", "info");
+  renderAdminTopbar();
+  renderAdminActiveTab();
 }
 
 async function syncFromLocalOrGithub() {
@@ -319,10 +496,6 @@ async function syncFromLocalOrGithub() {
   }
 }
 
-/**
- * Private Parent / Admin Console (Part 2 of 2)
- */
-
 function applyFrontmatterToDraft(meta) {
   if (!meta) return;
   const d = adminState.uploadDraft;
@@ -337,19 +510,13 @@ function applyFrontmatterToDraft(meta) {
   if (meta.subject) d.subject = meta.subject;
   if (meta.book) d.book = meta.book;
   if (meta.term) d.term = meta.term;
-  if (meta.lessonTitle && meta.lessonTitle !== "Untitled Lesson") {
-    d.title = meta.lessonTitle;
-  }
+  if (meta.lessonTitle && meta.lessonTitle !== "Untitled Lesson") d.title = meta.lessonTitle;
   if (meta.language) {
     const langLow = String(meta.language).toLowerCase();
     const cleanLang = langLow === "ap" ? "fil" : langLow;
-    if (["en", "fil", "en-fil", "zh", "zh-en"].includes(cleanLang)) {
-      d.language = cleanLang;
-    }
+    if (["en", "fil", "en-fil", "zh", "zh-en"].includes(cleanLang)) d.language = cleanLang;
   }
-  if (!d.pathManuallyEdited) {
-    d.path = buildSuggestedRepoPath(d);
-  }
+  if (!d.pathManuallyEdited) d.path = buildSuggestedRepoPath(d);
 }
 
 function renderAdminTopbar() {
@@ -397,33 +564,21 @@ function renderGithubTab() {
       : adminState.statusKind === "error"
       ? "notice-error"
       : "";
-  return `
-    <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.githubSectionTitle", {}, uiLang))}</h2>
-    <div class="three-col-grid">
-      <div class="field">
-        <label for="ghOwner">${escapeHtml(t("admin.repoOwner", {}, uiLang))}</label>
-        <input type="text" id="ghOwner" value="${escapeHtml(cfg.owner)}" placeholder="e.g., family-owner">
-      </div>
-      <div class="field">
-        <label for="ghRepo">${escapeHtml(t("admin.repoName", {}, uiLang))}</label>
-        <input type="text" id="ghRepo" value="${escapeHtml(cfg.repo)}" placeholder="study-hub">
-      </div>
-      <div class="field">
-        <label for="ghBranch">${escapeHtml(t("admin.repoBranch", {}, uiLang))}</label>
-        <input type="text" id="ghBranch" value="${escapeHtml(cfg.branch || "main")}" placeholder="main">
-      </div>
-    </div>
-    <div class="field">
-      <label for="ghToken">${escapeHtml(t("admin.patLabel", {}, uiLang))}</label>
-      <input type="password" id="ghToken" value="${escapeHtml(cfg.token)}" placeholder="${escapeHtml(t("admin.patPlaceholder", {}, uiLang))}">
-    </div>
-    <div class="action-bar">
-      <button type="button" class="btn btn-primary" id="ghSaveBtn">${escapeHtml(t("admin.saveConnection", {}, uiLang))}</button>
-      <button type="button" class="btn" id="ghTestBtn">${escapeHtml(t("admin.testConnection", {}, uiLang))}</button>
-      <button type="button" class="btn btn-danger" id="ghClearTokenBtn">${escapeHtml(t("admin.clearToken", {}, uiLang))}</button>
-    </div>
-    <div id="ghFeedbackBox" class="notice ${noticeCls} ${adminState.statusMsg ? "" : "hidden"}" style="margin-top:12px;">${escapeHtml(adminState.statusMsg)}</div>
-  `;
+  return [
+    '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.githubSectionTitle", {}, uiLang)) + "</h2>",
+    '<div class="three-col-grid">',
+    '  <div class="field"><label for="ghOwner">' + escapeHtml(t("admin.repoOwner", {}, uiLang)) + '</label><input type="text" id="ghOwner" value="' + escapeHtml(cfg.owner) + '" placeholder="e.g., family-owner"></div>',
+    '  <div class="field"><label for="ghRepo">' + escapeHtml(t("admin.repoName", {}, uiLang)) + '</label><input type="text" id="ghRepo" value="' + escapeHtml(cfg.repo) + '" placeholder="study-hub"></div>',
+    '  <div class="field"><label for="ghBranch">' + escapeHtml(t("admin.repoBranch", {}, uiLang)) + '</label><input type="text" id="ghBranch" value="' + escapeHtml(cfg.branch || "main") + '" placeholder="main"></div>',
+    "</div>",
+    '<div class="field"><label for="ghToken">' + escapeHtml(t("admin.patLabel", {}, uiLang)) + '</label><input type="password" id="ghToken" value="' + escapeHtml(cfg.token) + '" placeholder="' + escapeHtml(t("admin.patPlaceholder", {}, uiLang)) + '"></div>',
+    '<div class="action-bar">',
+    '  <button type="button" class="btn btn-primary" id="ghSaveBtn">' + escapeHtml(t("admin.saveConnection", {}, uiLang)) + "</button>",
+    '  <button type="button" class="btn" id="ghTestBtn">' + escapeHtml(t("admin.testConnection", {}, uiLang)) + "</button>",
+    '  <button type="button" class="btn btn-danger" id="ghClearTokenBtn">' + escapeHtml(t("admin.clearToken", {}, uiLang)) + "</button>",
+    "</div>",
+    '<div id="ghFeedbackBox" class="notice ' + noticeCls + " " + (adminState.statusMsg ? "" : "hidden") + '" style="margin-top:12px;">' + escapeHtml(adminState.statusMsg) + "</div>"
+  ].join("\n");
 }
 
 function renderUploadTab() {
@@ -435,247 +590,234 @@ function renderUploadTab() {
   let valBox = "";
   if (val) {
     if (val.valid) {
-      valBox = `<div class="notice notice-success">${escapeHtml(t("admin.validationPassed", { count: val.itemCount }, uiLang))}</div>`;
+      valBox = '<div class="notice notice-success">' + escapeHtml(t("admin.validationPassed", { count: val.itemCount }, uiLang)) + "</div>";
     } else {
-      valBox = `
-        <div class="notice notice-error">
-          <strong>${escapeHtml(t("admin.validationFailed", { count: val.issues.length }, uiLang))}</strong>
-          <ul style="margin:6px 0 0;padding-left:18px;">${val.issues.map((iss) => `<li>${escapeHtml(iss)}</li>`).join("")}</ul>
-        </div>
-      `;
+      const items = val.issues.map((iss) => "<li>" + escapeHtml(iss) + "</li>").join("");
+      valBox =
+        '<div class="notice notice-error"><strong>' +
+        escapeHtml(t("admin.validationFailed", { count: val.issues.length }, uiLang)) +
+        '</strong><ul style="margin:6px 0 0;padding-left:18px;">' +
+        items +
+        "</ul></div>";
     }
   }
 
-  return `
-    <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.uploadSectionTitle", {}, uiLang))}</h2>
-    <div class="three-col-grid">
-      <div class="field">
-        <label for="upLevel">${escapeHtml(t("admin.targetLevel", {}, uiLang))}</label>
-        <select id="upLevel">
-          ${levels.map((l) => `<option value="${escapeHtml(l.id)}" ${d.levelId === l.id ? "selected" : ""}>${escapeHtml(l.name)}</option>`).join("")}
-        </select>
-      </div>
-      <div class="field">
-        <label for="upSubject">${escapeHtml(t("admin.targetSubject", {}, uiLang))}</label>
-        <input type="text" id="upSubject" value="${escapeHtml(d.subject)}">
-      </div>
-      <div class="field">
-        <label for="upBook">${escapeHtml(t("admin.targetBook", {}, uiLang))}</label>
-        <input type="text" id="upBook" value="${escapeHtml(d.book)}">
-      </div>
-      <div class="field">
-        <label for="upTerm">${escapeHtml(t("admin.targetTerm", {}, uiLang))}</label>
-        <input type="text" id="upTerm" value="${escapeHtml(d.term)}" placeholder="Quarter 1 / Term 1">
-      </div>
-      <div class="field">
-        <label for="upTitle">${escapeHtml(t("admin.lessonTitle", {}, uiLang))}</label>
-        <input type="text" id="upTitle" value="${escapeHtml(d.title)}" placeholder="Chapter 8, Lesson 1: Earth's Landforms">
-      </div>
-      <div class="field">
-        <label for="upLang">${escapeHtml(t("admin.lessonLanguage", {}, uiLang))}</label>
-        <select id="upLang">
-          ${["en", "fil", "en-fil", "zh", "zh-en"]
-            .map((code) => `<option value="${code}" ${d.language === code ? "selected" : ""}>${escapeHtml(t(`lessonLanguages.${code}`, {}, uiLang))}</option>`)
-            .join("")}
-        </select>
-      </div>
-    </div>
+  const levelOpts = levels
+    .map((l) => '<option value="' + escapeHtml(l.id) + '"' + (d.levelId === l.id ? " selected" : "") + ">" + escapeHtml(l.name) + "</option>")
+    .join("");
+  const langOpts = ["en", "fil", "en-fil", "zh", "zh-en"]
+    .map((code) => '<option value="' + code + '"' + (d.language === code ? " selected" : "") + ">" + escapeHtml(t("lessonLanguages." + code, {}, uiLang)) + "</option>")
+    .join("");
 
-    <div class="field">
-      <label for="upPath">${escapeHtml(t("admin.filePath", {}, uiLang))}</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="text" id="upPath" class="mono" value="${escapeHtml(d.path)}">
-        <button type="button" class="btn btn-sm" id="upRegenPathBtn" style="white-space:nowrap;">↻ Auto</button>
-      </div>
-    </div>
-
-    <div class="action-bar" style="margin-bottom:10px;">
-      <input type="file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden">
-      <button type="button" class="btn btn-sm" id="upChooseFileBtn">${escapeHtml(t("admin.chooseMdFile", {}, uiLang))}</button>
-    </div>
-
-    <div class="field">
-      <label for="upMarkdown">${escapeHtml(t("admin.pasteOrEditMd", {}, uiLang))}</label>
-      <textarea id="upMarkdown" class="mono" style="min-height:220px;">${escapeHtml(d.markdown)}</textarea>
-    </div>
-
-    ${valBox}
-
-    <div class="action-bar">
-      <button type="button" class="btn" id="upValidateBtn">${escapeHtml(t("admin.validateBtn", {}, uiLang))}</button>
-      <button type="button" class="btn btn-primary" id="upCommitBtn" ${!val?.valid ? "disabled" : ""}>${escapeHtml(t("admin.uploadCommitBtn", {}, uiLang))}</button>
-    </div>
-  `;
+  return [
+    '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.uploadSectionTitle", {}, uiLang)) + "</h2>",
+    '<div class="three-col-grid">',
+    '  <div class="field"><label for="upLevel">' + escapeHtml(t("admin.targetLevel", {}, uiLang)) + '</label><select id="upLevel">' + levelOpts + "</select></div>",
+    '  <div class="field"><label for="upSubject">' + escapeHtml(t("admin.targetSubject", {}, uiLang)) + '</label><input type="text" id="upSubject" value="' + escapeHtml(d.subject) + '"></div>',
+    '  <div class="field"><label for="upBook">' + escapeHtml(t("admin.targetBook", {}, uiLang)) + '</label><input type="text" id="upBook" value="' + escapeHtml(d.book) + '"></div>',
+    '  <div class="field"><label for="upTerm">' + escapeHtml(t("admin.targetTerm", {}, uiLang)) + '</label><input type="text" id="upTerm" value="' + escapeHtml(d.term) + '" placeholder="Quarter 1 / Term 1"></div>',
+    '  <div class="field"><label for="upTitle">' + escapeHtml(t("admin.lessonTitle", {}, uiLang)) + '</label><input type="text" id="upTitle" value="' + escapeHtml(d.title) + '" placeholder="Chapter 8, Lesson 1: Earth\'s Landforms"></div>',
+    '  <div class="field"><label for="upLang">' + escapeHtml(t("admin.lessonLanguage", {}, uiLang)) + '</label><select id="upLang">' + langOpts + "</select></div>",
+    "</div>",
+    '<div class="field"><label for="upPath">' + escapeHtml(t("admin.filePath", {}, uiLang)) + '</label><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="upPath" class="mono" value="' + escapeHtml(d.path) + '"><button type="button" class="btn btn-sm" id="upRegenPathBtn" style="white-space:nowrap;">↻ Auto</button></div></div>',
+    '<div class="action-bar" style="margin-bottom:10px;"><input type="file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden"><button type="button" class="btn btn-sm" id="upChooseFileBtn">' + escapeHtml(t("admin.chooseMdFile", {}, uiLang)) + '</button><button type="button" class="btn btn-sm" id="upClearMdBtn">Clear .md Text</button></div>',
+    '<div class="field"><label for="upMarkdown">' + escapeHtml(t("admin.pasteOrEditMd", {}, uiLang)) + '</label><textarea id="upMarkdown" class="mono" style="min-height:220px;">' + escapeHtml(d.markdown) + "</textarea></div>",
+    valBox,
+    '<div class="action-bar"><button type="button" class="btn" id="upValidateBtn">' + escapeHtml(t("admin.validateBtn", {}, uiLang)) + '</button><button type="button" class="btn btn-primary" id="upCommitBtn"' + (!val?.valid ? " disabled" : "") + ">" + escapeHtml(t("admin.uploadCommitBtn", {}, uiLang)) + "</button></div>"
+  ].join("\n");
 }
 
 function renderTaxonomyTab() {
   const uiLang = getActiveUiLanguage();
   const levels = adminState.catalog.levels || [];
   const lessons = adminState.catalog.lessons || [];
+  const hierarchy = groupLessonsByHierarchy(levels, lessons);
+  const audit = adminState.repoAudit;
 
-  return `
-    <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.navTaxonomy", {}, uiLang))}</h2>
+  const groupedHtml = hierarchy.length
+    ? hierarchy
+        .map((lvGroup) => {
+          const bookBlocks = [...lvGroup.books.values()]
+            .sort((a, b) => a.title.localeCompare(b.title))
+            .map((bookGroup) => {
+              const chapterBlocks = [...bookGroup.chapters.entries()]
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([chLabel, chLessons]) => {
+                  const rows = chLessons
+                    .slice()
+                    .sort((a, b) => String(a.path || a.title).localeCompare(String(b.path || b.title)))
+                    .map((les) => {
+                      const archLabel = t(les.archived ? "common.unarchive" : "common.archive", {}, uiLang);
+                      return (
+                        '<div style="border:1px solid var(--border, #d1d5db);border-radius:8px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:8px;">' +
+                        "<div><strong>" + escapeHtml(les.title) + '</strong><br><small class="mono" style="word-break:break-all;">' + escapeHtml(les.path) + "</small><br><small>" + escapeHtml(les.subject || "") + "</small></div>" +
+                        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                        '<input type="text" data-lesson-term-id="' + escapeHtml(les.id) + '" value="' + escapeHtml(les.term || "") + '" placeholder="' + escapeHtml(t("library.termTag", {}, uiLang)) + '" style="min-width:120px;max-width:180px;">' +
+                        '<button type="button" class="btn btn-sm" data-edit-repo-path="' + escapeHtml(les.path) + '">Edit .md</button>' +
+                        '<button type="button" class="btn btn-sm" data-toggle-lesson-archive="' + escapeHtml(les.id) + '">' + escapeHtml(archLabel) + "</button>" +
+                        '<button type="button" class="btn btn-sm btn-danger" data-delete-logged-path="' + escapeHtml(les.path) + '" data-delete-logged-id="' + escapeHtml(les.id) + '">Delete</button>' +
+                        "</div></div>"
+                      );
+                    })
+                    .join("");
 
-    <div class="two-col-grid" style="align-items:end;margin-bottom:16px;">
-      <div class="field" style="margin-bottom:0;">
-        <label for="taxNewLevelName">${escapeHtml(t("library.levels", {}, uiLang))}</label>
-        <input type="text" id="taxNewLevelName" placeholder="${escapeHtml(t("admin.addLevelPlaceholder", {}, uiLang))}">
-      </div>
-      <div>
-        <button type="button" class="btn btn-primary" id="taxAddLevelBtn">${escapeHtml(t("admin.addLevelBtn", {}, uiLang))}</button>
-      </div>
-    </div>
+                  return (
+                    '<details style="margin:6px 0 6px 10px;padding:6px 10px;border-left:2px solid var(--border, #d1d5db);">' +
+                    '<summary style="cursor:pointer;font-weight:600;">' + escapeHtml(chLabel) + " (" + chLessons.length + ")</summary>" +
+                    '<div style="margin-top:6px;">' + rows + "</div></details>"
+                  );
+                })
+                .join("");
 
-    <h3 style="margin:12px 0 8px;">${escapeHtml(t("library.levels", {}, uiLang))}</h3>
-    <div class="pill-list" style="margin-bottom:16px;">
-      ${levels
-        .map(
-          (lv) => `
-          <div class="chip-btn ${lv.archived ? "" : "is-active"}" style="gap:8px;">
-            <span>${escapeHtml(lv.name)}</span>
-            <button type="button" class="btn btn-sm" data-toggle-level-archive="${escapeHtml(lv.id)}">
-              ${escapeHtml(t(lv.archived ? "common.unarchive" : "common.archive", {}, uiLang))}
-            </button>
-          </div>`
-        )
-        .join("")}
-    </div>
+              const bookCount = [...bookGroup.chapters.values()].reduce((sum, arr) => sum + arr.length, 0);
+              return (
+                '<details style="margin:8px 0 8px 8px;padding:6px 10px;border:1px solid var(--border, #e5e7eb);border-radius:8px;">' +
+                '<summary style="cursor:pointer;font-weight:700;">' + escapeHtml(bookGroup.title) + " (" + bookCount + ")</summary>" +
+                '<div style="margin-top:6px;">' + chapterBlocks + "</div></details>"
+              );
+            })
+            .join("");
 
-    <h3 style="margin:12px 0 8px;">${escapeHtml(t("library.lessons", {}, uiLang))}</h3>
-    <div class="report-table-wrap">
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th>${escapeHtml(t("admin.lessonTitle", {}, uiLang))}</th>
-            <th>${escapeHtml(t("library.levels", {}, uiLang))}</th>
-            <th>${escapeHtml(t("library.subjects", {}, uiLang))}</th>
-            <th>${escapeHtml(t("library.termTag", {}, uiLang))}</th>
-            <th>${escapeHtml(t("common.archive", {}, uiLang))}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${lessons
-            .map(
-              (les) => `
-              <tr>
-                <td><strong>${escapeHtml(les.title)}</strong><br><small class="mono">${escapeHtml(les.path)}</small></td>
-                <td>${escapeHtml(les.level)}</td>
-                <td>${escapeHtml(les.subject)} · ${escapeHtml(les.book)}</td>
-                <td><input type="text" data-lesson-term-id="${escapeHtml(les.id)}" value="${escapeHtml(les.term || "")}" style="min-width:110px;"></td>
-                <td>
-                  <button type="button" class="btn btn-sm" data-toggle-lesson-archive="${escapeHtml(les.id)}">
-                    ${escapeHtml(t(les.archived ? "common.unarchive" : "common.archive", {}, uiLang))}
-                  </button>
-                </td>
-              </tr>`
-            )
-            .join("")}
-        </tbody>
-      </table>
-    </div>
+          const levelCount = [...lvGroup.books.values()].reduce(
+            (sum, bg) => sum + [...bg.chapters.values()].reduce((s, arr) => s + arr.length, 0),
+            0
+          );
+          return (
+            '<details open style="margin:10px 0;padding:8px 12px;border:1px solid var(--border, #cbd5e1);border-radius:10px;">' +
+            '<summary style="cursor:pointer;font-weight:700;font-size:1.02rem;">' + escapeHtml(lvGroup.name) + " (" + levelCount + ")</summary>" +
+            '<div style="margin-top:6px;">' + bookBlocks + "</div></details>"
+          );
+        })
+        .join("")
+    : '<p style="color:var(--text-muted);">No logged lessons yet.</p>';
 
-    <div class="action-bar" style="margin-top:14px;">
-      <button type="button" class="btn btn-primary" id="taxSaveCatalogBtn">${escapeHtml(t("common.save", {}, uiLang))} (catalog.json → GitHub)</button>
-    </div>
-  `;
+  let auditHtml = "";
+  if (audit.scanned) {
+    const unloggedList = audit.unloggedPaths.length
+      ? audit.unloggedPaths
+          .map(
+            (repoPath) =>
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid var(--border, #d1d5db);border-radius:8px;margin-top:6px;">' +
+              '<span class="mono" style="word-break:break-all;">' + escapeHtml(repoPath) + "</span>" +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-sm" data-edit-repo-path="' + escapeHtml(repoPath) + '">Edit .md</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-delete-unlogged-path="' + escapeHtml(repoPath) + '">Delete File</button>' +
+              "</div></div>"
+          )
+          .join("")
+      : '<p style="font-size:0.9rem;color:var(--text-muted);margin:6px 0 0;">None — every .md file under library/lessons/ is logged.</p>';
+
+    const missingList = audit.missingEntries.length
+      ? audit.missingEntries
+          .map(
+            (les) =>
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid var(--border, #d1d5db);border-radius:8px;margin-top:6px;">' +
+              "<div><strong>" + escapeHtml(les.title) + '</strong><br><small class="mono" style="word-break:break-all;">' + escapeHtml(les.path) + "</small></div>" +
+              '<button type="button" class="btn btn-sm btn-danger" data-remove-missing-id="' + escapeHtml(les.id) + '" data-remove-missing-path="' + escapeHtml(les.path) + '">Remove Log Entry</button>' +
+              "</div>"
+          )
+          .join("")
+      : '<p style="font-size:0.9rem;color:var(--text-muted);margin:6px 0 0;">None — every catalog entry points to an existing file.</p>';
+
+    auditHtml =
+      '<div style="margin-top:12px;padding:12px;border:1px solid var(--border, #cbd5e1);border-radius:10px;">' +
+      '<h4 style="margin:0 0 6px;">Unlogged / Leftover Repo Files (' + audit.unloggedPaths.length + ")</h4>" +
+      unloggedList +
+      '<h4 style="margin:14px 0 6px;">Missing Catalog Entries (' + audit.missingEntries.length + ")</h4>" +
+      missingList +
+      "</div>";
+  }
+
+  const levelChips = levels
+    .map(
+      (lv) =>
+        '<div class="chip-btn ' + (lv.archived ? "" : "is-active") + '" style="gap:8px;">' +
+        "<span>" + escapeHtml(lv.name) + "</span>" +
+        '<button type="button" class="btn btn-sm" data-toggle-level-archive="' + escapeHtml(lv.id) + '">' +
+        escapeHtml(t(lv.archived ? "common.unarchive" : "common.archive", {}, uiLang)) +
+        "</button></div>"
+    )
+    .join("");
+
+  return [
+    '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.navTaxonomy", {}, uiLang)) + "</h2>",
+    '<div class="two-col-grid" style="align-items:end;margin-bottom:16px;">',
+    '  <div class="field" style="margin-bottom:0;"><label for="taxNewLevelName">' + escapeHtml(t("library.levels", {}, uiLang)) + '</label><input type="text" id="taxNewLevelName" placeholder="' + escapeHtml(t("admin.addLevelPlaceholder", {}, uiLang)) + '"></div>',
+    '  <div><button type="button" class="btn btn-primary" id="taxAddLevelBtn">' + escapeHtml(t("admin.addLevelBtn", {}, uiLang)) + "</button></div>",
+    "</div>",
+    '<h3 style="margin:12px 0 8px;">' + escapeHtml(t("library.levels", {}, uiLang)) + "</h3>",
+    '<div class="pill-list" style="margin-bottom:16px;">' + levelChips + "</div>",
+    '<h3 style="margin:12px 0 8px;">' + escapeHtml(t("library.lessons", {}, uiLang)) + "</h3>",
+    groupedHtml,
+    '<div class="action-bar" style="margin-top:14px;">',
+    '  <button type="button" class="btn btn-primary" id="taxSaveCatalogBtn">' + escapeHtml(t("common.save", {}, uiLang)) + " (catalog.json → GitHub)</button>",
+    '  <button type="button" class="btn" id="taxScanRepoBtn">Scan Repo Files</button>',
+    "</div>",
+    auditHtml
+  ].join("\n");
 }
 
 function renderCustomTypesTab() {
   const uiLang = getActiveUiLanguage();
   const types = adminState.customTypes || [];
 
-  return `
-    <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.customTypesTitle", {}, uiLang))}</h2>
+  const patternOpts = VALID_ANSWER_PATTERNS.map(
+    (p) => '<option value="' + p + '">' + escapeHtml(t("admin.patterns." + p, {}, uiLang)) + "</option>"
+  ).join("");
+  const layoutOpts = VALID_PRINT_LAYOUTS.map(
+    (ly) => '<option value="' + ly + '">' + escapeHtml(t("admin.printLayouts." + ly, {}, uiLang)) + "</option>"
+  ).join("");
+  const typeRows = types
+    .map(
+      (ct) =>
+        "<tr>" +
+        '<td class="mono">' + escapeHtml(ct.id) + "</td>" +
+        "<td>" + escapeHtml(ct.labels?.en || ct.id) + "</td>" +
+        "<td>" + escapeHtml(t("admin.patterns." + ct.pattern, {}, uiLang)) + "</td>" +
+        "<td>" + escapeHtml(t("admin.printLayouts." + ct.printLayout, {}, uiLang)) + "</td>" +
+        '<td><button type="button" class="btn btn-sm" data-toggle-ct-archive="' + escapeHtml(ct.id) + '">' +
+        escapeHtml(t(ct.archived ? "common.unarchive" : "common.archive", {}, uiLang)) +
+        "</button></td></tr>"
+    )
+    .join("");
 
-    <div class="three-col-grid">
-      <div class="field">
-        <label for="ctSlug">${escapeHtml(t("admin.customTypeKey", {}, uiLang))}</label>
-        <input type="text" id="ctSlug" placeholder="e.g., error-spotting">
-      </div>
-      <div class="field">
-        <label for="ctEn">${escapeHtml(t("admin.customTypeEn", {}, uiLang))}</label>
-        <input type="text" id="ctEn" placeholder="e.g., Error Spotting">
-      </div>
-      <div class="field">
-        <label for="ctZhHans">${escapeHtml(t("admin.customTypeZhHans", {}, uiLang))}</label>
-        <input type="text" id="ctZhHans" placeholder="例如：病句改错">
-      </div>
-      <div class="field">
-        <label for="ctZhHant">${escapeHtml(t("admin.customTypeZhHant", {}, uiLang))}</label>
-        <input type="text" id="ctZhHant" placeholder="例如：病句改錯">
-      </div>
-      <div class="field">
-        <label for="ctPattern">${escapeHtml(t("admin.customTypePattern", {}, uiLang))}</label>
-        <select id="ctPattern">
-          ${VALID_ANSWER_PATTERNS.map((p) => `<option value="${p}">${escapeHtml(t(`admin.patterns.${p}`, {}, uiLang))}</option>`).join("")}
-        </select>
-      </div>
-      <div class="field">
-        <label for="ctLayout">${escapeHtml(t("admin.customTypePrintLayout", {}, uiLang))}</label>
-        <select id="ctLayout">
-          ${VALID_PRINT_LAYOUTS.map((ly) => `<option value="${ly}">${escapeHtml(t(`admin.printLayouts.${ly}`, {}, uiLang))}</option>`).join("")}
-        </select>
-      </div>
-    </div>
-
-    <div class="action-bar" style="margin-bottom:16px;">
-      <button type="button" class="btn btn-primary" id="ctAddBtn">${escapeHtml(t("common.add", {}, uiLang))}</button>
-      <button type="button" class="btn" id="ctSaveGithubBtn">${escapeHtml(t("common.save", {}, uiLang))} (custom-types.json → GitHub)</button>
-    </div>
-
-    <div class="report-table-wrap">
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>${escapeHtml(t("admin.customTypeEn", {}, uiLang))}</th>
-            <th>${escapeHtml(t("admin.customTypePattern", {}, uiLang))}</th>
-            <th>${escapeHtml(t("admin.customTypePrintLayout", {}, uiLang))}</th>
-            <th>${escapeHtml(t("common.archive", {}, uiLang))}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${types
-            .map(
-              (ct) => `
-              <tr>
-                <td class="mono">${escapeHtml(ct.id)}</td>
-                <td>${escapeHtml(ct.labels?.en || ct.id)}</td>
-                <td>${escapeHtml(t(`admin.patterns.${ct.pattern}`, {}, uiLang))}</td>
-                <td>${escapeHtml(t(`admin.printLayouts.${ct.printLayout}`, {}, uiLang))}</td>
-                <td>
-                  <button type="button" class="btn btn-sm" data-toggle-ct-archive="${escapeHtml(ct.id)}">
-                    ${escapeHtml(t(ct.archived ? "common.unarchive" : "common.archive", {}, uiLang))}
-                  </button>
-                </td>
-              </tr>`
-            )
-            .join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
+  return [
+    '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.customTypesTitle", {}, uiLang)) + "</h2>",
+    '<div class="three-col-grid">',
+    '  <div class="field"><label for="ctSlug">' + escapeHtml(t("admin.customTypeKey", {}, uiLang)) + '</label><input type="text" id="ctSlug" placeholder="e.g., error-spotting"></div>',
+    '  <div class="field"><label for="ctEn">' + escapeHtml(t("admin.customTypeEn", {}, uiLang)) + '</label><input type="text" id="ctEn" placeholder="e.g., Error Spotting"></div>',
+    '  <div class="field"><label for="ctZhHans">' + escapeHtml(t("admin.customTypeZhHans", {}, uiLang)) + '</label><input type="text" id="ctZhHans" placeholder="例如：病句改错"></div>',
+    '  <div class="field"><label for="ctZhHant">' + escapeHtml(t("admin.customTypeZhHant", {}, uiLang)) + '</label><input type="text" id="ctZhHant" placeholder="例如：病句改錯"></div>',
+    '  <div class="field"><label for="ctPattern">' + escapeHtml(t("admin.customTypePattern", {}, uiLang)) + '</label><select id="ctPattern">' + patternOpts + "</select></div>",
+    '  <div class="field"><label for="ctLayout">' + escapeHtml(t("admin.customTypePrintLayout", {}, uiLang)) + '</label><select id="ctLayout">' + layoutOpts + "</select></div>",
+    "</div>",
+    '<div class="action-bar" style="margin-bottom:16px;">',
+    '  <button type="button" class="btn btn-primary" id="ctAddBtn">' + escapeHtml(t("common.add", {}, uiLang)) + "</button>",
+    '  <button type="button" class="btn" id="ctSaveGithubBtn">' + escapeHtml(t("common.save", {}, uiLang)) + " (custom-types.json → GitHub)</button>",
+    "</div>",
+    '<div class="report-table-wrap"><table class="report-table"><thead><tr>',
+    "  <th>ID</th>",
+    "  <th>" + escapeHtml(t("admin.customTypeEn", {}, uiLang)) + "</th>",
+    "  <th>" + escapeHtml(t("admin.customTypePattern", {}, uiLang)) + "</th>",
+    "  <th>" + escapeHtml(t("admin.customTypePrintLayout", {}, uiLang)) + "</th>",
+    "  <th>" + escapeHtml(t("common.archive", {}, uiLang)) + "</th>",
+    "</tr></thead><tbody>" + typeRows + "</tbody></table></div>"
+  ].join("\n");
 }
 
 function renderIdentityTab() {
   const uiLang = getActiveUiLanguage();
   const idObj = getAppIdentity(adminState.appMeta);
 
-  return `
-    <h2 class="card-title" style="margin-bottom:12px;">${escapeHtml(t("admin.identitySectionTitle", {}, uiLang))}</h2>
-    <div class="two-col-grid">
-      <div class="field">
-        <label for="idAuthor">${escapeHtml(t("admin.authorField", {}, uiLang))}</label>
-        <input type="text" id="idAuthor" value="${escapeHtml(idObj.authorName)}">
-      </div>
-      <div class="field">
-        <label for="idVersion">${escapeHtml(t("admin.versionField", {}, uiLang))}</label>
-        <input type="text" id="idVersion" value="${escapeHtml(idObj.version)}">
-      </div>
-    </div>
-    <p style="font-size:0.88rem;color:var(--text-muted);">${escapeHtml(formatIdentityFooter(uiLang, idObj))}</p>
-    <button type="button" class="btn btn-primary" id="idSaveBtn">${escapeHtml(t("admin.saveIdentityToRepo", {}, uiLang))}</button>
-  `;
+  return [
+    '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.identitySectionTitle", {}, uiLang)) + "</h2>",
+    '<div class="two-col-grid">',
+    '  <div class="field"><label for="idAuthor">' + escapeHtml(t("admin.authorField", {}, uiLang)) + '</label><input type="text" id="idAuthor" value="' + escapeHtml(idObj.authorName) + '"></div>',
+    '  <div class="field"><label for="idVersion">' + escapeHtml(t("admin.versionField", {}, uiLang)) + '</label><input type="text" id="idVersion" value="' + escapeHtml(idObj.version) + '"></div>',
+    "</div>",
+    '<p style="font-size:0.88rem;color:var(--text-muted);">' + escapeHtml(formatIdentityFooter(uiLang, idObj)) + "</p>",
+    '<button type="button" class="btn btn-primary" id="idSaveBtn">' + escapeHtml(t("admin.saveIdentityToRepo", {}, uiLang)) + "</button>"
+  ].join("\n");
 }
 
 function renderAdminActiveTab() {
@@ -692,15 +834,15 @@ function openAdminAboutModal() {
   const identity = getAppIdentity(adminState.appMeta);
   const root = document.getElementById("adminModalRoot");
   const card = document.getElementById("adminModalCard");
-  card.innerHTML = `
-    <div class="modal-header">
-      <h3 class="modal-title">${escapeHtml(t("about.title", {}, uiLang))}</h3>
-      <button type="button" class="btn btn-sm btn-ghost" id="closeAdminModalBtn">✕</button>
-    </div>
-    <p><strong>${escapeHtml(formatAppTitleWithVersion(identity))}</strong></p>
-    <p>${escapeHtml(formatIdentityFooter(uiLang, identity))}</p>
-    <p>${escapeHtml(t("about.description", {}, uiLang))}</p>
-  `;
+  card.innerHTML = [
+    '<div class="modal-header">',
+    '  <h3 class="modal-title">' + escapeHtml(t("about.title", {}, uiLang)) + "</h3>",
+    '  <button type="button" class="btn btn-sm btn-ghost" id="closeAdminModalBtn">✕</button>',
+    "</div>",
+    "<p><strong>" + escapeHtml(formatAppTitleWithVersion(identity)) + "</strong></p>",
+    "<p>" + escapeHtml(formatIdentityFooter(uiLang, identity)) + "</p>",
+    "<p>" + escapeHtml(t("about.description", {}, uiLang)) + "</p>"
+  ].join("\n");
   root.classList.remove("hidden");
 }
 
@@ -761,7 +903,9 @@ function bindAdminEvents() {
       d.markdown = e.target.value;
       d.validation = null;
     } else if (e.target.dataset.lessonTermId) {
-      const target = (adminState.catalog.lessons || []).find((l) => l.id === e.target.dataset.lessonTermId);
+      const target = (adminState.catalog.lessons || []).find(
+        (l) => l.id === e.target.dataset.lessonTermId
+      );
       if (target) target.term = e.target.value;
     }
   });
@@ -780,9 +924,7 @@ function bindAdminEvents() {
       d.markdown = await file.text();
       d.pathManuallyEdited = false;
       d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
-      if (d.validation.parsed?.meta) {
-        applyFrontmatterToDraft(d.validation.parsed.meta);
-      }
+      if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
       if (!d.title) {
         d.title = file.name.replace(/\.md$/i, "");
         d.path = buildSuggestedRepoPath(d);
@@ -791,7 +933,7 @@ function bindAdminEvents() {
     }
   });
 
-  stage.addEventListener("click", async (e) => {
+    stage.addEventListener("click", async (e) => {
     const uiLang = getActiveUiLanguage();
     const btn = e.target.closest("button");
     if (!btn) return;
@@ -821,7 +963,7 @@ function bindAdminEvents() {
         await syncFromLocalOrGithub();
         setAdminStatus(t("admin.connectionOk", {}, uiLang), "success");
       } catch (err) {
-        setAdminStatus(`${t("admin.connectionFail", {}, uiLang)} (${err.message})`, "error");
+        setAdminStatus(t("admin.connectionFail", {}, uiLang) + " (" + err.message + ")", "error");
       }
       renderAdminActiveTab();
     } else if (btn.id === "upRegenPathBtn") {
@@ -830,12 +972,18 @@ function bindAdminEvents() {
       renderAdminActiveTab();
     } else if (btn.id === "upChooseFileBtn") {
       document.getElementById("upFileInput").click();
+    } else if (btn.id === "upClearMdBtn") {
+      adminState.uploadDraft.markdown = "";
+      adminState.uploadDraft.validation = null;
+      const mdEl = document.getElementById("upMarkdown");
+      if (mdEl) mdEl.value = "";
+      const fileEl = document.getElementById("upFileInput");
+      if (fileEl) fileEl.value = "";
+      renderAdminActiveTab();
     } else if (btn.id === "upValidateBtn") {
       const d = adminState.uploadDraft;
       d.validation = validateLessonMarkdown(d.markdown, adminState.customTypes);
-      if (d.validation.parsed?.meta) {
-        applyFrontmatterToDraft(d.validation.parsed.meta);
-      }
+      if (d.validation.parsed?.meta) applyFrontmatterToDraft(d.validation.parsed.meta);
       renderAdminActiveTab();
     } else if (btn.id === "upCommitBtn") {
       try {
@@ -851,7 +999,7 @@ function bindAdminEvents() {
         const lessonId = hasExplicitId ? val.parsed.meta.lessonId : buildSuggestedLessonSlug(d);
         const cleanTitle = d.title.trim() || val.parsed.meta.lessonTitle;
 
-        await githubPutFile(d.path.trim(), d.markdown, `Upload lesson: ${cleanTitle}`);
+        await githubPutFile(d.path.trim(), d.markdown, "Upload lesson: " + cleanTitle);
 
         const lessons = adminState.catalog.lessons || [];
         const entry = {
@@ -873,13 +1021,17 @@ function bindAdminEvents() {
         else lessons.push(entry);
         adminState.catalog.lessons = lessons;
 
-        await githubPutFile("library/catalog.json", JSON.stringify(adminState.catalog, null, 2), `Update catalog for ${cleanTitle}`);
+        await githubPutFile(
+          "library/catalog.json",
+          JSON.stringify(adminState.catalog, null, 2),
+          "Update catalog for " + cleanTitle
+        );
         setAdminStatus(t("admin.uploadSuccess", {}, uiLang), "success");
         alert(t("admin.uploadSuccess", {}, uiLang));
       } catch (err) {
         alert(err.message);
       }
-    } else if (btn.id === "taxAddLevelBtn") {
+      } else if (btn.id === "taxAddLevelBtn") {
       const name = document.getElementById("taxNewLevelName").value.trim();
       if (!name) return;
       const levels = adminState.catalog.levels || [];
@@ -890,16 +1042,87 @@ function bindAdminEvents() {
       adminState.catalog.levels = levels;
       renderAdminActiveTab();
     } else if (btn.dataset.toggleLevelArchive) {
-      const lv = (adminState.catalog.levels || []).find((l) => l.id === btn.dataset.toggleLevelArchive);
+      const lv = (adminState.catalog.levels || []).find(
+        (l) => l.id === btn.dataset.toggleLevelArchive
+      );
       if (lv) lv.archived = !lv.archived;
       renderAdminActiveTab();
     } else if (btn.dataset.toggleLessonArchive) {
-      const les = (adminState.catalog.lessons || []).find((l) => l.id === btn.dataset.toggleLessonArchive);
+      const les = (adminState.catalog.lessons || []).find(
+        (l) => l.id === btn.dataset.toggleLessonArchive
+      );
       if (les) les.archived = !les.archived;
       renderAdminActiveTab();
+    } else if (btn.dataset.editRepoPath) {
+      try {
+        await openRepoLessonInEditor(btn.dataset.editRepoPath);
+      } catch (err) {
+        alert(err.message);
+      }
+    } else if (btn.dataset.deleteLoggedPath) {
+      const targetPath = btn.dataset.deleteLoggedPath;
+      const targetId = btn.dataset.deleteLoggedId;
+      if (!confirm("Delete " + targetPath + " from GitHub and remove it from catalog.json?")) return;
+      try {
+        await githubDeleteFile(targetPath, "Delete lesson file: " + targetPath);
+        adminState.catalog.lessons = (adminState.catalog.lessons || []).filter(
+          (l) => String(l.path || "").trim() !== targetPath && l.id !== targetId
+        );
+        await githubPutFile(
+          "library/catalog.json",
+          JSON.stringify(adminState.catalog, null, 2),
+          "Remove deleted lesson from catalog: " + targetPath
+        );
+        if (adminState.repoAudit.scanned) await runRepoAudit();
+        setAdminStatus("Deleted " + targetPath + " and updated catalog.json.", "success");
+        renderAdminActiveTab();
+      } catch (err) {
+        alert(err.message);
+      }
+    } else if (btn.id === "taxScanRepoBtn") {
+      try {
+        await runRepoAudit();
+        setAdminStatus("Scanned repository lesson files.", "success");
+        renderAdminActiveTab();
+      } catch (err) {
+        alert(err.message);
+      }
+    } else if (btn.dataset.deleteUnloggedPath) {
+      const targetPath = btn.dataset.deleteUnloggedPath;
+      if (!confirm("Delete unlogged file " + targetPath + " from GitHub?")) return;
+      try {
+        await githubDeleteFile(targetPath, "Delete unlogged lesson file: " + targetPath);
+        if (adminState.repoAudit.scanned) await runRepoAudit();
+        setAdminStatus("Deleted unlogged file " + targetPath + ".", "success");
+        renderAdminActiveTab();
+      } catch (err) {
+        alert(err.message);
+      }
+    } else if (btn.dataset.removeMissingId || btn.dataset.removeMissingPath) {
+      const missingId = btn.dataset.removeMissingId;
+      const missingPath = btn.dataset.removeMissingPath;
+      try {
+        adminState.catalog.lessons = (adminState.catalog.lessons || []).filter(
+          (l) => !(l.id === missingId && String(l.path || "").trim() === missingPath)
+        );
+        await githubPutFile(
+          "library/catalog.json",
+          JSON.stringify(adminState.catalog, null, 2),
+          "Remove missing catalog entry: " + missingPath
+        );
+        if (adminState.repoAudit.scanned) await runRepoAudit();
+        setAdminStatus("Removed missing catalog entry for " + missingPath + ".", "success");
+        renderAdminActiveTab();
+      } catch (err) {
+        alert(err.message);
+      }
     } else if (btn.id === "taxSaveCatalogBtn") {
       try {
-        await githubPutFile("library/catalog.json", JSON.stringify(adminState.catalog, null, 2), "Update library catalog taxonomy");
+        await githubPutFile(
+          "library/catalog.json",
+          JSON.stringify(adminState.catalog, null, 2),
+          "Update library catalog taxonomy"
+        );
         setAdminStatus("catalog.json saved to GitHub.", "success");
         alert("catalog.json saved to GitHub.");
       } catch (err) {
@@ -927,7 +1150,11 @@ function bindAdminEvents() {
       renderAdminActiveTab();
     } else if (btn.id === "ctSaveGithubBtn") {
       try {
-        await githubPutFile("library/custom-types.json", JSON.stringify({ types: adminState.customTypes }, null, 2), "Update custom test types");
+        await githubPutFile(
+          "library/custom-types.json",
+          JSON.stringify({ types: adminState.customTypes }, null, 2),
+          "Update custom test types"
+        );
         setAdminStatus("custom-types.json saved to GitHub.", "success");
         alert("custom-types.json saved to GitHub.");
       } catch (err) {
@@ -941,7 +1168,11 @@ function bindAdminEvents() {
           version: sanitizeIdentityValue(document.getElementById("idVersion").value) || "0.5.0"
         };
         adminState.appMeta = cacheAppIdentity(meta);
-        await githubPutFile("library/app-meta.json", JSON.stringify(meta, null, 2), "Update app identity metadata");
+        await githubPutFile(
+          "library/app-meta.json",
+          JSON.stringify(meta, null, 2),
+          "Update app identity metadata"
+        );
         renderAdminTopbar();
         renderAdminActiveTab();
         alert("app-meta.json saved to GitHub.");
