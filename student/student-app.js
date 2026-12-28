@@ -1141,6 +1141,7 @@ async function renderExportCenterView() {
       customTypes: state.customTypes,
       pinyinMode: state.setup.pinyinMode,
       tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
+      includeFullReading: Boolean(cfg.includeFullReading),
       ...prefs
     };
 
