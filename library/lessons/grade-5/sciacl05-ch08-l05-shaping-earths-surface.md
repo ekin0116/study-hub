@@ -1,11 +1,11 @@
 ---
 id: sciacl05-ch08-l05-shaping-earths-surface
-title: Chapter 8: Our Dynamic Earth — Lesson 5: Shaping Earth's Surface
+title: "Chapter 8: Our Dynamic Earth — Lesson 5: Shaping Earth's Surface"
 level: Grade 5
 level_id: grade-5
 subject: Science
 subject_id: science
-book: Science: A Closer Look 5
+book: "Science: A Closer Look 5"
 book_id: science-a-closer-look
 term: Term 3
 language: en
