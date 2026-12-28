@@ -812,6 +812,16 @@ function renderCustomTypesTab() {
 function renderIdentityTab() {
   const uiLang = getActiveUiLanguage();
   const idObj = getAppIdentity(adminState.appMeta);
+  const aliases = Array.isArray(adminState.appMeta?.readingAliases) && adminState.appMeta.readingAliases.length > 0
+    ? adminState.appMeta.readingAliases
+    : DEFAULT_READING_ALIASES;
+  const labelMap = {
+    ...DEFAULT_READING_TAB_LABELS,
+    ...(adminState.appMeta?.readingTabLabels || {})
+  };
+  const labelsText = Object.entries(labelMap)
+    .map(([k, v]) => k + ": " + v)
+    .join("\n");
 
   return [
     '<h2 class="card-title" style="margin-bottom:12px;">' + escapeHtml(t("admin.identitySectionTitle", {}, uiLang)) + "</h2>",
@@ -819,6 +829,8 @@ function renderIdentityTab() {
     '  <div class="field"><label for="idAuthor">' + escapeHtml(t("admin.authorField", {}, uiLang)) + '</label><input type="text" id="idAuthor" value="' + escapeHtml(idObj.authorName) + '"></div>',
     '  <div class="field"><label for="idVersion">' + escapeHtml(t("admin.versionField", {}, uiLang)) + '</label><input type="text" id="idVersion" value="' + escapeHtml(idObj.version) + '"></div>',
     "</div>",
+    '<div class="field"><label for="idReadingAliases">Reading Section Heading Aliases (comma-separated)</label><input type="text" id="idReadingAliases" value="' + escapeHtml(aliases.join(", ")) + '"></div>',
+    '<div class="field"><label for="idReadingLabels">content_kind Tab Labels (one key: Label per line)</label><textarea id="idReadingLabels" class="mono" style="min-height:130px;">' + escapeHtml(labelsText) + "</textarea></div>",
     '<p style="font-size:0.88rem;color:var(--text-muted);">' + escapeHtml(formatIdentityFooter(uiLang, idObj)) + "</p>",
     '<button type="button" class="btn btn-primary" id="idSaveBtn">' + escapeHtml(t("admin.saveIdentityToRepo", {}, uiLang)) + "</button>"
   ].join("\n");
