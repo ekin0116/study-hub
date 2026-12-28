@@ -2030,6 +2030,7 @@ function bindStudentEvents() {
           customTypes: state.customTypes,
           pinyinMode: state.setup.pinyinMode,
           tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
+          includeFullReading: Boolean(state.exportCfg.includeFullReading),
           ...getDevicePreferences()
         };
         const blob = exportToDocxBlob(state.exportCfg.docType, payload, exportOpts);
