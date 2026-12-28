@@ -443,7 +443,7 @@ export function validateLessonMarkdown(mdText, customTypes = [], readingConfig =
     }
   }
 
-  const parsed = parseLessonMarkdown(fixedMarkdown, customTypes);
+  const parsed = parseLessonMarkdown(fixedMarkdown, customTypes, { readingConfig });
   if (!parsed.meta.lessonTitle || parsed.meta.lessonTitle === "Untitled Lesson") {
     issues.push("Lesson title is missing (add `title:` in YAML frontmatter or a `# Heading`).");
   }
