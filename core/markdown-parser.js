@@ -5,6 +5,28 @@
 
 import { resolveTestType, buildTypeRegistry } from "./test-types.js";
 
+const READING_SECTION_ALIASES = new Set([
+  "full text",
+  "full lesson text",
+  "full story",
+  "pagbasa"
+]);
+
+function resolveReadingTabLabel(contentKind) {
+  const kind = String(contentKind || "").trim().toLowerCase();
+  if (kind === "pagbasa") return "Pagbasa";
+  if (kind === "story") return "Full Story";
+  if (
+    kind === "lesson" ||
+    kind === "grammar" ||
+    kind === "wika" ||
+    kind === "math"
+  ) {
+    return "Full Lesson";
+  }
+  return "Full Text";
+}
+
 function parseYamlScalar(val) {
   const trimmed = String(val || "").trim();
   if (trimmed === "true") return true;
@@ -62,8 +84,13 @@ function extractStudyGuides(sections) {
   };
 
   for (const sec of sections) {
-    const titleLower = sec.heading.toLowerCase();
-    if (titleLower === "questions" || titleLower === "quiz" || titleLower === "items") {
+    const titleLower = sec.heading.trim().toLowerCase();
+    if (
+      titleLower === "questions" ||
+      titleLower === "quiz" ||
+      titleLower === "items" ||
+      READING_SECTION_ALIASES.has(titleLower)
+    ) {
       continue;
     }
 
@@ -272,6 +299,15 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
 
   const studyGuides = extractStudyGuides(finalizedSections);
 
+  const readingSections = finalizedSections.filter((s) =>
+    READING_SECTION_ALIASES.has(s.heading.trim().toLowerCase())
+  );
+  const fullReadingText = readingSections
+    .map((s) => s.content)
+    .filter(Boolean)
+    .join("\n\n")
+    .trim();
+
   const questionSection = finalizedSections.find((s) => {
     const low = s.heading.toLowerCase();
     return low === "questions" || low === "quiz" || low === "items";
@@ -315,6 +351,11 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
     }
   }
 
+  const contentKind = String(meta.content_kind || fallbackMeta.contentKind || "")
+    .trim()
+    .toLowerCase();
+  const readingTabLabel = resolveReadingTabLabel(contentKind);
+
   const lessonMeta = {
     lessonId: String(meta.id || fallbackMeta.lessonId || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")),
     lessonTitle: title,
@@ -326,6 +367,8 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
     bookId: String(meta.book_id || fallbackMeta.bookId || ""),
     term: String(meta.term || fallbackMeta.term || ""),
     language: String(meta.language || fallbackMeta.language || "en"),
+    contentKind,
+    readingTabLabel,
     caseSensitive: Boolean(meta.case_sensitive),
     accentTolerance: meta.accent_tolerance !== undefined ? Boolean(meta.accent_tolerance) : true,
     defaultSource: String(meta.source || ""),
@@ -335,6 +378,8 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
   return {
     meta: lessonMeta,
     studyGuides,
+    fullReadingText,
+    readingTabLabel,
     items: items.map((it) => ({
       ...it,
       source: it.source || lessonMeta.defaultSource,
