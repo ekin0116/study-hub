@@ -316,24 +316,71 @@ export function gradeQuizItem(item, response = {}, config = {}) {
       const cleaned = toHalfWidth(String(txt || ""))
         .replace(/[/／、，,;；.\s]+/g, "")
         .trim();
-      return new Set(Array.from(cleaned));
+      return Array.from(new Set(Array.from(cleaned)));
     };
-    const studentSet = extractChars(studentVal);
-    const ok =
-      studentSet.size > 0 &&
-      variants.some((v) => {
-        const refSet = extractChars(v);
-        if (refSet.size === 0 || studentSet.size !== refSet.size) return false;
-        for (const ch of refSet) {
-          if (!studentSet.has(ch)) return false;
-        }
-        return true;
-      });
+    const studentSet = new Set(extractChars(studentVal));
+    let bestRef = extractChars(variants[0]);
+    let bestHits = 0;
+
+    for (const v of variants) {
+      const refChars = extractChars(v);
+      let hits = 0;
+      for (const ch of refChars) {
+        if (studentSet.has(ch)) hits += 1;
+      }
+      if (hits > bestHits || (hits === bestHits && refChars.length < bestRef.length)) {
+        bestHits = hits;
+        bestRef = refChars;
+      }
+    }
+
+    const total = bestRef.length;
+    const missing = bestRef.filter((ch) => !studentSet.has(ch));
+    const ok = total > 0 && bestHits === total && studentSet.size === total;
+    const displayBase = variants[0] || item.answer;
+    const detail = missing.length > 0 ? `（缺：${missing.join("、")}）` : "";
+
     return {
       status: ok ? "correct" : "missed",
       studentDisplay: studentVal,
-      correctDisplay: item.answer,
-      replacementDisplay: ""
+      correctDisplay: `${displayBase}${detail}`,
+      replacementDisplay: "",
+      pairMatchedCount: bestHits,
+      pairTotalCount: total
+    };
+  }
+
+  const expectedSlots = String(item.answer || "")
+    .split(/[;；]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (expectedSlots.length >= 2) {
+    const studentSlots = toHalfWidth(studentVal)
+      .split(/[/／;；、，,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    let slotHits = 0;
+    const slotDetail = [];
+
+    for (let i = 0; i < expectedSlots.length; i += 1) {
+      const slotVariants = splitSlashVariants(expectedSlots[i]);
+      const chosen = studentSlots[i] || "";
+      const normChosen = normalizeSingleAnswer(chosen, options);
+      const slotOk =
+        Boolean(normChosen) &&
+        slotVariants.some((v) => normalizeSingleAnswer(v, options) === normChosen);
+      if (slotOk) slotHits += 1;
+      slotDetail.push(`${i + 1}: ${slotOk ? "✓" : "✗"} ${expectedSlots[i]}`);
+    }
+
+    const allSlotsOk = slotHits === expectedSlots.length;
+    return {
+      status: allSlotsOk ? "correct" : "missed",
+      studentDisplay: studentVal,
+      correctDisplay: slotDetail.join(" | "),
+      replacementDisplay: "",
+      pairMatchedCount: slotHits,
+      pairTotalCount: expectedSlots.length
     };
   }
 
