@@ -354,34 +354,78 @@ function hasInlineEnTranslation(text) {
   return /^>\s*EN:\s*.+/im.test(String(text || ""));
 }
 
+function parseInlineMarkdownTable(lines) {
+  if (!Array.isArray(lines) || lines.length < 2) return null;
+  const splitRow = (line) =>
+    line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+
+  const isSeparator = (line) =>
+    /^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(line.trim());
+
+  if (isSeparator(lines[1])) {
+    const firstRow = splitRow(lines[0]);
+    const isEmptyHeader = firstRow.every((cell) => cell === "");
+    const rows = [];
+    for (let i = 2; i < lines.length; i += 1) {
+      if (isSeparator(lines[i])) continue;
+      rows.push(splitRow(lines[i]));
+    }
+    return { headers: isEmptyHeader ? [] : firstRow, rows };
+  }
+
+  return {
+    headers: [],
+    rows: lines.filter((l) => !isSeparator(l)).map(splitRow)
+  };
+}
+
 function formatReadingWithTranslationHtml(text, showEn) {
   const lines = String(text || "").split("\n");
-  const kept = [];
+  const out = [];
+  let tableBuf = [];
+
+  const flushTable = () => {
+    if (tableBuf.length === 0) return;
+    const tbl = parseInlineMarkdownTable(tableBuf);
+    if (tbl) {
+      out.push(renderStudyTableHtml(tbl));
+    } else {
+      out.push(formatStudyNotesHtml(tableBuf.join("\n")));
+    }
+    tableBuf = [];
+  };
+
   for (const raw of lines) {
-    const trMatch = raw.trim().match(/^>\s*EN:\s*(.+)$/i);
+    const trimmed = raw.trim();
+    if (trimmed.startsWith("|")) {
+      tableBuf.push(trimmed);
+      continue;
+    }
+    flushTable();
+
+    const trMatch = trimmed.match(/^>\s*EN:\s*(.+)$/i);
     if (trMatch) {
       if (showEn) {
-        kept.push("EN_LINE::" + trMatch[1].trim());
+        out.push(
+          '<div style="margin:-2px 0 10px 12px;padding:4px 10px;' +
+            "border-left:2px solid var(--border-subtle, #94a3b8);" +
+            'font-size:0.9rem;color:var(--text-muted);">' +
+            formatInlineStudyHtml(trMatch[1].trim()) +
+            "</div>"
+        );
       }
       continue;
     }
-    kept.push(raw);
+    out.push(formatStudyNotesHtml(raw));
   }
-  return kept
-    .map((line) => {
-      if (line.startsWith("EN_LINE::")) {
-        const enText = line.slice("EN_LINE::".length);
-        return (
-          '<div style="margin:-2px 0 10px 12px;padding:4px 10px;' +
-          "border-left:2px solid var(--border-subtle, #94a3b8);" +
-          'font-size:0.9rem;color:var(--text-muted);">' +
-          formatInlineStudyHtml(enText) +
-          "</div>"
-        );
-      }
-      return formatStudyNotesHtml(line);
-    })
-    .join("");
+
+  flushTable();
+  return out.join("");
 }
 
 function renderTopbarControls() {
@@ -503,12 +547,21 @@ function renderLibrarySidebar() {
  */
 
 function renderStudyTableHtml(tbl) {
-  if (!tbl || !Array.isArray(tbl.headers)) return "";
+  if (!tbl) return "";
+  const hasHeaders =
+    Array.isArray(tbl.headers) &&
+    tbl.headers.some((h) => String(h || "").trim() !== "");
+  const headHtml = hasHeaders
+    ? `<thead><tr>${tbl.headers.map((h) => `<th>${formatInlineStudyHtml(h)}</th>`).join("")}</tr></thead>`
+    : "";
+  const bodyHtml = (tbl.rows || [])
+    .map((r) => `<tr>${r.map((c) => `<td>${formatInlineStudyHtml(c)}</td>`).join("")}</tr>`)
+    .join("");
   return `
     <div class="report-table-wrap">
       <table class="study-ref-table">
-        <thead><tr>${tbl.headers.map((h) => `<th>${formatInlineStudyHtml(h)}</th>`).join("")}</tr></thead>
-        <tbody>${(tbl.rows || []).map((r) => `<tr>${r.map((c) => `<td>${formatInlineStudyHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+        ${headHtml}
+        <tbody>${bodyHtml}</tbody>
       </table>
     </div>
   `;
