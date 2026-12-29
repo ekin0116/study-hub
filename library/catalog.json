@@ -339,6 +339,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch04-l02-plant-life-cycles.md",
       "archived": false
+    },
+    {
+      "id": "sciacl05-ch04-l03-animal-life-cycles",
+      "title": "Chapter 4: Parents and Offspring — Lesson 3: Animal Life Cycles",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "science",
+      "subject": "Science",
+      "bookId": "science-a-closer-look-5",
+      "book": "Science: A Closer Look 5",
+      "term": "Term 2",
+      "language": "en",
+      "path": "library/lessons/grade-5/sciacl05-ch04-l03-animal-life-cycles.md",
+      "archived": false
     }
   ]
 }
