@@ -1200,7 +1200,7 @@ function renderScoreReportView() {
             ${r.replacementDisplay ? `<div style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(t("report.colReplacement", {}, uiLang))}: <strong>${escapeHtml(r.replacementDisplay)}</strong></div>` : ""}
           </td>
           <td>
-            <span class="${pillClass}">${escapeHtml(statusText)}</span>
+            <span class="${pillClass}">${escapeHtml(r.pairTotalCount > 0 && r.status !== "override" ? `${statusText} (${r.pairMatchedCount}/${r.pairTotalCount})` : statusText)}</span>
             ${canOverride ? `<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-override-idx="${r.itemIndex}">${escapeHtml(t("report.parentOverrideBtn", {}, uiLang))}</button></div>` : ""}
           </td>
         </tr>
