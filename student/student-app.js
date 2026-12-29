@@ -989,13 +989,77 @@ function renderQuizRunnerView() {
       </div>
     `;
   } else {
-    const isZh = item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en";
-    inputHtml = `
-      <div class="field">
-        <input type="text" id="runnerTypedAnswer" value="${escapeHtml(resp.value || "")}" placeholder="${escapeHtml(t("runner.typeAnswerPlaceholder", {}, uiLang))}" ${isLocked ? "disabled" : ""}>
-        ${isZh ? `<small style="color:var(--text-muted);">${escapeHtml(t("runner.chineseInputHint", {}, uiLang))}</small>` : ""}
-      </div>
-    `;
+    const promptStr = String(item.prompt || "");
+    const radicalBankMatch =
+      /偏旁|部首/.test(promptStr) &&
+      promptStr.match(/[（(]([^）)]+)[）)]/);
+    const wordBankMatch = promptStr.match(
+      /[（(]\s*选词\s*[:：]\s*([^）)]+)[）)]/
+    );
+    const expectedSlots = String(item.answer || "")
+      .split(/[;；]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (radicalBankMatch) {
+      const bankChars = Array.from(
+        new Set(
+          radicalBankMatch[1]
+            .replace(/\s+/g, "")
+            .split("")
+            .filter((ch) => ch && !/[，,、；;。]/.test(ch))
+        )
+      );
+      const pickedSet = new Set(
+        Array.from(String(resp.value || "").replace(/[/／、，,;；.\s]+/g, ""))
+      );
+      inputHtml = `
+        <div class="pill-list" style="margin-bottom:8px;">
+          ${bankChars
+            .map((ch) => {
+              const active = pickedSet.has(ch) ? "is-active" : "";
+              return `<button type="button" class="chip-btn ${active}" data-radical-char="${escapeHtml(ch)}" ${isLocked ? "disabled" : ""}>${escapeHtml(ch)}</button>`;
+            })
+            .join("")}
+        </div>
+        <div style="font-size:0.86rem;color:var(--text-muted);">已选：<strong>${escapeHtml(Array.from(pickedSet).join("、") || "无")}</strong></div>
+      `;
+    } else if (wordBankMatch && expectedSlots.length >= 2) {
+      const bankWords = wordBankMatch[1]
+        .split(/\s+/)
+        .map((w) => w.trim())
+        .filter(Boolean);
+      const chosenList = String(resp.value || "")
+        .split(/[;；]+/)
+        .map((s) => s.trim());
+      inputHtml = expectedSlots
+        .map((_, sIdx) => {
+          const curVal = chosenList[sIdx] || "";
+          return `
+            <div class="matching-grid" style="align-items:center;margin-bottom:8px;">
+              <div><strong>第 ${sIdx + 1} 空</strong></div>
+              <select data-cloze-slot="${sIdx}" data-cloze-total="${expectedSlots.length}" ${isLocked ? "disabled" : ""}>
+                <option value="">${escapeHtml(t("runner.selectMatch", {}, uiLang))}</option>
+                ${bankWords
+                  .map(
+                    (w) =>
+                      `<option value="${escapeHtml(w)}" ${curVal === w ? "selected" : ""}>${escapeHtml(w)}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+          `;
+        })
+        .join("");
+    } else {
+      const isZh = item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en";
+      inputHtml = `
+        <div class="field">
+          <input type="text" id="runnerTypedAnswer" value="${escapeHtml(resp.value || "")}" placeholder="${escapeHtml(t("runner.typeAnswerPlaceholder", {}, uiLang))}" ${isLocked ? "disabled" : ""}>
+          ${isZh ? `<small style="color:var(--text-muted);">${escapeHtml(t("runner.chineseInputHint", {}, uiLang))}</small>` : ""}
+        </div>
+      `;
+    }
   }
 
   const remaining = ses.remainingMap[idx] ?? ses.timerSeconds;
