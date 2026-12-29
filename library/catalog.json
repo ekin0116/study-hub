@@ -395,6 +395,20 @@
       "language": "en",
       "path": "library/lessons/grade-5/sciacl05-ch04-parents-and-offspring-chapter-review.md",
       "archived": false
+    },
+    {
+      "id": "flbhy05-b10-l07-laoshi-nin-xinkule",
+      "title": "第七课 老师，您辛苦了",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "chinese",
+      "subject": "Chinese",
+      "bookId": "general",
+      "book": "菲律宾华语课本 第十册",
+      "term": "Term 3",
+      "language": "zh-en",
+      "path": "library/lessons/grade-5/flbhy05-b10-l07-laoshi-nin-xinkule.md",
+      "archived": false
     }
   ]
 }
