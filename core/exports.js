@@ -123,14 +123,19 @@ function buildTianZiGeHtml(charCount = 6, prefilledChars = "") {
 }
 
 function renderHtmlTable(tableObj) {
-  if (!tableObj || !Array.isArray(tableObj.headers)) return "";
-  const ths = tableObj.headers.map((h) => `<th>${formatInlineExportHtml(h)}</th>`).join("");
+  if (!tableObj) return "";
+  const hasHeaders =
+    Array.isArray(tableObj.headers) &&
+    tableObj.headers.some((h) => String(h || "").trim() !== "");
+  const headHtml = hasHeaders
+    ? `<thead><tr>${tableObj.headers.map((h) => `<th>${formatInlineExportHtml(h)}</th>`).join("")}</tr></thead>`
+    : "";
   const trs = (tableObj.rows || [])
     .map((row) => `<tr>${row.map((c) => `<td>${formatInlineExportHtml(c)}</td>`).join("")}</tr>`)
     .join("");
   return `
     <table class="export-table">
-      <thead><tr>${ths}</tr></thead>
+      ${headHtml}
       <tbody>${trs}</tbody>
     </table>
   `;
