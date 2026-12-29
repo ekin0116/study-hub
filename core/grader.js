@@ -210,28 +210,39 @@ export function gradeQuizItem(item, response = {}, config = {}) {
   if (pattern === "pair-matching") {
     const matches = response.matches && typeof response.matches === "object" ? response.matches : {};
     const pairs = Array.isArray(item.pairs) ? item.pairs : [];
-    let allMatched = pairs.length > 0;
+    let matchedCount = 0;
 
     const studentPairsSummary = [];
     const correctPairsSummary = [];
+    const pairResults = [];
 
     for (let i = 0; i < pairs.length; i += 1) {
       const pair = pairs[i];
       const chosen = String(matches[pair.left] || "").trim();
       const normChosen = normalizeSingleAnswer(chosen, options);
       const normTarget = normalizeSingleAnswer(pair.right, options);
-      if (!normChosen || normChosen !== normTarget) {
-        allMatched = false;
-      }
+      const rowOk = Boolean(normChosen) && normChosen === normTarget;
+      if (rowOk) matchedCount += 1;
+      pairResults.push({
+        left: pair.left,
+        selected: chosen,
+        expected: pair.right,
+        ok: rowOk
+      });
       studentPairsSummary.push(`${i + 1}: ${chosen || "-"}`);
       correctPairsSummary.push(`${i + 1}: ${pair.right}`);
     }
+
+    const allMatched = pairs.length > 0 && matchedCount === pairs.length;
 
     return {
       status: allMatched ? "correct" : "missed",
       studentDisplay: studentPairsSummary.join(" | "),
       correctDisplay: correctPairsSummary.join(" | "),
-      replacementDisplay: ""
+      replacementDisplay: "",
+      pairResults,
+      pairMatchedCount: matchedCount,
+      pairTotalCount: pairs.length
     };
   }
 
@@ -270,8 +281,36 @@ export function gradeQuizItem(item, response = {}, config = {}) {
 
   // Default: short-typed (Identification / Fill in the Blanks / Custom short-typed)
   const studentVal = String(response.value || "").trim();
-  const normStudent = normalizeSingleAnswer(studentVal, options);
   const variants = splitSlashVariants(item.answer);
+  const isWordBuilding = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(String(item.prompt || ""));
+
+  if (isWordBuilding && variants.length >= 2) {
+    const refSet = new Set(
+      variants.map((v) => normalizeSingleAnswer(v, options)).filter(Boolean)
+    );
+    const studentTokens = studentVal
+      .split(/[/／、，,;；\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const uniqueStudent = new Set();
+    let hitCount = 0;
+    for (const tok of studentTokens) {
+      const normTok = normalizeSingleAnswer(tok, options);
+      if (!normTok || uniqueStudent.has(normTok)) continue;
+      uniqueStudent.add(normTok);
+      if (refSet.has(normTok)) hitCount += 1;
+    }
+    const needed = Math.min(2, refSet.size);
+    const status = hitCount >= needed ? "correct" : "pending";
+    return {
+      status,
+      studentDisplay: studentVal,
+      correctDisplay: `${item.answer} (命中 ${hitCount}/${needed})`,
+      replacementDisplay: ""
+    };
+  }
+
+  const normStudent = normalizeSingleAnswer(studentVal, options);
   const ok =
     Boolean(normStudent) &&
     variants.some((v) => normalizeSingleAnswer(v, options) === normStudent);
