@@ -310,6 +310,33 @@ export function gradeQuizItem(item, response = {}, config = {}) {
     };
   }
 
+  const isRadicalGrouping = /偏旁|部首/.test(String(item.prompt || ""));
+  if (isRadicalGrouping && variants.length >= 1) {
+    const extractChars = (txt) => {
+      const cleaned = toHalfWidth(String(txt || ""))
+        .replace(/[/／、，,;；.\s]+/g, "")
+        .trim();
+      return new Set(Array.from(cleaned));
+    };
+    const studentSet = extractChars(studentVal);
+    const ok =
+      studentSet.size > 0 &&
+      variants.some((v) => {
+        const refSet = extractChars(v);
+        if (refSet.size === 0 || studentSet.size !== refSet.size) return false;
+        for (const ch of refSet) {
+          if (!studentSet.has(ch)) return false;
+        }
+        return true;
+      });
+    return {
+      status: ok ? "correct" : "missed",
+      studentDisplay: studentVal,
+      correctDisplay: item.answer,
+      replacementDisplay: ""
+    };
+  }
+
   const normStudent = normalizeSingleAnswer(studentVal, options);
   const ok =
     Boolean(normStudent) &&
