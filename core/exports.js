@@ -230,6 +230,67 @@ function filterReadingTranslationText(rawText, includeEn = false) {
   return out.join("\n").trim();
 }
 
+function parseInlineExportTable(lines) {
+  if (!Array.isArray(lines) || lines.length < 2) return null;
+  const splitRow = (line) =>
+    line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+  const isSeparator = (line) =>
+    /^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(line.trim());
+
+  if (isSeparator(lines[1])) {
+    const firstRow = splitRow(lines[0]);
+    const isEmptyHeader = firstRow.every((cell) => cell === "");
+    const rows = [];
+    for (let i = 2; i < lines.length; i += 1) {
+      if (isSeparator(lines[i])) continue;
+      rows.push(splitRow(lines[i]));
+    }
+    return { headers: isEmptyHeader ? [] : firstRow, rows };
+  }
+
+  return {
+    headers: [],
+    rows: lines.filter((l) => !isSeparator(l)).map(splitRow)
+  };
+}
+
+function splitReadingIntoSegments(text) {
+  const segs = [];
+  let textBuf = [];
+  let tableBuf = [];
+
+  const flushText = () => {
+    const joined = textBuf.join("\n").trim();
+    if (joined) segs.push({ kind: "text", text: joined });
+    textBuf = [];
+  };
+  const flushTable = () => {
+    if (!tableBuf.length) return;
+    const tbl = parseInlineExportTable(tableBuf);
+    if (tbl) segs.push({ kind: "table", table: tbl });
+    else textBuf.push(...tableBuf);
+    tableBuf = [];
+  };
+
+  for (const raw of String(text || "").split("\n")) {
+    if (raw.trim().startsWith("|")) {
+      flushText();
+      tableBuf.push(raw.trim());
+    } else {
+      flushTable();
+      textBuf.push(raw);
+    }
+  }
+  flushTable();
+  flushText();
+  return segs;
+}
+
 function buildLessonStudySectionHtml(lesson, options = {}) {
   const uiLang = options.uiLang || getActiveUiLanguage();
   const showPinyin = options.pinyinMode !== "off";
@@ -255,7 +316,10 @@ function buildLessonStudySectionHtml(lesson, options = {}) {
       Boolean(options.includeEnTranslation)
     );
     html += `<div class="export-section-title">${escapeHtml(readingLabel)}</div>`;
-    html += formatStudyNotesExportHtml(filteredReading);
+    for (const seg of splitReadingIntoSegments(filteredReading)) {
+      if (seg.kind === "table") html += renderHtmlTable(seg.table);
+      else html += formatStudyNotesExportHtml(seg.text);
+    }
   }
 
   if (guides.summary) {
