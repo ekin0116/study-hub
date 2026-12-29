@@ -1213,14 +1213,16 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
     }
 
     if (blk.kind === "table") {
-      const allRows = [blk.headers, ...(blk.rows || [])];
+      const hasHead = Array.isArray(blk.headers) && blk.headers.some((h) => String(h || "").trim() !== "");
+      const allRows = hasHead ? [blk.headers, ...(blk.rows || [])] : [...(blk.rows || [])];
       for (let rIdx = 0; rIdx < allRows.length; rIdx += 1) {
+        const isHeaderRow = hasHead && rIdx === 0;
         const rowText = allRows[rIdx].join("  |  ");
-        ctx.font = `${rIdx === 0 ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.font = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
         const wrapped = wrapCanvasText(ctx, rowText, contentWidth - 20);
         const rowH = wrapped.length * 30 + 16;
         if (cursorY + rowH > maxY) startNewPage();
-        ctx.fillStyle = rIdx === 0 ? "#f3f4f6" : "#ffffff";
+        ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
         ctx.fillRect(padX, cursorY, contentWidth, rowH);
         ctx.strokeStyle = "#9ca3af";
         ctx.lineWidth = 1.5;
