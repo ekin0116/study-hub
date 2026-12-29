@@ -1004,7 +1004,19 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
       stripHighlightMarkup(r.prompt),
       r.studentDisplay || t("report.noAnswerGiven", {}, uiLang),
       r.replacementDisplay ? `${r.correctDisplay} (${r.replacementDisplay})` : r.correctDisplay,
-      r.status === "override" ? t("report.statusOverride", {}, uiLang) : r.status === "correct" ? t("report.statusCorrect", {}, uiLang) : r.status === "pending" ? t("report.statusPending", {}, uiLang) : t("report.statusMissed", {}, uiLang)
+      (() => {
+        const base =
+          r.status === "override"
+            ? t("report.statusOverride", {}, uiLang)
+            : r.status === "correct"
+            ? t("report.statusCorrect", {}, uiLang)
+            : r.status === "pending"
+            ? t("report.statusPending", {}, uiLang)
+            : t("report.statusMissed", {}, uiLang);
+        return r.pairTotalCount > 0 && r.status !== "override"
+          ? `${base} (${r.pairMatchedCount}/${r.pairTotalCount})`
+          : base;
+      })()
     ]);
     blocks.push({
       kind: "table",
