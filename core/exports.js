@@ -1043,7 +1043,8 @@ function buildDocxTable(headers = [], rows = []) {
   const tblPr = xmlTag("w:tblPr", {}, xmlTag("w:tblBorders", {}, ["w:top", "w:left", "w:bottom", "w:right", "w:insideH", "w:insideV"].map(borderDef).join("")));
   const makeRow = (cells, isHead) =>
     xmlTag("w:tr", {}, cells.map((cell) => xmlTag("w:tc", {}, buildDocxParagraph(String(cell ?? ""), { bold: isHead, sizeHalfPt: 19, after: 40 }))).join(""));
-  return xmlTag("w:tbl", {}, tblPr + makeRow(headers, true) + rows.map((r) => makeRow(r, false)).join(""));
+  const hasHead = Array.isArray(headers) && headers.some((h) => String(h || "").trim() !== "");
+  return xmlTag("w:tbl", {}, tblPr + (hasHead ? makeRow(headers, true) : "") + rows.map((r) => makeRow(r, false)).join(""));
 }
 
 export function exportToDocxBlob(docType, payload, options = {}) {
