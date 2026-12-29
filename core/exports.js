@@ -830,15 +830,21 @@ function buildLessonGuideBlocks(lesson, options = {}) {
       Boolean(options.includeEnTranslation)
     );
     blocks.push({ kind: "heading", text: readingLabel });
-    for (const entry of parseStudyProseLines(filteredReading)) {
-      if (entry.kind === "subheading") {
-        blocks.push({ kind: "subheading", bold: true, text: entry.text });
-      } else {
-        blocks.push({
-          kind: "paragraph",
-          text: entry.text,
-          indentPx: entry.kind === "text" ? 0 : 12 + entry.indentPx
-        });
+    for (const seg of splitReadingIntoSegments(filteredReading)) {
+      if (seg.kind === "table") {
+        blocks.push({ kind: "table", headers: seg.table.headers, rows: seg.table.rows });
+        continue;
+      }
+      for (const entry of parseStudyProseLines(seg.text)) {
+        if (entry.kind === "subheading") {
+          blocks.push({ kind: "subheading", bold: true, text: entry.text });
+        } else {
+          blocks.push({
+            kind: "paragraph",
+            text: entry.text,
+            indentPx: entry.kind === "text" ? 0 : 12 + entry.indentPx
+          });
+        }
       }
     }
   }
