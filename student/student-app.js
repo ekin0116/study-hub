@@ -2094,7 +2094,7 @@ function bindStudentEvents() {
     } else if (id === "setupTimerSeconds") state.setup.timerSeconds = Math.max(0, Number(e.target.value) || 0);
     else if (id === "setupBlindMode") state.setup.blindMode = e.target.checked;
     else if (id === "setupClincherRound") state.setup.clincherRound = e.target.checked;
-    } else if (e.target.dataset.matchLeft && state.session) {
+    else if (e.target.dataset.matchLeft && state.session) {
       const idx = state.session.currentIndex;
       const prev = state.session.responses[idx] || {};
       state.session.responses[idx] = {
