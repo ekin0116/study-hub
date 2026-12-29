@@ -1010,6 +1010,10 @@ function renderQuizRunnerView() {
             .filter((ch) => ch && !/[，,、；;。]/.test(ch))
         )
       );
+      const firstVariant = String(item.answer || "").split("/")[0] || "";
+      const maxPick = Array.from(
+        new Set(Array.from(firstVariant.replace(/[/／、，,;；.\s]+/g, "")))
+      ).length;
       const pickedSet = new Set(
         Array.from(String(resp.value || "").replace(/[/／、，,;；.\s]+/g, ""))
       );
@@ -1018,11 +1022,11 @@ function renderQuizRunnerView() {
           ${bankChars
             .map((ch) => {
               const active = pickedSet.has(ch) ? "is-active" : "";
-              return `<button type="button" class="chip-btn ${active}" data-radical-char="${escapeHtml(ch)}" ${isLocked ? "disabled" : ""}>${escapeHtml(ch)}</button>`;
+              return `<button type="button" class="chip-btn ${active}" data-radical-char="${escapeHtml(ch)}" data-radical-max="${maxPick}" ${isLocked ? "disabled" : ""}>${escapeHtml(ch)}</button>`;
             })
             .join("")}
         </div>
-        <div style="font-size:0.86rem;color:var(--text-muted);">已选：<strong>${escapeHtml(Array.from(pickedSet).join("、") || "无")}</strong></div>
+        <div style="font-size:0.86rem;color:var(--text-muted);">已选（${pickedSet.size}${maxPick > 0 ? ` / ${maxPick}` : ""}）：<strong>${escapeHtml(Array.from(pickedSet).join("、") || "无")}</strong></div>
       `;
     } else if (wordBankMatch && expectedSlots.length >= 2) {
       const bankWords = wordBankMatch[1]
