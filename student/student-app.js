@@ -2090,13 +2090,22 @@ function bindStudentEvents() {
     } else if (id === "setupTimerSeconds") state.setup.timerSeconds = Math.max(0, Number(e.target.value) || 0);
     else if (id === "setupBlindMode") state.setup.blindMode = e.target.checked;
     else if (id === "setupClincherRound") state.setup.clincherRound = e.target.checked;
-    else if (e.target.dataset.matchLeft && state.session) {
+    } else if (e.target.dataset.matchLeft && state.session) {
       const idx = state.session.currentIndex;
       const prev = state.session.responses[idx] || {};
       state.session.responses[idx] = {
         ...prev,
         matches: { ...(prev.matches || {}), [e.target.dataset.matchLeft]: e.target.value }
       };
+    } else if (e.target.dataset.clozeSlot !== undefined && state.session) {
+      const idx = state.session.currentIndex;
+      const total = Number(e.target.dataset.clozeTotal) || 0;
+      const slotIdx = Number(e.target.dataset.clozeSlot);
+      const prev = state.session.responses[idx] || {};
+      const parts = String(prev.value || "").split("；");
+      while (parts.length < total) parts.push("");
+      parts[slotIdx] = e.target.value;
+      state.session.responses[idx] = { ...prev, value: parts.join("；") };
     } else if (id === "expDocType") {
       state.exportCfg.docType = e.target.value;
       await renderExportCenterView();
@@ -2180,6 +2189,21 @@ function bindStudentEvents() {
       } else if (btn.dataset.choiceVal && state.session) {
         const idx = state.session.currentIndex;
         state.session.responses[idx] = { value: btn.dataset.choiceVal };
+        renderQuizRunnerView();
+      } else if (btn.dataset.radicalChar && state.session) {
+        const idx = state.session.currentIndex;
+        const prev = state.session.responses[idx] || {};
+        const picked = new Set(
+          Array.from(String(prev.value || "").replace(/[/／、，,;；.\s]+/g, ""))
+        );
+        const ch = btn.dataset.radicalChar;
+        const maxPick = Number(btn.dataset.radicalMax) || 0;
+        if (picked.has(ch)) {
+          picked.delete(ch);
+        } else if (maxPick <= 0 || picked.size < maxPick) {
+          picked.add(ch);
+        }
+        state.session.responses[idx] = { ...prev, value: Array.from(picked).join("、") };
         renderQuizRunnerView();
       } else if (btn.dataset.binaryVal && state.session) {
         const idx = state.session.currentIndex;
