@@ -9,7 +9,7 @@ book: "菲律宾华语课本 第十册"
 book_id: feilvbin-huayu-keben-di-shi-ce
 term: Term 3
 language: zh-en
-content_kind: lesson
+content_kind: 课文
 case_sensitive: false
 source: Pages 42-48, Exercise Book Pages 30-33
 ---
