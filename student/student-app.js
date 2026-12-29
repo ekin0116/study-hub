@@ -2160,7 +2160,12 @@ function bindStudentEvents() {
           const target = rep.rows.find((r) => r.itemIndex === rIdx);
           if (target && target.status !== "correct" && target.status !== "override") {
             target.status = "override";
-            rep.correctCount = rep.rows.filter((r) => r.status === "correct" || r.status === "override").length;
+            rep.correctCount = rep.rows.reduce((sum, r) => {
+              if (r.pairTotalCount > 0) {
+                return sum + (r.status === "override" ? r.pairTotalCount : r.pairMatchedCount || 0);
+              }
+              return sum + (r.status === "correct" || r.status === "override" ? 1 : 0);
+            }, 0);
             rep.accuracy = rep.totalItems > 0 ? Math.round((rep.correctCount / rep.totalItems) * 100) : 0;
             applyParentOverrideToProfile(rep.profileId, rep.sessionId, target.statKey);
             renderScoreReportView();
