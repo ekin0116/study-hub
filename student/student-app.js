@@ -944,17 +944,33 @@ function renderQuizRunnerView() {
   } else if (item.pattern === "pair-matching") {
     const rightOpts = item.shuffledRight || (item.pairs || []).map((p) => p.right);
     const matches = resp.matches || {};
+    const pairRowMap = new Map((gradedNow?.pairResults || []).map((pr) => [pr.left, pr]));
+    const stripHint = (txt) => String(txt || "").replace(/[（(][^）)]+[）)]\s*$/, "").trim();
     inputHtml = `<p style="font-size:0.9rem;color:var(--text-secondary);">${escapeHtml(t("runner.matchingPrompt", {}, uiLang))}</p>` +
       (item.pairs || [])
         .map((p, pIdx) => {
           const cur = matches[p.left] || "";
+          const rowRes = isChecked ? pairRowMap.get(p.left) : null;
+          const borderStyle = rowRes
+            ? rowRes.ok
+              ? "border-color:#16a34a;background:rgba(22,163,74,0.08);"
+              : "border-color:#dc2626;background:rgba(220,38,38,0.08);"
+            : "";
+          const rowBadge = rowRes
+            ? rowRes.ok
+              ? `<div style="font-size:0.82rem;color:#15803d;font-weight:600;margin-top:2px;">✓ ${escapeHtml(p.right)}</div>`
+              : `<div style="font-size:0.82rem;color:#b91c1c;font-weight:600;margin-top:2px;">✗ → ${escapeHtml(p.right)}</div>`
+            : "";
           return `
             <div class="matching-grid" style="align-items:center;margin-bottom:8px;">
               <div><strong>${pIdx + 1}.</strong> ${escapeHtml(p.left)}</div>
-              <select data-match-left="${escapeHtml(p.left)}" ${isLocked ? "disabled" : ""}>
-                <option value="">${escapeHtml(t("runner.selectMatch", {}, uiLang))}</option>
-                ${rightOpts.map((opt, oIdx) => `<option value="${escapeHtml(opt)}" ${cur === opt ? "selected" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</option>`).join("")}
-              </select>
+              <div>
+                <select data-match-left="${escapeHtml(p.left)}" style="${borderStyle}" ${isLocked ? "disabled" : ""}>
+                  <option value="">${escapeHtml(t("runner.selectMatch", {}, uiLang))}</option>
+                  ${rightOpts.map((opt, oIdx) => `<option value="${escapeHtml(opt)}" ${cur === opt ? "selected" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(isChecked ? opt : stripHint(opt))}</option>`).join("")}
+                </select>
+                ${rowBadge}
+              </div>
             </div>
           `;
         })
@@ -984,11 +1000,28 @@ function renderQuizRunnerView() {
 
   const remaining = ses.remainingMap[idx] ?? ses.timerSeconds;
   const feedbackBanner = isChecked && gradedNow
-    ? `<div class="notice ${gradedNow.status === "correct" ? "notice-success" : "notice-error"}" style="margin-top:12px;">
-        <strong>${escapeHtml(ses.lockedExpiredMap[idx] ? t("competition.timerExpired", {}, uiLang) : gradedNow.status === "correct" ? t("runner.correctFeedback", {}, uiLang) : t("runner.incorrectFeedback", {}, uiLang))}</strong>
-        <div>${escapeHtml(t("report.colCorrectAnswer", {}, uiLang))}: <strong>${escapeHtml(gradedNow.correctDisplay)}</strong></div>
-        ${item.note ? `<div style="margin-top:4px;">${escapeHtml(item.note)}</div>` : ""}
-      </div>`
+    ? (() => {
+        const bannerCls =
+          gradedNow.status === "correct"
+            ? "notice-success"
+            : gradedNow.status === "pending"
+            ? "notice-warning"
+            : "notice-error";
+        const headingText = ses.lockedExpiredMap[idx]
+          ? t("competition.timerExpired", {}, uiLang)
+          : gradedNow.status === "correct"
+          ? t("runner.correctFeedback", {}, uiLang)
+          : gradedNow.status === "pending"
+          ? t("report.statusPending", {}, uiLang)
+          : gradedNow.pairTotalCount
+          ? `${t("runner.incorrectFeedback", {}, uiLang)} (${gradedNow.pairMatchedCount} / ${gradedNow.pairTotalCount})`
+          : t("runner.incorrectFeedback", {}, uiLang);
+        return `<div class="notice ${bannerCls}" style="margin-top:12px;">
+          <strong>${escapeHtml(headingText)}</strong>
+          <div>${escapeHtml(t("report.colCorrectAnswer", {}, uiLang))}: <strong>${escapeHtml(gradedNow.correctDisplay)}</strong></div>
+          ${item.note ? `<div style="margin-top:4px;">${escapeHtml(item.note)}</div>` : ""}
+        </div>`;
+      })()
     : "";
 
   container.innerHTML = `
