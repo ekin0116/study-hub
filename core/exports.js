@@ -610,7 +610,7 @@ export function buildScoreReportHtml(report, options = {}) {
           <td><strong>${escapeHtml(r.correctDisplay)}</strong>${
             r.replacementDisplay ? `<br><small>${escapeHtml(t("report.colReplacement", {}, uiLang))}: ${escapeHtml(r.replacementDisplay)}</small>` : ""
           }</td>
-          <td>${escapeHtml(statusText)}</td>
+          <td>${escapeHtml(r.pairTotalCount > 0 && r.status !== "override" ? `${statusText} (${r.pairMatchedCount}/${r.pairTotalCount})` : statusText)}</td>
         </tr>
       `;
     })
