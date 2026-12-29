@@ -1069,6 +1069,8 @@ function finishQuizSession() {
   let pointsEarned = 0;
   let totalPointsPossible = 0;
 
+  let totalSubItems = 0;
+
   const rows = ses.items.map((item, idx) => {
     const resp = ses.responses[idx] || {};
     const graded = gradeQuizItem(item, resp, {
@@ -1077,12 +1079,22 @@ function finishQuizSession() {
       runMtfAsPlainTf: ses.runMtfAsPlainTf
     });
     const finalStatus = ses.lockedExpiredMap[idx] && graded.status !== "correct" ? "missed" : graded.status;
-    const pts = getDifficultyPoints(item.difficulty);
-    totalPointsPossible += pts;
-    if (finalStatus === "correct") {
-      correctCount += 1;
-      pointsEarned += pts;
-    }
+    const unitCount = graded.pairTotalCount > 0 ? graded.pairTotalCount : 1;
+    const unitEarned =
+      graded.pairTotalCount > 0
+        ? finalStatus === "override"
+          ? graded.pairTotalCount
+          : graded.pairMatchedCount || 0
+        : finalStatus === "correct"
+        ? 1
+        : 0;
+    const ptsPerUnit = getDifficultyPoints(item.difficulty);
+
+    totalSubItems += unitCount;
+    correctCount += unitEarned;
+    totalPointsPossible += unitCount * ptsPerUnit;
+    pointsEarned += unitEarned * ptsPerUnit;
+
     return {
       itemIndex: idx,
       statKey: item.statKey,
@@ -1096,11 +1108,13 @@ function finishQuizSession() {
       studentDisplay: graded.studentDisplay,
       correctDisplay: graded.correctDisplay,
       replacementDisplay: graded.replacementDisplay,
+      pairMatchedCount: graded.pairMatchedCount || 0,
+      pairTotalCount: graded.pairTotalCount || 0,
       rawItem: item
     };
   });
 
-  const totalItems = rows.length;
+  const totalItems = totalSubItems;
   const accuracy = totalItems > 0 ? Math.round((correctCount / totalItems) * 100) : 0;
 
   const report = {
