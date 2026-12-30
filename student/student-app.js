@@ -2277,6 +2277,12 @@ function bindStudentEvents() {
     } else if (id === "studyShowEnTranslation") {
       state.showReadingTranslation = e.target.checked;
       await renderStudyGuideView();
+    } else if (id === "expPinyinMode") {
+      state.exportCfg.exportPinyinMode = e.target.value;
+      await renderExportCenterView();
+    } else if (id === "expCustomTitle") {
+      state.exportCfg.customDocTitle = e.target.value;
+      await renderExportCenterView();
     } else if (id === "expIncludeFullReading") {
       state.exportCfg.includeFullReading = e.target.checked;
       if (!e.target.checked) state.exportCfg.includeEnTranslation = false;
@@ -2458,6 +2464,8 @@ function bindStudentEvents() {
           appMeta: state.appMeta,
           customTypes: state.customTypes,
           pinyinMode: state.setup.pinyinMode,
+          exportPinyinMode: state.exportCfg.exportPinyinMode || "off",
+          customDocTitle: String(state.exportCfg.customDocTitle || "").trim(),
           tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
           includeFullReading: Boolean(state.exportCfg.includeFullReading),
           includeEnTranslation: Boolean(
