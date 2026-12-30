@@ -1500,6 +1500,7 @@ async function renderExportCenterView() {
       pinyinMode: state.setup.pinyinMode,
       exportPinyinMode: cfg.exportPinyinMode || "off",
       customDocTitle: String(cfg.customDocTitle || "").trim(),
+      wordBuildCount: Math.max(1, Number(state.setup.wordBuildCount) || 2),
       tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
       includeFullReading: Boolean(cfg.includeFullReading),
       includeEnTranslation: Boolean(cfg.includeFullReading && cfg.includeEnTranslation),
@@ -1598,43 +1599,15 @@ async function renderExportCenterView() {
 
       <div class="two-col-grid">
         <div class="field">
-          <label for="expCustomTitle">${escapeHtml(
-            uiLang === "zh-Hans"
-              ? "自定义文档标题（可选）"
-              : uiLang === "zh-Hant"
-              ? "自訂文件標題（可選）"
-              : "Custom Document Title (Optional)"
-          )}</label>
-          <input type="text" id="expCustomTitle" value="${escapeHtml(cfg.customDocTitle || "")}" placeholder="${escapeHtml(
-            uiLang === "zh-Hans"
-              ? "例如：五年级第二次长考复习纸"
-              : uiLang === "zh-Hant"
-              ? "例如：五年級第二次長考複習紙"
-              : "e.g., Grade 5 Term 2 Review Sheet"
-          )}">
+          <label for="expCustomTitle">${escapeHtml(t("exports.customDocTitleLabel", {}, uiLang))}</label>
+          <input type="text" id="expCustomTitle" value="${escapeHtml(cfg.customDocTitle || "")}" placeholder="${escapeHtml(t("exports.customDocTitlePlaceholder", {}, uiLang))}">
         </div>
         <div class="field">
-          <label for="expPinyinMode">${escapeHtml(
-            uiLang === "zh-Hans"
-              ? "打印 / 导出拼音"
-              : uiLang === "zh-Hant"
-              ? "列印 / 匯出拼音"
-              : "Pinyin in Export"
-          )}</label>
+          <label for="expPinyinMode">${escapeHtml(t("exports.exportPinyinLabel", {}, uiLang))}</label>
           <select id="expPinyinMode">
-            <option value="off" ${(cfg.exportPinyinMode || "off") === "off" ? "selected" : ""}>${escapeHtml(
-              uiLang === "zh-Hans" ? "不显示" : uiLang === "zh-Hant" ? "不顯示" : "Hide"
-            )}</option>
-            <option value="on" ${cfg.exportPinyinMode === "on" ? "selected" : ""}>${escapeHtml(
-              uiLang === "zh-Hans"
-                ? "显示（组句题防剧透自动隐藏）"
-                : uiLang === "zh-Hant"
-                ? "顯示（組句題防劇透自動隱藏）"
-                : "Show (hidden on sentence ordering)"
-            )}</option>
-            <option value="key-only" ${cfg.exportPinyinMode === "key-only" ? "selected" : ""}>${escapeHtml(
-              uiLang === "zh-Hans" ? "仅答案卷显示" : uiLang === "zh-Hant" ? "僅答案卷顯示" : "Answer Key Only"
-            )}</option>
+            <option value="off" ${(cfg.exportPinyinMode || "off") === "off" ? "selected" : ""}>${escapeHtml(t("exports.exportPinyinOff", {}, uiLang))}</option>
+            <option value="on" ${cfg.exportPinyinMode === "on" ? "selected" : ""}>${escapeHtml(t("exports.exportPinyinOn", {}, uiLang))}</option>
+            <option value="key-only" ${cfg.exportPinyinMode === "key-only" ? "selected" : ""}>${escapeHtml(t("exports.exportPinyinKeyOnly", {}, uiLang))}</option>
           </select>
         </div>
       </div>
@@ -1643,25 +1616,13 @@ async function renderExportCenterView() {
         cfg.docType === "study-guide-single" || cfg.docType === "study-guide-packet"
           ? `<label class="checkbox-row" style="margin-bottom:8px;">
               <input type="checkbox" id="expIncludeFullReading" ${cfg.includeFullReading ? "checked" : ""}>
-              <span>${escapeHtml(
-                uiLang === "zh-Hans"
-                  ? "包含完整课文 / 故事 / 选文"
-                  : uiLang === "zh-Hant"
-                  ? "包含完整課文 / 故事 / 選文"
-                  : "Include Full Text / Story / Lesson / Pagbasa section"
-              )}</span>
+              <span>${escapeHtml(t("exports.includeFullReading", {}, uiLang))}</span>
             </label>
             ${
               cfg.includeFullReading
                 ? `<label class="checkbox-row" style="margin:0 0 8px 20px;">
                     <input type="checkbox" id="expIncludeEnTranslation" ${cfg.includeEnTranslation ? "checked" : ""}>
-                    <span>${escapeHtml(
-                      uiLang === "zh-Hans"
-                        ? "包含英文翻译（> EN:）"
-                        : uiLang === "zh-Hant"
-                        ? "包含英文翻譯（> EN:）"
-                        : "Include English translations (> EN:)"
-                    )}</span>
+                    <span>${escapeHtml(t("exports.includeEnTranslation", {}, uiLang))}</span>
                   </label>`
                 : ""
             }`
@@ -2278,6 +2239,7 @@ function bindStudentEvents() {
   stage.addEventListener("change", async (e) => {
     const id = e.target.id;
     if (id === "setupMixMode") state.setup.mixMode = e.target.value;
+    else if (id === "setupWordBuildCount") state.setup.wordBuildCount = Math.max(1, Number(e.target.value) || 2);
     else if (id === "setupItemPool") state.setup.itemPool = e.target.value;
     else if (id === "setupCount") state.setup.questionCount = Math.max(1, Number(e.target.value) || 10);
     else if (id === "setupGradingTiming") state.setup.gradingTiming = e.target.value;
