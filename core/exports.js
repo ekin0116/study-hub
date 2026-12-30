@@ -1377,7 +1377,11 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
 
     for (const line of wrapped) {
       if (cursorY + lineH > maxY) startNewPage();
-      let drawX = padX + indentPx;
+      const lineW = ctx.measureText(line).width;
+      let drawX =
+        blk.kind === "title"
+          ? Math.max(padX, (cardW - lineW) / 2)
+          : padX + indentPx;
       ctx.fillStyle = blk.kind === "subtitle" ? "#4b5563" : "#111827";
       const tokens = line.split(/(\s+)/);
       for (const tok of tokens) {
