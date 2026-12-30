@@ -934,7 +934,10 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
   if (docType === "study-guide-single" || docType === "study-guide-packet") {
     const list = Array.isArray(payload) ? payload : [payload];
     if (list.length > 1 || docType === "study-guide-packet") {
-      blocks.push({ kind: "title", text: t("exports.studyGuidePacket", {}, uiLang) });
+      blocks.push({
+        kind: "title",
+        text: resolveDocHeading(t("exports.studyGuidePacket", {}, uiLang), options)
+      });
       blocks.push({ kind: "heading", text: t("exports.contentsPageTitle", {}, uiLang) });
       list.forEach((les, idx) => {
         const m = les.meta || {};
@@ -969,7 +972,13 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
       headers: ["#", t("library.lessons", {}, uiLang), t("report.colQuestion", {}, uiLang), t("report.colCorrectAnswer", {}, uiLang)],
       rows
     });
-  } else if (docType === "blank-quiz" || docType === "matching-answer-key") {
+    blocks.push({
+      kind: "title",
+      text: resolveDocHeading(
+        t(isKey ? "exports.matchingAnswerKey" : "exports.blankQuizSheet", {}, uiLang),
+        options
+      )
+    });
     const isKey = docType === "matching-answer-key";
     const items = Array.isArray(payload?.items) ? payload.items : [];
     const code = payload?.shuffleCode || "0000";
@@ -997,13 +1006,16 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
       items.forEach((item, idx) => {
         const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
         blocks.push({ kind: "paragraph", bold: true, text: `${idx + 1}. [${typeLabel}] ${stripHighlightMarkup(item.prompt)}` });
-        if (options.pinyinMode === "on" && item.pinyin) blocks.push({ kind: "paragraph", text: item.pinyin });
+        if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
         if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
           blocks.push({ kind: "paragraph", text: item.choices.map((c) => `${c.label}) ${c.text}`).join("   ") });
         } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
           const right = item.shuffledRight || item.pairs.map((p) => p.right);
           item.pairs.forEach((p, pIdx) => {
-            blocks.push({ kind: "paragraph", text: `  ${pIdx + 1}. ____ ${p.left}    |    ${String.fromCharCode(65 + pIdx)}. ${right[pIdx] || ""}` });
+            blocks.push({
+              kind: "paragraph",
+              text: `  ${pIdx + 1}. ____ ${p.left}    |    ${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
+            });
           });
         } else if (item.pattern === "binary-choice") {
           blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
