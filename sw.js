@@ -1,10 +1,10 @@
 /**
- * Study Hub Service Worker (v0.5.0)
+ * Study Hub Service Worker (v0.5.1)
  * Caches app shell assets for offline PWA use while keeping GitHub API calls strictly network-only.
  */
 
-const CACHE_NAME = "study-hub-shell-v0.5.0";
-const LIBRARY_CACHE = "study-hub-library-v0.5.0";
+const CACHE_NAME = "study-hub-shell-v0.5.1";
+const LIBRARY_CACHE = "study-hub-library-v0.5.1";
 
 const APP_SHELL_URLS = [
   "./",
@@ -61,7 +61,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   // Never intercept or cache GitHub API requests (Admin writes/reads must always hit live GitHub)
-  if (url.hostname === "api.github.com") {
+  if (url.hostname === "https://github.com") {
     return;
   }
 
@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for shared library files (.md and .json inside /library/) so updates propagate immediately when online
+  // Network-first for shared library files (.md and .json inside /library/)
   if (url.pathname.includes("/library/")) {
     event.respondWith(
       fetch(request, { cache: "no-cache" })
@@ -86,20 +86,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for app shell static files
+  // Network-first for app shell files so code updates apply on first refresh when online
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request, { cache: "no-cache" })
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
