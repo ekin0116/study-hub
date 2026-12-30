@@ -940,6 +940,7 @@ async function startQuizSession(customItems = null) {
     runMtfAsPlainTf: Boolean(state.setup.runMtfAsPlainTf),
     caseSensitive: Boolean(state.setup.caseSensitive),
     accentTolerance: Boolean(state.setup.accentTolerance),
+    wordBuildCount: Math.max(1, Number(state.setup.wordBuildCount) || 2),
     pinyinMode: state.setup.pinyinMode,
     clincherQueue,
     inClincher: false
@@ -969,6 +970,7 @@ function renderQuizRunnerView() {
     ? gradeQuizItem(item, resp, {
         caseSensitive: ses.caseSensitive,
         accentTolerance: ses.accentTolerance,
+        wordBuildCount: Math.max(1, Number(ses.wordBuildCount) || 2),
         runMtfAsPlainTf: ses.runMtfAsPlainTf
       })
     : null;
@@ -1060,7 +1062,22 @@ function renderQuizRunnerView() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    if (radicalBankMatch) {
+    const isWordBuildItem = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(promptStr);
+    const wordBuildTarget = Math.max(1, Number(ses.wordBuildCount) || 2);
+
+    if (isWordBuildItem) {
+      const curWords = String(resp.value || "").split("/");
+      inputHtml =
+        `<div style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">${escapeHtml(t("runner.wordBuildHeading", { count: wordBuildTarget }, uiLang))}</div>` +
+        `<div class="two-col-grid">` +
+        Array.from({ length: wordBuildTarget })
+          .map(
+            (_, wIdx) =>
+              `<div class="field"><input type="text" data-word-build-slot="${wIdx}" data-word-build-total="${wordBuildTarget}" value="${escapeHtml(curWords[wIdx] || "")}" placeholder="${escapeHtml(t("runner.wordBuildSlotPlaceholder", { num: wIdx + 1 }, uiLang))}" ${isLocked ? "disabled" : ""}></div>`
+          )
+          .join("") +
+        `</div>`;
+    } else if (radicalBankMatch) {
       const bankChars = Array.from(
         new Set(
           radicalBankMatch[1]
@@ -1076,6 +1093,10 @@ function renderQuizRunnerView() {
       const pickedSet = new Set(
         Array.from(String(resp.value || "").replace(/[/／、，,;；.\s]+/g, ""))
       );
+      const pickedLabel =
+        maxPick > 0
+          ? t("runner.selectedCharsLabel", { picked: pickedSet.size, max: maxPick }, uiLang)
+          : t("runner.selectedCharsNoMax", { picked: pickedSet.size }, uiLang);
       inputHtml = `
         <div class="pill-list" style="margin-bottom:8px;">
           ${bankChars
@@ -1085,7 +1106,7 @@ function renderQuizRunnerView() {
             })
             .join("")}
         </div>
-        <div style="font-size:0.86rem;color:var(--text-muted);">已选（${pickedSet.size}${maxPick > 0 ? ` / ${maxPick}` : ""}）：<strong>${escapeHtml(Array.from(pickedSet).join("、") || "无")}</strong></div>
+        <div style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(pickedLabel)}: <strong>${escapeHtml(Array.from(pickedSet).join("、") || t("runner.noneSelected", {}, uiLang))}</strong></div>
       `;
     } else if (wordBankMatch && expectedSlots.length >= 2) {
       const bankWords = wordBankMatch[1]
@@ -1096,14 +1117,17 @@ function renderQuizRunnerView() {
         .split(/[;；]+/)
         .map((s) => s.trim());
       const afterBank = promptStr.replace(/^[\s\S]*?[）)]\s*[:：]?\s*/, "");
-      const phraseSegs = afterBank
+      const semiSegs = afterBank
         .split(/[;；]+/)
         .map((s) => s.trim())
         .filter((s) => s.includes("_"));
+      const usePhraseLabels = semiSegs.length === expectedSlots.length;
       inputHtml = expectedSlots
         .map((_, sIdx) => {
           const curVal = chosenList[sIdx] || "";
-          const rowLabel = phraseSegs[sIdx] || `第 ${sIdx + 1} 空`;
+          const rowLabel = usePhraseLabels
+            ? semiSegs[sIdx]
+            : t("runner.blankSlotLabel", { num: sIdx + 1 }, uiLang);
           return `
             <div class="matching-grid" style="align-items:center;margin-bottom:8px;">
               <div><strong>${escapeHtml(rowLabel)}</strong></div>
@@ -1142,7 +1166,7 @@ function renderQuizRunnerView() {
             })
             .join("")}
         </div>
-        <div style="font-size:0.86rem;color:var(--text-muted);">已排：<strong>${escapeHtml(curRaw || "未选择")}</strong></div>
+        <div style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(t("runner.orderedSeqLabel", {}, uiLang))}: <strong>${escapeHtml(curRaw || t("runner.noneSelected", {}, uiLang))}</strong></div>
       `;
     } else {
       const isZh = item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en";
@@ -1197,10 +1221,27 @@ function renderQuizRunnerView() {
 
       ${!ses.blindMode && item.source ? `<div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(t("runner.sourceTag", {}, uiLang))}: ${escapeHtml(item.source)}</div>` : ""}
       <div class="question-prompt">${formatPromptHtml(
-        /偏旁|部首/.test(String(item.prompt || ""))
-          ? String(item.prompt || "").replace(/[（(][^）)]+[）)]/, "")
-          : item.prompt
-      )}</div>
+        (() => {
+          let p = String(item.prompt || "");
+          if (/偏旁|部首/.test(p)) {
+            p = p.replace(/[（(][^）)]+[）)]/, "");
+          } else if (/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]/.test(p)) {
+            p = p
+              .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n");
+          } else if (
+            isSentenceOrder &&
+            Array.from(p.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)).length >= 2
+          ) {
+            p = p
+              .replace(/\s*\d+\s*[.、．]\s*[^\d\n]+(?=\s+\d+\s*[.、．]|$)/g, "")
+              .replace(/[:：]\s*$/, "");
+          }
+          return p.replace(
+            /[（(]\s*用\s*\/\s*分隔\s*[）)]/g,
+            t("runner.multiSepHint", {}, uiLang)
+          );
+        })()
+      ).replace(/\n/g, "<br>")}</div>
       ${showPinyinNow && item.pinyin ? `<div class="pinyin-text" style="margin-bottom:12px;">${escapeHtml(item.pinyin)}</div>` : ""}
       ${inputHtml}
       ${feedbackBanner}
@@ -1236,8 +1277,9 @@ function finishQuizSession() {
     const resp = ses.responses[idx] || {};
     const graded = gradeQuizItem(item, resp, {
       caseSensitive: ses.caseSensitive,
-      accentTolerance: ses.accentTolerance,
-      runMtfAsPlainTf: ses.runMtfAsPlainTf
+        accentTolerance: ses.accentTolerance,
+        wordBuildCount: Math.max(1, Number(ses.wordBuildCount) || 2),
+        runMtfAsPlainTf: ses.runMtfAsPlainTf
     });
     const finalStatus = ses.lockedExpiredMap[idx] && graded.status !== "correct" ? "missed" : graded.status;
     const unitCount = graded.pairTotalCount > 0 ? graded.pairTotalCount : 1;
