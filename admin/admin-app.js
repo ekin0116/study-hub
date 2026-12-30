@@ -761,7 +761,7 @@ function renderTaxonomyTab() {
     groupedHtml,
     '<div class="action-bar" style="margin-top:14px;">',
     '  <button type="button" class="btn btn-primary" id="taxSaveCatalogBtn">' + escapeHtml(t("common.save", {}, uiLang)) + " (catalog.json → GitHub)</button>",
-    '  <button type="button" class="btn" id="taxScanRepoBtn">Scan Repo Files</button>',
+    '  <button type="button" class="btn" id="taxScanRepoBtn">' + escapeHtml(t("admin.scanRepoBtn", {}, uiLang)) + "</button>",
     "</div>",
     auditHtml
   ].join("\n");
@@ -785,7 +785,11 @@ function renderCustomTypesTab() {
         "<td>" + escapeHtml(ct.labels?.en || ct.id) + "</td>" +
         "<td>" + escapeHtml(t("admin.patterns." + ct.pattern, {}, uiLang)) + "</td>" +
         "<td>" + escapeHtml(t("admin.printLayouts." + ct.printLayout, {}, uiLang)) + "</td>" +
-        '<td><button type="button" class="btn btn-sm" data-toggle-ct-archive="' + escapeHtml(ct.id) + '">' +
+        '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-sm" data-edit-ct="' + escapeHtml(ct.id) + '">' +
+        escapeHtml(t("common.edit", {}, uiLang)) +
+        "</button>" +
+        '<button type="button" class="btn btn-sm" data-toggle-ct-archive="' + escapeHtml(ct.id) + '">' +
         escapeHtml(t(ct.archived ? "common.unarchive" : "common.archive", {}, uiLang)) +
         "</button></td></tr>"
     )
@@ -835,8 +839,8 @@ function renderIdentityTab() {
     '  <div class="field"><label for="idAuthor">' + escapeHtml(t("admin.authorField", {}, uiLang)) + '</label><input type="text" id="idAuthor" value="' + escapeHtml(idObj.authorName) + '"></div>',
     '  <div class="field"><label for="idVersion">' + escapeHtml(t("admin.versionField", {}, uiLang)) + '</label><input type="text" id="idVersion" value="' + escapeHtml(idObj.version) + '"></div>',
     "</div>",
-    '<div class="field"><label for="idReadingAliases">Reading Section Heading Aliases (comma-separated)</label><input type="text" id="idReadingAliases" value="' + escapeHtml(aliases.join(", ")) + '"></div>',
-    '<div class="field"><label for="idReadingLabels">content_kind Tab Labels (one key: Label per line)</label><textarea id="idReadingLabels" class="mono" style="min-height:130px;">' + escapeHtml(labelsText) + "</textarea></div>",
+    '<div class="field"><label for="idReadingAliases">' + escapeHtml(t("admin.readingAliasesLabel", {}, uiLang)) + '</label><input type="text" id="idReadingAliases" value="' + escapeHtml(aliases.join(", ")) + '"></div>',
+    '<div class="field"><label for="idReadingLabels">' + escapeHtml(t("admin.readingLabelsLabel", {}, uiLang)) + '</label><textarea id="idReadingLabels" class="mono" style="min-height:130px;">' + escapeHtml(labelsText) + "</textarea></div>",
     '<p style="font-size:0.88rem;color:var(--text-muted);">' + escapeHtml(formatIdentityFooter(uiLang, idObj)) + "</p>",
     '<button type="button" class="btn btn-primary" id="idSaveBtn">' + escapeHtml(t("admin.saveIdentityToRepo", {}, uiLang)) + "</button>"
   ].join("\n");
