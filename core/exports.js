@@ -165,6 +165,52 @@ function resolveDocHeading(defaultTitle, options = {}) {
   return custom || defaultTitle;
 }
 
+function splitItemSectionPrefix(item, options = {}) {
+  const uiLang = options.uiLang || getActiveUiLanguage();
+  const raw = String(item?.prompt || "").trim();
+  const isWordBuild = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(raw);
+  const wordCount = Math.max(1, Number(options.wordBuildCount) || 2);
+
+  const zhMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*(?:[（(][^）)]*[）)])?\s*[:：]?\s*([\s\S]*)$/);
+  if (zhMatch) {
+    const rawHeading = zhMatch[1].trim();
+    const sectionTitle = isWordBuild
+      ? t("runner.wordBuildHeading", { count: wordCount }, uiLang)
+      : rawHeading;
+    const body = (zhMatch[2] || "").trim() || raw;
+    return {
+      hasSectionTitle: true,
+      sectionTitle,
+      body
+    };
+  }
+
+  if (isWordBuild) {
+    return {
+      hasSectionTitle: true,
+      sectionTitle: t("runner.wordBuildHeading", { count: wordCount }, uiLang),
+      body: raw.replace(/^[一二三四五六七八九十]+、\s*/, "")
+    };
+  }
+
+  return {
+    hasSectionTitle: false,
+    sectionTitle: "",
+    body: raw
+  };
+}
+
+function buildWordBuildLinesHtml(count = 2) {
+  const n = Math.max(1, Number(count) || 2);
+  return (
+    '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:16px;">' +
+    Array.from({ length: n })
+      .map(() => '<span class="export-answer-line" style="min-width:110px;"></span>')
+      .join("") +
+    "</div>"
+  );
+}
+
 function formatPromptForPrint(item) {
   return escapeHtml(item.prompt)
     .replace(/==([^=]+)==/g, "<u><strong>$1</strong></u>")
@@ -412,21 +458,19 @@ export function buildStudyGuideHtml(lessons, options = {}) {
     const tocItems = list
       .map((les, idx) => {
         const meta = les.meta || {};
-        const sub = [meta.level, meta.subject, meta.book].filter(Boolean).join(" · ");
         return `
           <li class="export-toc-item">
             <span><strong>${idx + 1}. ${escapeHtml(meta.lessonTitle || "Lesson")}</strong></span>
-            <span>${escapeHtml(sub)}</span>
           </li>
         `;
       })
       .join("");
 
     inner += `
-      <div class="export-doc-header">
-        <div>
-          <h1 class="export-doc-title">${escapeHtml(resolveDocHeading(t("exports.studyGuidePacket", {}, uiLang), options))}</h1>
-          <p class="export-doc-subtitle">${escapeHtml(t("exports.contentsPageTitle", {}, uiLang))}</p>
+      <div class="export-doc-header" style="justify-content:center;text-align:center;">
+        <div style="width:100%;text-align:center;">
+          <h1 class="export-doc-title" style="text-align:center;">${escapeHtml(resolveDocHeading(t("exports.studyGuidePacket", {}, uiLang), options))}</h1>
+          <p class="export-doc-subtitle" style="text-align:center;">${escapeHtml(t("exports.contentsPageTitle", {}, uiLang))}</p>
         </div>
       </div>
       <ul class="export-toc-list">${tocItems}</ul>
@@ -509,12 +553,11 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
   );
 
   let bodyHtml = `
-    <div class="export-doc-header">
-      <div>
-        <h1 class="export-doc-title">${escapeHtml(docTitle)}</h1>
-        <p class="export-doc-subtitle">${escapeHtml(t("runner.shuffleCodeLabel", { code: shuffleCode }, uiLang))}</p>
+    <div class="export-doc-header" style="justify-content:center;text-align:center;">
+      <div style="width:100%;text-align:center;">
+        <h1 class="export-doc-title" style="text-align:center;">${escapeHtml(docTitle)}</h1>
+        <p class="export-doc-subtitle" style="text-align:center;">${escapeHtml(t("runner.shuffleCodeLabel", { code: shuffleCode }, uiLang))}</p>
       </div>
-      <div><strong>Set #${escapeHtml(shuffleCode)}</strong></div>
     </div>
     <div class="export-meta-box">
       <div><strong>${escapeHtml(t("report.learnerLabel", {}, uiLang))}:</strong> ${
@@ -560,12 +603,35 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
       </table>
     `;
   } else {
+    let lastSection = "";
+    let subNum = 0;
+    const wordBuildCount = Math.max(1, Number(options.wordBuildCount) || 2);
+
     bodyHtml += items
-      .map((item, idx) => {
+      .map((item) => {
         const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
+        const sec = splitItemSectionPrefix(item, options);
+        let sectionHeaderHtml = "";
+        if (sec.hasSectionTitle) {
+          if (sec.sectionTitle !== lastSection) {
+            lastSection = sec.sectionTitle;
+            subNum = 1;
+            sectionHeaderHtml = `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(sec.sectionTitle)}</div>`;
+          } else {
+            subNum += 1;
+          }
+        } else {
+          lastSection = "";
+          subNum += 1;
+        }
+
+        const displayItem = { ...item, prompt: sec.body };
+        const isWordBuild = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(String(item.prompt || ""));
         let answerArea = "";
 
-        if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
+        if (isWordBuild) {
+          answerArea = buildWordBuildLinesHtml(wordBuildCount);
+        } else if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
           answerArea = `<ul class="export-choices-list">${item.choices
             .map((c) => `<li>${escapeHtml(c.label)}) ${escapeHtml(c.text)}</li>`)
             .join("")}</ul>`;
@@ -596,9 +662,14 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
           answerArea = `<div style="margin-top:6px;"><span class="export-answer-line" style="min-width:260px;"></span></div>`;
         }
 
+        const typeTagHtml = sec.hasSectionTitle
+          ? ""
+          : `<small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> `;
+
         return `
+          ${sectionHeaderHtml}
           <div class="export-item">
-            <p class="export-item-prompt">${idx + 1}. <small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> ${formatPromptForPrint(item)}</p>
+            <p class="export-item-prompt">${subNum}. ${typeTagHtml}${formatPromptForPrint(displayItem)}</p>
             ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
             ${answerArea}
           </div>
@@ -972,6 +1043,10 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
       headers: ["#", t("library.lessons", {}, uiLang), t("report.colQuestion", {}, uiLang), t("report.colCorrectAnswer", {}, uiLang)],
       rows
     });
+  } else if (docType === "blank-quiz" || docType === "matching-answer-key") {
+    const isKey = docType === "matching-answer-key";
+    const items = Array.isArray(payload?.items) ? payload.items : [];
+    const code = payload?.shuffleCode || "0000";
     blocks.push({
       kind: "title",
       text: resolveDocHeading(
@@ -979,10 +1054,6 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
         options
       )
     });
-    const isKey = docType === "matching-answer-key";
-    const items = Array.isArray(payload?.items) ? payload.items : [];
-    const code = payload?.shuffleCode || "0000";
-    blocks.push({ kind: "title", text: t(isKey ? "exports.matchingAnswerKey" : "exports.blankQuizSheet", {}, uiLang) });
     blocks.push({
       kind: "subtitle",
       text: `${t("runner.shuffleCodeLabel", { code }, uiLang)}${payload?.learnerName ? ` · ${payload.learnerName}` : ""}`
@@ -1068,10 +1139,11 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
   return blocks;
 }
 
-function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100, indentPx = 0 } = {}) {
+function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100, indentPx = 0, align = "" } = {}) {
   const spacing = xmlTag("w:spacing", { "w:after": after });
   const ind = indentPx > 0 ? xmlTag("w:ind", { "w:left": Math.round(indentPx * 15) }) : "";
-  const pPr = xmlTag("w:pPr", {}, spacing + ind);
+  const jc = align ? xmlTag("w:jc", { "w:val": align }) : "";
+  const pPr = xmlTag("w:pPr", {}, spacing + ind + jc);
   const runs = parseInlineRuns(text)
     .map((part) => {
       const rPr = xmlTag(
@@ -1102,7 +1174,7 @@ export function exportToDocxBlob(docType, payload, options = {}) {
   const bodyNodes = [];
 
   for (const blk of blocks) {
-    if (blk.kind === "title") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 30, after: 120 }));
+    if (blk.kind === "title") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 30, after: 120, align: "center" }));
     else if (blk.kind === "subtitle") bodyNodes.push(buildDocxParagraph(blk.text, { sizeHalfPt: 20, after: 140 }));
     else if (blk.kind === "heading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 24, after: 90 }));
     else if (blk.kind === "subheading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 22, after: 60 }));
