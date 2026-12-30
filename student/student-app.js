@@ -101,6 +101,8 @@ const state = {
     format: "pdf",
     includeFullReading: false,
     includeEnTranslation: false,
+    customDocTitle: "",
+    exportPinyinMode: "off",
     pngCards: [],
     selectedPngPages: []
   }
@@ -233,10 +235,50 @@ function filterItemsBySetup(lessons) {
   return perLessonBuckets;
 }
 
+function extractItemSectionKey(item) {
+  const prompt = String(item?.prompt || "").trim();
+  const zhSection = prompt.match(/^[一二三四五六七八九十]+、\s*([^（(:：\n]+)/);
+  if (zhSection) {
+    return `${item.typeId || "item"}::${zhSection[1].trim()}`;
+  }
+  return String(item?.typeId || "item");
+}
+
+function sortItemsBySectionAndOrder(items, lessonsOrder = []) {
+  const lessonRank = new Map();
+  lessonsOrder.forEach((les, idx) => {
+    const id = les?.meta?.lessonId || les?.id;
+    if (id && !lessonRank.has(id)) lessonRank.set(id, idx);
+  });
+
+  const groupOrder = new Map();
+  for (const it of items || []) {
+    const gKey = extractItemSectionKey(it);
+    if (!groupOrder.has(gKey)) groupOrder.set(gKey, groupOrder.size);
+  }
+
+  return [...(items || [])].sort((a, b) => {
+    const ga = groupOrder.get(extractItemSectionKey(a)) ?? 999;
+    const gb = groupOrder.get(extractItemSectionKey(b)) ?? 999;
+    if (ga !== gb) return ga - gb;
+    const la = lessonRank.get(a?.lessonMeta?.lessonId) ?? 0;
+    const lb = lessonRank.get(b?.lessonMeta?.lessonId) ?? 0;
+    if (la !== lb) return la - lb;
+    return (Number(a?.itemNumber) || 0) - (Number(b?.itemNumber) || 0);
+  });
+}
+
 function buildQuizRoundItems(lessons, desiredCount) {
-  const buckets = filterItemsBySetup(lessons).map((b) => shuffleArray(b));
+  const rawBuckets = filterItemsBySetup(lessons);
+  if (rawBuckets.length === 0) return [];
+
+  if (state.setup.mixMode === "grouped-order") {
+    const orderedAll = sortItemsBySectionAndOrder(rawBuckets.flat(), lessons);
+    return orderedAll.slice(0, desiredCount);
+  }
+
+  const buckets = rawBuckets.map((b) => shuffleArray(b));
   const selected = [];
-  if (buckets.length === 0) return selected;
 
   if (state.setup.mixMode === "balanced") {
     let idx = 0;
@@ -587,6 +629,7 @@ function renderSetupView() {
           <select id="setupMixMode">
             <option value="pure-random" ${state.setup.mixMode === "pure-random" ? "selected" : ""}>${escapeHtml(t("quizSetup.pureRandom", {}, uiLang))}</option>
             <option value="balanced" ${state.setup.mixMode === "balanced" ? "selected" : ""}>${escapeHtml(t("quizSetup.balancedMix", {}, uiLang))}</option>
+            <option value="grouped-order" ${state.setup.mixMode === "grouped-order" ? "selected" : ""}>${escapeHtml(uiLang === "en" ? "Grouped by Type (In Order)" : "按题型合并排序")}</option>
           </select>
         </div>
 
@@ -904,7 +947,10 @@ function renderQuizRunnerView() {
   const resp = ses.responses[idx] || {};
   const isLocked = Boolean(ses.lockedExpiredMap[idx] || (ses.gradingTiming === "instant" && ses.checkedMap[idx]));
   const isChecked = Boolean(ses.checkedMap[idx]);
-  const showPinyinNow = ses.pinyinMode === "on" || (ses.pinyinMode === "results" && isChecked);
+  const isSentenceOrder = /组句|組句|连词成句|連詞成句/.test(String(item.prompt || ""));
+  const showPinyinNow =
+    (ses.pinyinMode === "on" && (!isSentenceOrder || isChecked)) ||
+    (ses.pinyinMode === "results" && isChecked);
   const typeName = getTestTypeDisplayName(item.typeId, uiLang, state.customTypes);
   const gradedNow = isChecked
     ? gradeQuizItem(item, resp, {
@@ -994,7 +1040,7 @@ function renderQuizRunnerView() {
       /偏旁|部首/.test(promptStr) &&
       promptStr.match(/[（(]([^）)]+)[）)]/);
     const wordBankMatch = promptStr.match(
-      /[（(]\s*选词\s*[:：]\s*([^）)]+)[）)]/
+      /[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*([^）)]+)[）)]/
     );
     const expectedSlots = String(item.answer || "")
       .split(/[;；]+/)
@@ -1036,12 +1082,18 @@ function renderQuizRunnerView() {
       const chosenList = String(resp.value || "")
         .split(/[;；]+/)
         .map((s) => s.trim());
+      const afterBank = promptStr.replace(/^[\s\S]*?[）)]\s*[:：]?\s*/, "");
+      const phraseSegs = afterBank
+        .split(/[;；]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.includes("_"));
       inputHtml = expectedSlots
         .map((_, sIdx) => {
           const curVal = chosenList[sIdx] || "";
+          const rowLabel = phraseSegs[sIdx] || `第 ${sIdx + 1} 空`;
           return `
             <div class="matching-grid" style="align-items:center;margin-bottom:8px;">
-              <div><strong>第 ${sIdx + 1} 空</strong></div>
+              <div><strong>${escapeHtml(rowLabel)}</strong></div>
               <select data-cloze-slot="${sIdx}" data-cloze-total="${expectedSlots.length}" ${isLocked ? "disabled" : ""}>
                 <option value="">${escapeHtml(t("runner.selectMatch", {}, uiLang))}</option>
                 ${bankWords
@@ -1107,7 +1159,11 @@ function renderQuizRunnerView() {
       </div>
 
       ${!ses.blindMode && item.source ? `<div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(t("runner.sourceTag", {}, uiLang))}: ${escapeHtml(item.source)}</div>` : ""}
-      <div class="question-prompt">${formatPromptHtml(item.prompt)}</div>
+      <div class="question-prompt">${formatPromptHtml(
+        /偏旁|部首/.test(String(item.prompt || ""))
+          ? String(item.prompt || "").replace(/[（(][^）)]+[）)]/, "")
+          : item.prompt
+      )}</div>
       ${showPinyinNow && item.pinyin ? `<div class="pinyin-text" style="margin-bottom:12px;">${escapeHtml(item.pinyin)}</div>` : ""}
       ${inputHtml}
       ${feedbackBanner}
