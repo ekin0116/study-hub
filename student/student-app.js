@@ -2321,6 +2321,16 @@ function bindStudentEvents() {
       state.session.responses[idx] = { ...prev, value: e.target.value };
     } else if (e.target.id === "runnerReplacementInput") {
       state.session.responses[idx] = { ...prev, replacement: e.target.value };
+    } else if (e.target.dataset.wordBuildSlot !== undefined) {
+      const total = Math.max(1, Number(e.target.dataset.wordBuildTotal) || 2);
+      const slotIdx = Number(e.target.dataset.wordBuildSlot);
+      const arr = String(prev.value || "").split("/");
+      while (arr.length < total) arr.push("");
+      arr[slotIdx] = e.target.value.replace(/\//g, "").trim();
+      state.session.responses[idx] = {
+        ...prev,
+        value: arr.slice(0, total).join("/")
+      };
     }
   });
 
@@ -2483,6 +2493,7 @@ function bindStudentEvents() {
           pinyinMode: state.setup.pinyinMode,
           exportPinyinMode: state.exportCfg.exportPinyinMode || "off",
           customDocTitle: String(state.exportCfg.customDocTitle || "").trim(),
+          wordBuildCount: Math.max(1, Number(state.setup.wordBuildCount) || 2),
           tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
           includeFullReading: Boolean(state.exportCfg.includeFullReading),
           includeEnTranslation: Boolean(
