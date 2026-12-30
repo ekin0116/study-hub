@@ -141,6 +141,30 @@ function renderHtmlTable(tableObj) {
   `;
 }
 
+function stripPairBracketHint(text) {
+  return String(text ?? "")
+    .replace(/[（(][^）)]+[）)]\s*$/, "")
+    .trim();
+}
+
+function isSentenceOrderingItem(item) {
+  return /组句|組句|连词成句|連詞成句/.test(String(item?.prompt || ""));
+}
+
+function shouldShowExportPinyin(item, options = {}, isKey = false) {
+  if (!item?.pinyin) return false;
+  const mode = options.exportPinyinMode || options.pinyinMode || "off";
+  if (mode === "off") return false;
+  if (mode === "key-only") return Boolean(isKey);
+  if (!isKey && isSentenceOrderingItem(item)) return false;
+  return true;
+}
+
+function resolveDocHeading(defaultTitle, options = {}) {
+  const custom = String(options.customDocTitle || "").trim();
+  return custom || defaultTitle;
+}
+
 function formatPromptForPrint(item) {
   return escapeHtml(item.prompt)
     .replace(/==([^=]+)==/g, "<u><strong>$1</strong></u>")
@@ -401,7 +425,7 @@ export function buildStudyGuideHtml(lessons, options = {}) {
     inner += `
       <div class="export-doc-header">
         <div>
-          <h1 class="export-doc-title">${escapeHtml(t("exports.studyGuidePacket", {}, uiLang))}</h1>
+          <h1 class="export-doc-title">${escapeHtml(resolveDocHeading(t("exports.studyGuidePacket", {}, uiLang), options))}</h1>
           <p class="export-doc-subtitle">${escapeHtml(t("exports.contentsPageTitle", {}, uiLang))}</p>
         </div>
       </div>
@@ -477,11 +501,12 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
   const learnerName = quizSet?.learnerName || "";
   const customTypes = options.customTypes || [];
   const showTianZiGe = Boolean(options.tianZiGeOnPrint);
-  const showPinyin = options.pinyinMode === "on" || (isKey && options.pinyinMode !== "off");
-
-  const docTitle = isKey
-    ? t("exports.matchingAnswerKey", {}, uiLang)
-    : t("exports.blankQuizSheet", {}, uiLang);
+  const docTitle = resolveDocHeading(
+    isKey
+      ? t("exports.matchingAnswerKey", {}, uiLang)
+      : t("exports.blankQuizSheet", {}, uiLang),
+    options
+  );
 
   let bodyHtml = `
     <div class="export-doc-header">
@@ -550,7 +575,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
             .join("");
           const rightItems = item.shuffledRight || item.pairs.map((p) => p.right);
           const rightCol = rightItems
-            .map((r, rIdx) => `<div>${String.fromCharCode(65 + rIdx)}. ${escapeHtml(r)}</div>`)
+            .map((r, rIdx) => `<div>${String.fromCharCode(65 + rIdx)}. ${escapeHtml(stripPairBracketHint(r))}</div>`)
             .join("");
           answerArea = `<div class="export-matching-cols"><div>${leftCol}</div><div>${rightCol}</div></div>`;
         } else if (item.pattern === "open-ended" || item.printLayout === "boxed-writing") {
@@ -574,7 +599,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
         return `
           <div class="export-item">
             <p class="export-item-prompt">${idx + 1}. <small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> ${formatPromptForPrint(item)}</p>
-            ${showPinyin && item.pinyin ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
+            ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
             ${answerArea}
           </div>
         `;
