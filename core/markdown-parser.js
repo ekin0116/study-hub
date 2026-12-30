@@ -103,6 +103,8 @@ function extractStudyGuides(sections, aliasSet = buildReadingAliasSet()) {
       titleLower === "questions" ||
       titleLower === "quiz" ||
       titleLower === "items" ||
+      titleLower === "问题" ||
+      titleLower === "問題" ||
       aliasSet.has(titleLower)
     ) {
       continue;
@@ -325,8 +327,14 @@ export function parseLessonMarkdown(mdText, customTypes = [], fallbackMeta = {})
     .trim();
 
   const questionSection = finalizedSections.find((s) => {
-    const low = s.heading.toLowerCase();
-    return low === "questions" || low === "quiz" || low === "items";
+    const low = s.heading.trim().toLowerCase();
+    return (
+      low === "questions" ||
+      low === "quiz" ||
+      low === "items" ||
+      low === "问题" ||
+      low === "問題"
+    );
   });
 
   const items = [];
