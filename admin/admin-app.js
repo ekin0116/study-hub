@@ -1175,6 +1175,17 @@ function bindAdminEvents() {
       if (idx >= 0) adminState.customTypes[idx] = newType;
       else adminState.customTypes.push(newType);
       renderAdminActiveTab();
+          } else if (btn.dataset.editCt) {
+      const target = adminState.customTypes.find((c) => c.id === btn.dataset.editCt);
+      if (target) {
+        document.getElementById("ctSlug").value = target.id || "";
+        document.getElementById("ctEn").value = target.labels?.en || "";
+        document.getElementById("ctZhHans").value = target.labels?.["zh-Hans"] || "";
+        document.getElementById("ctZhHant").value = target.labels?.["zh-Hant"] || "";
+        document.getElementById("ctPattern").value = target.pattern || VALID_ANSWER_PATTERNS[0];
+        document.getElementById("ctLayout").value = target.printLayout || VALID_PRINT_LAYOUTS[0];
+        document.getElementById("ctSlug").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     } else if (btn.dataset.toggleCtArchive) {
       const target = adminState.customTypes.find((c) => c.id === btn.dataset.toggleCtArchive);
       if (target) target.archived = !target.archived;
