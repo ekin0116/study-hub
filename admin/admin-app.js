@@ -630,7 +630,7 @@ function renderUploadTab() {
     '  <div class="field"><label for="upLang">' + escapeHtml(t("admin.lessonLanguage", {}, uiLang)) + '</label><select id="upLang">' + langOpts + "</select></div>",
     "</div>",
     '<div class="field"><label for="upPath">' + escapeHtml(t("admin.filePath", {}, uiLang)) + '</label><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="upPath" class="mono" value="' + escapeHtml(d.path) + '"><button type="button" class="btn btn-sm" id="upRegenPathBtn" style="white-space:nowrap;">↻ Auto</button></div></div>',
-    '<div class="action-bar" style="margin-bottom:10px;"><input type="file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden"><button type="button" class="btn btn-sm" id="upChooseFileBtn">' + escapeHtml(t("admin.chooseMdFile", {}, uiLang)) + '</button><button type="button" class="btn btn-sm" id="upClearMdBtn">Clear .md Text</button></div>',
+    '<div class="action-bar" style="margin-bottom:10px;"><input type="file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden"><button type="button" class="btn btn-sm" id="upChooseFileBtn">' + escapeHtml(t("admin.chooseMdFile", {}, uiLang)) + '</button><button type="button" class="btn btn-sm" id="upClearMdBtn">' + escapeHtml(t("admin.clearMdText", {}, uiLang)) + "</button></div>",
     '<div class="field"><label for="upMarkdown">' + escapeHtml(t("admin.pasteOrEditMd", {}, uiLang)) + '</label><textarea id="upMarkdown" class="mono" style="min-height:220px;">' + escapeHtml(d.markdown) + "</textarea></div>",
     valBox,
     '<div class="action-bar"><button type="button" class="btn" id="upValidateBtn">' + escapeHtml(t("admin.validateBtn", {}, uiLang)) + '</button><button type="button" class="btn btn-primary" id="upCommitBtn"' + (!val?.valid ? " disabled" : "") + ">" + escapeHtml(t("admin.uploadCommitBtn", {}, uiLang)) + "</button></div>"
@@ -663,9 +663,9 @@ function renderTaxonomyTab() {
                         "<div><strong>" + escapeHtml(les.title) + '</strong><br><small class="mono" style="word-break:break-all;">' + escapeHtml(les.path) + "</small><br><small>" + escapeHtml(les.subject || "") + "</small></div>" +
                         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
                         '<input type="text" data-lesson-term-id="' + escapeHtml(les.id) + '" value="' + escapeHtml(les.term || "") + '" placeholder="' + escapeHtml(t("library.termTag", {}, uiLang)) + '" style="min-width:120px;max-width:180px;">' +
-                        '<button type="button" class="btn btn-sm" data-edit-repo-path="' + escapeHtml(les.path) + '">Edit .md</button>' +
+                        '<button type="button" class="btn btn-sm" data-edit-repo-path="' + escapeHtml(les.path) + '">' + escapeHtml(t("admin.editMdBtn", {}, uiLang)) + "</button>" +
                         '<button type="button" class="btn btn-sm" data-toggle-lesson-archive="' + escapeHtml(les.id) + '">' + escapeHtml(archLabel) + "</button>" +
-                        '<button type="button" class="btn btn-sm btn-danger" data-delete-logged-path="' + escapeHtml(les.path) + '" data-delete-logged-id="' + escapeHtml(les.id) + '">Delete</button>' +
+                        '<button type="button" class="btn btn-sm btn-danger" data-delete-logged-path="' + escapeHtml(les.path) + '" data-delete-logged-id="' + escapeHtml(les.id) + '">' + escapeHtml(t("common.delete", {}, uiLang)) + "</button>" +
                         "</div></div>"
                       );
                     })
