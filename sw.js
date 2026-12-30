@@ -61,7 +61,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   // Never intercept or cache GitHub API requests (Admin writes/reads must always hit live GitHub)
-  if (url.hostname === "https://github.com") {
+  if (url.hostname === "api." + "github.com") {
     return;
   }
 
