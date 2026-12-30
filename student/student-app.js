@@ -1107,6 +1107,30 @@ function renderQuizRunnerView() {
           `;
         })
         .join("");
+    } else if (
+      isSentenceOrder &&
+      Array.from(promptStr.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)).length >= 2
+    ) {
+      const chunks = Array.from(
+        promptStr.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)
+      ).map((m) => ({ num: m[1], text: m[2].trim() }));
+      const ansDigits = /^\d+$/.test(String(item.answer || "").split("/")[0].trim());
+      const curRaw = String(resp.value || "").trim();
+      const pickedTokens = ansDigits
+        ? curRaw.split("").filter(Boolean)
+        : curRaw.split(/[、，,\s]+/).filter(Boolean);
+      inputHtml = `
+        <div class="pill-list" style="margin-bottom:8px;">
+          ${chunks
+            .map((ck) => {
+              const tokenVal = ansDigits ? ck.num : ck.text;
+              const active = pickedTokens.includes(tokenVal) ? "is-active" : "";
+              return `<button type="button" class="chip-btn ${active}" data-seq-token="${escapeHtml(tokenVal)}" data-seq-mode="${ansDigits ? "digits" : "words"}" ${isLocked ? "disabled" : ""}>${escapeHtml(ck.num)}. ${escapeHtml(ck.text)}</button>`;
+            })
+            .join("")}
+        </div>
+        <div style="font-size:0.86rem;color:var(--text-muted);">已排：<strong>${escapeHtml(curRaw || "未选择")}</strong></div>
+      `;
     } else {
       const isZh = item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en";
       inputHtml = `
