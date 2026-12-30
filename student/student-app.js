@@ -1410,11 +1410,13 @@ async function getExportPayloadForDocType(docType) {
   }
   if (docType === "blank-quiz" || docType === "matching-answer-key") {
     if (state.session && state.session.items.length > 0) {
-      return { shuffleCode: state.session.shuffleCode, learnerName: getActiveProfile().nickname, items: state.session.items };
+      const sortedSessionItems = sortItemsBySectionAndOrder(state.session.items);
+      return { shuffleCode: state.session.shuffleCode, learnerName: getActiveProfile().nickname, items: sortedSessionItems };
     }
     const lessons = await getSelectedParsedLessons();
-    const items = buildQuizRoundItems(lessons, Math.max(1, Number(state.setup.questionCount) || 10));
-    return { shuffleCode: generateShuffleCode(), learnerName: getActiveProfile().nickname, items };
+    const rawItems = buildQuizRoundItems(lessons, Math.max(1, Number(state.setup.questionCount) || 10));
+    const sortedItems = sortItemsBySectionAndOrder(rawItems, lessons);
+    return { shuffleCode: generateShuffleCode(), learnerName: getActiveProfile().nickname, items: sortedItems };
   }
   return getSelectedParsedLessons();
 }
@@ -1441,6 +1443,8 @@ async function renderExportCenterView() {
       appMeta: state.appMeta,
       customTypes: state.customTypes,
       pinyinMode: state.setup.pinyinMode,
+      exportPinyinMode: cfg.exportPinyinMode || "off",
+      customDocTitle: String(cfg.customDocTitle || "").trim(),
       tianZiGeOnPrint: state.setup.tianZiGeOnPrint,
       includeFullReading: Boolean(cfg.includeFullReading),
       includeEnTranslation: Boolean(cfg.includeFullReading && cfg.includeEnTranslation),
@@ -1537,16 +1541,75 @@ async function renderExportCenterView() {
         </div>
       </div>
 
-      <label class="checkbox-row" style="margin-bottom:8px;">
-        <input type="checkbox" id="expIncludeFullReading" ${cfg.includeFullReading ? "checked" : ""}>
-        <span>Include Full Text / Story / Lesson / Pagbasa section</span>
-      </label>
+      <div class="two-col-grid">
+        <div class="field">
+          <label for="expCustomTitle">${escapeHtml(
+            uiLang === "zh-Hans"
+              ? "自定义文档标题（可选）"
+              : uiLang === "zh-Hant"
+              ? "自訂文件標題（可選）"
+              : "Custom Document Title (Optional)"
+          )}</label>
+          <input type="text" id="expCustomTitle" value="${escapeHtml(cfg.customDocTitle || "")}" placeholder="${escapeHtml(
+            uiLang === "zh-Hans"
+              ? "例如：五年级第二次长考复习纸"
+              : uiLang === "zh-Hant"
+              ? "例如：五年級第二次長考複習紙"
+              : "e.g., Grade 5 Term 2 Review Sheet"
+          )}">
+        </div>
+        <div class="field">
+          <label for="expPinyinMode">${escapeHtml(
+            uiLang === "zh-Hans"
+              ? "打印 / 导出拼音"
+              : uiLang === "zh-Hant"
+              ? "列印 / 匯出拼音"
+              : "Pinyin in Export"
+          )}</label>
+          <select id="expPinyinMode">
+            <option value="off" ${(cfg.exportPinyinMode || "off") === "off" ? "selected" : ""}>${escapeHtml(
+              uiLang === "zh-Hans" ? "不显示" : uiLang === "zh-Hant" ? "不顯示" : "Hide"
+            )}</option>
+            <option value="on" ${cfg.exportPinyinMode === "on" ? "selected" : ""}>${escapeHtml(
+              uiLang === "zh-Hans"
+                ? "显示（组句题防剧透自动隐藏）"
+                : uiLang === "zh-Hant"
+                ? "顯示（組句題防劇透自動隱藏）"
+                : "Show (hidden on sentence ordering)"
+            )}</option>
+            <option value="key-only" ${cfg.exportPinyinMode === "key-only" ? "selected" : ""}>${escapeHtml(
+              uiLang === "zh-Hans" ? "仅答案卷显示" : uiLang === "zh-Hant" ? "僅答案卷顯示" : "Answer Key Only"
+            )}</option>
+          </select>
+        </div>
+      </div>
+
       ${
-        cfg.includeFullReading
-          ? `<label class="checkbox-row" style="margin:0 0 8px 20px;">
-              <input type="checkbox" id="expIncludeEnTranslation" ${cfg.includeEnTranslation ? "checked" : ""}>
-              <span>Include English translations (&gt; EN:)</span>
-            </label>`
+        cfg.docType === "study-guide-single" || cfg.docType === "study-guide-packet"
+          ? `<label class="checkbox-row" style="margin-bottom:8px;">
+              <input type="checkbox" id="expIncludeFullReading" ${cfg.includeFullReading ? "checked" : ""}>
+              <span>${escapeHtml(
+                uiLang === "zh-Hans"
+                  ? "包含完整课文 / 故事 / 选文"
+                  : uiLang === "zh-Hant"
+                  ? "包含完整課文 / 故事 / 選文"
+                  : "Include Full Text / Story / Lesson / Pagbasa section"
+              )}</span>
+            </label>
+            ${
+              cfg.includeFullReading
+                ? `<label class="checkbox-row" style="margin:0 0 8px 20px;">
+                    <input type="checkbox" id="expIncludeEnTranslation" ${cfg.includeEnTranslation ? "checked" : ""}>
+                    <span>${escapeHtml(
+                      uiLang === "zh-Hans"
+                        ? "包含英文翻译（> EN:）"
+                        : uiLang === "zh-Hant"
+                        ? "包含英文翻譯（> EN:）"
+                        : "Include English translations (> EN:)"
+                    )}</span>
+                  </label>`
+                : ""
+            }`
           : ""
       }
 
