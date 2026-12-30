@@ -300,7 +300,8 @@ export function gradeQuizItem(item, response = {}, config = {}) {
       uniqueStudent.add(normTok);
       if (refSet.has(normTok)) hitCount += 1;
     }
-    const needed = Math.min(2, refSet.size);
+    const targetWords = Math.max(1, Number(config.wordBuildCount) || 2);
+    const needed = Math.min(targetWords, refSet.size);
     const status = hitCount >= needed ? "correct" : "pending";
     return {
       status,
