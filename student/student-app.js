@@ -2289,6 +2289,23 @@ function bindStudentEvents() {
         }
         state.session.responses[idx] = { ...prev, value: Array.from(picked).join("、") };
         renderQuizRunnerView();
+      } else if (btn.dataset.seqToken && state.session) {
+        const idx = state.session.currentIndex;
+        const prev = state.session.responses[idx] || {};
+        const isDigits = btn.dataset.seqMode === "digits";
+        const curRaw = String(prev.value || "").trim();
+        const arr = isDigits
+          ? curRaw.split("").filter(Boolean)
+          : curRaw.split(/[、，,\s]+/).filter(Boolean);
+        const tok = btn.dataset.seqToken;
+        const pos = arr.indexOf(tok);
+        if (pos >= 0) arr.splice(pos, 1);
+        else arr.push(tok);
+        state.session.responses[idx] = {
+          ...prev,
+          value: isDigits ? arr.join("") : arr.join(" ")
+        };
+        renderQuizRunnerView();
       } else if (btn.dataset.binaryVal && state.session) {
         const idx = state.session.currentIndex;
         const prev = state.session.responses[idx] || {};
