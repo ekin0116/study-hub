@@ -83,9 +83,10 @@ const state = {
     gradingTiming: "instant",
     caseSensitive: false,
     runMtfAsPlainTf: false,
-    accentTolerance: true,
+    accentTolerance: false,
     pinyinMode: "on",
-    tianZiGeOnPrint: true,
+    tianZiGeOnPrint: false,
+    wordBuildCount: 2,
     selectedTestTypes: new Set(),
     competitionEnabled: false,
     selectedDifficulties: new Set(["easy", "average", "difficult"]),
@@ -629,7 +630,19 @@ function renderSetupView() {
           <select id="setupMixMode">
             <option value="pure-random" ${state.setup.mixMode === "pure-random" ? "selected" : ""}>${escapeHtml(t("quizSetup.pureRandom", {}, uiLang))}</option>
             <option value="balanced" ${state.setup.mixMode === "balanced" ? "selected" : ""}>${escapeHtml(t("quizSetup.balancedMix", {}, uiLang))}</option>
-            <option value="grouped-order" ${state.setup.mixMode === "grouped-order" ? "selected" : ""}>${escapeHtml(uiLang === "en" ? "Grouped by Type (In Order)" : "按题型合并排序")}</option>
+            <option value="grouped-order" ${state.setup.mixMode === "grouped-order" ? "selected" : ""}>${escapeHtml(t("quizSetup.groupedOrder", {}, uiLang))}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="setupWordBuildCount">${escapeHtml(t("quizSetup.wordBuildCount", {}, uiLang))}</label>
+          <select id="setupWordBuildCount">
+            ${[1, 2, 3, 4]
+              .map(
+                (n) =>
+                  `<option value="${n}" ${Number(state.setup.wordBuildCount) === n ? "selected" : ""}>${escapeHtml(t("quizSetup.wordBuildCountOption", { count: n }, uiLang))}</option>`
+              )
+              .join("")}
           </select>
         </div>
 
@@ -761,7 +774,7 @@ async function renderStudyGuideView() {
 
   const tabSwitcherHtml = hasReading
     ? `<div class="pill-list" style="margin-bottom:12px;">
-        <button type="button" class="chip-btn ${activeTab === "guide" ? "is-active" : ""}" data-study-tab="guide">Study Guide</button>
+        <button type="button" class="chip-btn ${activeTab === "guide" ? "is-active" : ""}" data-study-tab="guide">${escapeHtml(t("runner.studyGuideTab", {}, uiLang))}</button>
         <button type="button" class="chip-btn ${activeTab === "reading" ? "is-active" : ""}" data-study-tab="reading">${escapeHtml(secondTabLabel)}</button>
       </div>`
     : "";
@@ -788,14 +801,14 @@ async function renderStudyGuideView() {
           ? '<label class="checkbox-row" style="margin:6px 0 10px;">' +
             '<input type="checkbox" id="studyShowEnTranslation"' +
             (state.showReadingTranslation ? " checked" : "") +
-            "><span>Show English translation</span></label>"
+            "><span>" + escapeHtml(t("runner.showEnTranslation", {}, uiLang)) + "</span></label>"
           : "";
         const bodyHtml = les.fullReadingText
           ? formatReadingWithTranslationHtml(
               les.fullReadingText,
               Boolean(hasTr && state.showReadingTranslation)
             )
-          : '<p style="color:var(--text-muted);">No reading text in this lesson.</p>';
+          : '<p style="color:var(--text-muted);">' + escapeHtml(t("runner.noReadingInLesson", {}, uiLang)) + "</p>";
         return (
           '<div class="card" style="margin-bottom:14px;">' +
           headerHtml +
