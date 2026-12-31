@@ -1228,8 +1228,13 @@ function renderQuizRunnerView() {
           if (/偏旁|部首/.test(p)) {
             p = p.replace(/[（(][^）)]+[）)]/, "");
           } else if (/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]/.test(p)) {
+            let slotIdx = 0;
             p = p
-              .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n");
+              .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n")
+              .replace(/_{2,}|＿{2,}/g, () => {
+                slotIdx += 1;
+                return ` ${slotIdx}. ________ `;
+              });
           } else if (
             isSentenceOrder &&
             Array.from(p.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)).length >= 2
@@ -2470,6 +2475,7 @@ function bindStudentEvents() {
         const payload = await getExportPayloadForDocType(state.exportCfg.docType);
         triggerPrintExport({
           ...getDevicePreferences(),
+          uiLang: getActiveUiLanguage(),
           docType: state.exportCfg.docType,
           payload,
           customDocTitle: String(state.exportCfg.customDocTitle || "").trim(),
