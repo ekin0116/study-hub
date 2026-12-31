@@ -169,46 +169,104 @@ function splitItemSectionPrefix(item, options = {}) {
   const uiLang = options.uiLang || getActiveUiLanguage();
   const raw = String(item?.prompt || "").trim();
   const isWordBuild = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(raw);
+  const isRadical = /偏旁|部首/.test(raw);
   const wordCount = Math.max(1, Number(options.wordBuildCount) || 2);
 
-  const zhMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*(?:[（(][^）)]*[）)])?\s*[:：]?\s*([\s\S]*)$/);
-  if (zhMatch) {
-    const rawHeading = zhMatch[1].trim();
-    const sectionTitle = isWordBuild
-      ? t("runner.wordBuildHeading", { count: wordCount }, uiLang)
-      : rawHeading;
-    const body = (zhMatch[2] || "").trim() || raw;
+  const numPrefixMatch = raw.match(/^([一二三四五六七八九十]+、)\s*/);
+  const zhNumPrefix = numPrefixMatch ? numPrefixMatch[1] : "";
+
+  if (isWordBuild) {
+    const quotedChar = raw.match(/[“"「『]([^”"」』]+)[”"」』]/);
+    const shortBody = quotedChar
+      ? quotedChar[1].trim()
+      : raw
+          .replace(/^[一二三四五六七八九十]+、\s*[^:：\n]+[:：]\s*/, "")
+          .replace(/[（(][^）)]*[）)]/g, "")
+          .trim();
     return {
+      kind: "word-build",
       hasSectionTitle: true,
-      sectionTitle,
-      body
+      sectionTitle: `${zhNumPrefix}${t("runner.wordBuildHeading", { count: wordCount }, uiLang)}`,
+      sharedBank: "",
+      body: shortBody
     };
   }
 
-  if (isWordBuild) {
+  if (isRadical) {
+    const titleMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*[（(]([^）)]+)[）)]\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
+    if (titleMatch) {
+      const cleanBody = titleMatch[3].trim().replace(/[:：_＿\s]+$/, "");
+      return {
+        kind: "radical",
+        hasSectionTitle: true,
+        sectionTitle: titleMatch[1].trim(),
+        sharedBank: `（${titleMatch[2].trim()}）`,
+        body: cleanBody
+      };
+    }
+  }
+
+  const clozeMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*([（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)])\s*[:：]?\s*([\s\S]*)$/);
+  if (clozeMatch) {
     return {
+      kind: "cloze",
       hasSectionTitle: true,
-      sectionTitle: t("runner.wordBuildHeading", { count: wordCount }, uiLang),
-      body: raw.replace(/^[一二三四五六七八九十]+、\s*/, "")
+      sectionTitle: clozeMatch[1].trim(),
+      sharedBank: clozeMatch[2].trim(),
+      body: clozeMatch[3].trim()
+    };
+  }
+
+  const genericMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*[:：]\s*([\s\S]*)$/);
+  if (genericMatch) {
+    return {
+      kind: "generic",
+      hasSectionTitle: true,
+      sectionTitle: genericMatch[1].trim(),
+      sharedBank: "",
+      body: genericMatch[2].trim()
     };
   }
 
   return {
+    kind: "plain",
     hasSectionTitle: false,
     sectionTitle: "",
+    sharedBank: "",
     body: raw
+  };
+}
+
+function formatNumberedClozePassage(bodyText, fallbackSlotCount = 0) {
+  let slotNum = 0;
+  const replaced = String(bodyText || "").replace(/_{2,}|＿{2,}/g, () => {
+    slotNum += 1;
+    return ` ${slotNum}. ________ `;
+  });
+  const totalSlots = slotNum > 0 ? slotNum : Math.max(0, Number(fallbackSlotCount) || 0);
+  return {
+    passage: replaced.replace(/\s{2,}/g, " ").trim(),
+    totalSlots
   };
 }
 
 function buildWordBuildLinesHtml(count = 2) {
   const n = Math.max(1, Number(count) || 2);
-  return (
-    '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:16px;">' +
-    Array.from({ length: n })
-      .map(() => '<span class="export-answer-line" style="min-width:110px;"></span>')
-      .join("") +
-    "</div>"
-  );
+  return Array.from({ length: n })
+    .map(() => '<span class="export-answer-line" style="display:inline-block;min-width:74px;margin-left:10px;"></span>')
+    .join("");
+}
+
+function buildClozeAnswerGridHtml(totalSlots) {
+  const n = Math.max(0, Number(totalSlots) || 0);
+  if (n <= 0) return "";
+  const cells = Array.from({ length: n })
+    .map(
+      (_, i) =>
+        `<div style="display:flex;align-items:baseline;gap:4px;white-space:nowrap;"><strong>${i + 1}.</strong><span class="export-answer-line" style="flex:1;min-width:68px;"></span></div>`
+    )
+    .join("");
+  return `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:8px;">${cells}</div>`;
 }
 
 function formatPromptForPrint(item) {
@@ -1441,9 +1499,10 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
 
 function slugifyFilenamePart(value, fallback = "item") {
   const slug = String(value ?? "")
-    .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[\\/:*?"<>|]+/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "");
   return slug || fallback;
 }
@@ -1484,25 +1543,31 @@ export function buildExportFilename(docType, payload, ext = "docx", options = {}
   const cleanExt = String(ext || "docx").replace(/^\./, "").toLowerCase();
   const list = Array.isArray(payload) ? payload : payload ? [payload] : [];
   const firstLesson = list[0] || payload?.lesson || (Array.isArray(payload?.lessons) ? payload.lessons[0] : null);
-  const singleId = slugifyFilenamePart(
-    payload?.lessonId || firstLesson?.meta?.id || firstLesson?.id || firstLesson?.meta?.lessonTitle,
-    "lesson"
-  );
+  const customTitleSlug = slugifyFilenamePart(options.customDocTitle || "", "");
   const setCode = slugifyFilenamePart(payload?.shuffleCode || options.shuffleCode || "", "");
-  const setPart = setCode ? `-set-${setCode}` : "";
 
-  let stem = `${singleId}-study-guide`;
-  if (docType === "study-guide-packet" || ((docType === "study-guide-single" || docType === "study-guide-packet") && list.length > 1)) {
-    stem = `${getSharedLessonPrefix(list)}-packet-${list.length}-lessons-study-guide`;
-  } else if (docType === "textbook-qa-key") {
-    stem = `${singleId}-qa-key`;
-  } else if (docType === "blank-quiz") {
-    stem = `${singleId}-quiz${setPart}`;
-  } else if (docType === "matching-answer-key") {
-    stem = `${singleId}-answer-key${setPart}`;
-  } else if (docType === "score-report") {
-    const learnerSlug = slugifyFilenamePart(payload?.learnerNickname || options.learnerNickname, "learner");
-    stem = `${singleId}-score-report-${learnerSlug}${setPart}-${getLocalDateStamp()}`;
+  let stem = "";
+  if (customTitleSlug) {
+    stem = setCode ? `${customTitleSlug}-套卷-${setCode}` : customTitleSlug;
+  } else {
+    const singleId = slugifyFilenamePart(
+      payload?.lessonId || firstLesson?.meta?.id || firstLesson?.id || firstLesson?.meta?.lessonTitle,
+      "lesson"
+    );
+    const setPart = setCode ? `-set-${setCode}` : "";
+    stem = `${singleId}-study-guide`;
+    if (docType === "study-guide-packet" || ((docType === "study-guide-single" || docType === "study-guide-packet") && list.length > 1)) {
+      stem = `${getSharedLessonPrefix(list)}-packet-${list.length}-lessons-study-guide`;
+    } else if (docType === "textbook-qa-key") {
+      stem = `${singleId}-qa-key`;
+    } else if (docType === "blank-quiz") {
+      stem = `${singleId}-quiz${setPart}`;
+    } else if (docType === "matching-answer-key") {
+      stem = `${singleId}-answer-key${setPart}`;
+    } else if (docType === "score-report") {
+      const learnerSlug = slugifyFilenamePart(payload?.learnerNickname || options.learnerNickname, "learner");
+      stem = `${singleId}-score-report-${learnerSlug}${setPart}-${getLocalDateStamp()}`;
+    }
   }
 
   if (options.pageNumber && options.totalPages) {
@@ -1549,6 +1614,19 @@ export function triggerPrintExport(options = {}) {
   const spec = resolveExportPageSpec(options);
   applyDynamicPrintPageRule(spec);
   if (typeof window !== "undefined" && typeof window.print === "function") {
+    const prevTitle = typeof document !== "undefined" ? document.title : "";
+    if (typeof document !== "undefined" && options.docType) {
+      const pdfName = buildExportFilename(options.docType, options.payload || {}, "pdf", options);
+      document.title = pdfName.replace(/\.pdf$/i, "");
+    }
+    const restoreTitle = () => {
+      if (typeof document !== "undefined" && prevTitle) {
+        document.title = prevTitle;
+      }
+      window.removeEventListener("afterprint", restoreTitle);
+    };
+    window.addEventListener("afterprint", restoreTitle);
     window.print();
+    setTimeout(restoreTitle, 1500);
   }
 }
