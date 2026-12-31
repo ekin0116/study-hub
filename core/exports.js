@@ -219,10 +219,13 @@ function splitItemSectionPrefix(item, options = {}) {
 
   const genericMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^:：\n]+)\s*[:：]\s*([\s\S]*)$/);
   if (genericMatch) {
+    const cleanTitle = genericMatch[1]
+      .replace(/[（(]\s*第\s*[0-9一二三四五六七八九十]+\s*组\s*[）)]/g, "")
+      .trim();
     return {
       kind: "generic",
       hasSectionTitle: true,
-      sectionTitle: genericMatch[1].trim(),
+      sectionTitle: cleanTitle,
       sharedBank: "",
       body: genericMatch[2].trim()
     };
@@ -774,7 +777,12 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
             `;
           })
           .join("");
-
+        const allPairGroup =
+          grp.entries.length >= 2 &&
+          grp.entries.every(({ item }) => item.pattern === "pair-matching" && Array.isArray(item.pairs));
+        if (allPairGroup) {
+          return `${headerHtml}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-items:start;">${inner}</div>`;
+        }
         return `${headerHtml}${inner}`;
       })
       .join("");
@@ -1260,12 +1268,11 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
             blocks.push({ kind: "paragraph", text: item.choices.map((c) => `${c.label}) ${c.text}`).join("   ") });
           } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
             const right = item.shuffledRight || item.pairs.map((p) => p.right);
-            item.pairs.forEach((p, pIdx) => {
-              blocks.push({
-                kind: "paragraph",
-                text: `  ${pIdx + 1}. ____ ${p.left}    |    ${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
-              });
-            });
+            const pairRows = item.pairs.map((p, pIdx) => [
+              `${pIdx + 1}. ____ ${p.left}`,
+              `${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
+            ]);
+            blocks.push({ kind: "table", headers: [], rows: pairRows });
           } else if (item.pattern === "binary-choice") {
             blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
           } else if (item.pattern === "binary-correction") {
@@ -1515,25 +1522,27 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
     if (blk.kind === "table") {
       const hasHead = Array.isArray(blk.headers) && blk.headers.some((h) => String(h || "").trim() !== "");
       const allRows = hasHead ? [blk.headers, ...(blk.rows || [])] : [...(blk.rows || [])];
+      const colCount = Math.max(1, ...allRows.map((r) => (Array.isArray(r) ? r.length : 1)));
+      const colW = contentWidth / colCount;
       for (let rIdx = 0; rIdx < allRows.length; rIdx += 1) {
         const isHeaderRow = hasHead && rIdx === 0;
-        const rowText = allRows[rIdx].join("  |  ");
         ctx.font = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
-        const wrapped = wrapCanvasText(ctx, rowText, contentWidth - 20);
-        const rowH = wrapped.length * 30 + 16;
+        const rowH = 38;
         if (cursorY + rowH > maxY) startNewPage();
-        ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
-        ctx.fillRect(padX, cursorY, contentWidth, rowH);
-        ctx.strokeStyle = "#9ca3af";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(padX, cursorY, contentWidth, rowH);
+        if (hasHead) {
+          ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
+          ctx.fillRect(padX, cursorY, contentWidth, rowH);
+          ctx.strokeStyle = "#9ca3af";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(padX, cursorY, contentWidth, rowH);
+        }
         ctx.fillStyle = "#111827";
-        wrapped.forEach((line, lIdx) => {
-          ctx.fillText(line, padX + 10, cursorY + 28 + lIdx * 30);
+        (allRows[rIdx] || []).forEach((cell, cIdx) => {
+          ctx.fillText(String(cell ?? ""), padX + cIdx * colW + (hasHead ? 10 : 0), cursorY + 26);
         });
         cursorY += rowH;
       }
-      cursorY += 14;
+      cursorY += 12;
       continue;
     }
 
