@@ -711,10 +711,11 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
       }
     }
 
+    let htmlSecIdx = 0;
     bodyHtml += groups
       .map((grp) => {
         const headerHtml = grp.hasSectionTitle
-          ? `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(grp.sectionTitle)}</div>`
+          ? `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(renumberSectionTitle(grp.sectionTitle, htmlSecIdx++))}</div>`
           : "";
         const bankHtml =
           grp.kind === "radical" && grp.sharedBank
@@ -1239,9 +1240,10 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
         }
       }
 
+      let blockSecIdx = 0;
       for (const grp of groups) {
         if (grp.hasSectionTitle) {
-          blocks.push({ kind: "heading", text: grp.sectionTitle });
+          blocks.push({ kind: "heading", text: renumberSectionTitle(grp.sectionTitle, blockSecIdx++) });
         }
         if (grp.kind === "radical" && grp.sharedBank) {
           blocks.push({ kind: "paragraph", text: grp.sharedBank });
@@ -1408,7 +1410,7 @@ function buildDocxParagraph(
   const rFonts = xmlTag("w:rFonts", {
     "w:ascii": "Noto Sans",
     "w:hAnsi": "Noto Sans",
-    "w:eastAsia": "Noto Sans SC"
+    "w:eastAsia": "Microsoft YaHei"
   });
   const runs = parseInlineRuns(text)
     .map((part) => {
