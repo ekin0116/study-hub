@@ -619,7 +619,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
     </div>
     <div class="export-meta-box">
       <div><strong>${escapeHtml(t("report.learnerLabel", {}, uiLang))}:</strong> ${
-        learnerName ? escapeHtml(learnerName) : '<span class="export-answer-line"></span>'
+        !isKey || !learnerName ? '<span class="export-answer-line" style="min-width:120px;"></span>' : escapeHtml(learnerName)
       }</div>
       <div><strong>${escapeHtml(t("report.dateLabel", {}, uiLang))}:</strong> <span class="export-answer-line" style="min-width:95px;"></span></div>
       <div><strong>${escapeHtml(t("report.scoreLabel", {}, uiLang))}:</strong> ______ / ${items.length}</div>
@@ -661,77 +661,121 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
       </table>
     `;
   } else {
-    let lastSection = "";
-    let subNum = 0;
     const wordBuildCount = Math.max(1, Number(options.wordBuildCount) || 2);
+    const groups = [];
+    for (const item of items) {
+      const sec = splitItemSectionPrefix(item, options);
+      const prev = groups[groups.length - 1];
+      if (sec.hasSectionTitle && prev && prev.sectionTitle === sec.sectionTitle && prev.kind === sec.kind) {
+        prev.entries.push({ item, sec });
+      } else {
+        groups.push({
+          kind: sec.kind,
+          hasSectionTitle: sec.hasSectionTitle,
+          sectionTitle: sec.sectionTitle,
+          sharedBank: sec.sharedBank,
+          entries: [{ item, sec }]
+        });
+      }
+    }
 
-    bodyHtml += items
-      .map((item) => {
-        const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
-        const sec = splitItemSectionPrefix(item, options);
-        let sectionHeaderHtml = "";
-        if (sec.hasSectionTitle) {
-          if (sec.sectionTitle !== lastSection) {
-            lastSection = sec.sectionTitle;
-            subNum = 1;
-            sectionHeaderHtml = `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(sec.sectionTitle)}</div>`;
-          } else {
-            subNum += 1;
-          }
-        } else {
-          lastSection = "";
-          subNum += 1;
+    bodyHtml += groups
+      .map((grp) => {
+        const headerHtml = grp.hasSectionTitle
+          ? `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(grp.sectionTitle)}</div>`
+          : "";
+        const bankHtml =
+          grp.kind === "radical" && grp.sharedBank
+            ? `<div style="margin:2px 0 6px;font-size:0.95rem;">${escapeHtml(grp.sharedBank)}</div>`
+            : "";
+
+        if (grp.kind === "word-build") {
+          const cards = grp.entries
+            .map(
+              ({ sec }, i) =>
+                `<div style="break-inside:avoid;page-break-inside:avoid;padding:4px 0;"><strong>${i + 1}.</strong> ${escapeHtml(sec.body)}${buildWordBuildLinesHtml(wordBuildCount)}</div>`
+            )
+            .join("");
+          return `${headerHtml}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;break-inside:avoid;page-break-inside:avoid;">${cards}</div>`;
         }
 
-        const displayItem = { ...item, prompt: sec.body };
-        const isWordBuild = /组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(String(item.prompt || ""));
-        let answerArea = "";
-
-        if (isWordBuild) {
-          answerArea = buildWordBuildLinesHtml(wordBuildCount);
-        } else if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
-          answerArea = `<ul class="export-choices-list">${item.choices
-            .map((c) => `<li>${escapeHtml(c.label)}) ${escapeHtml(c.text)}</li>`)
-            .join("")}</ul>`;
-        } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
-          const leftCol = item.pairs
-            .map((p, pIdx) => `<div>${pIdx + 1}. ______ ${escapeHtml(p.left)}</div>`)
+        if (grp.kind === "radical") {
+          const cards = grp.entries
+            .map(
+              ({ sec }, i) =>
+                `<div style="break-inside:avoid;page-break-inside:avoid;padding:4px 0;"><strong>${i + 1}.</strong> ${escapeHtml(sec.body)}：<span class="export-answer-line" style="display:inline-block;min-width:120px;"></span></div>`
+            )
             .join("");
-          const rightItems = item.shuffledRight || item.pairs.map((p) => p.right);
-          const rightCol = rightItems
-            .map((r, rIdx) => `<div>${String.fromCharCode(65 + rIdx)}. ${escapeHtml(stripPairBracketHint(r))}</div>`)
-            .join("");
-          answerArea = `<div class="export-matching-cols"><div>${leftCol}</div><div>${rightCol}</div></div>`;
-        } else if (item.pattern === "open-ended" || item.printLayout === "boxed-writing") {
-          answerArea = `<div class="export-writing-box"></div>`;
-        } else if (
-          (showTianZiGe && (item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en")) ||
-          item.tianZiGe ||
-          item.printLayout === "tian-zi-ge"
-        ) {
-          answerArea = buildTianZiGeHtml(Math.max(4, String(item.answer || "").length));
-        } else if (item.pattern === "binary-choice") {
-          answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False</div>`;
-        } else if (item.pattern === "binary-correction") {
-          answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False &nbsp;&nbsp;|&nbsp;&nbsp; ${escapeHtml(
-            t("report.colReplacement", {}, uiLang)
-          )}: <span class="export-answer-line"></span></div>`;
-        } else {
-          answerArea = `<div style="margin-top:6px;"><span class="export-answer-line" style="min-width:260px;"></span></div>`;
+          return `${headerHtml}${bankHtml}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;break-inside:avoid;page-break-inside:avoid;">${cards}</div>`;
         }
 
-        const typeTagHtml = sec.hasSectionTitle
-          ? ""
-          : `<small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> `;
+        const inner = grp.entries
+          .map(({ item, sec }, i) => {
+            const subNum = i + 1;
+            const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
+            const typeTagHtml = grp.hasSectionTitle
+              ? ""
+              : `<small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> `;
 
-        return `
-          ${sectionHeaderHtml}
-          <div class="export-item">
-            <p class="export-item-prompt">${subNum}. ${typeTagHtml}${formatPromptForPrint(displayItem)}</p>
-            ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
-            ${answerArea}
-          </div>
-        `;
+            if (sec.kind === "cloze") {
+              const fallbackCount = String(item.answer || "")
+                .split(/[;；]+/)
+                .filter((s) => s.trim()).length;
+              const formatted = formatNumberedClozePassage(sec.body, fallbackCount);
+              return `
+                <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;">
+                  ${sec.sharedBank ? `<div style="margin:2px 0 6px;font-weight:600;">${escapeHtml(sec.sharedBank)}</div>` : ""}
+                  <p class="export-item-prompt" style="line-height:1.75;">${subNum}. ${escapeHtml(formatted.passage)}</p>
+                  ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
+                  ${buildClozeAnswerGridHtml(formatted.totalSlots)}
+                </div>
+              `;
+            }
+
+            const displayItem = { ...item, prompt: sec.body };
+            let answerArea = "";
+            if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
+              answerArea = `<ul class="export-choices-list">${item.choices
+                .map((c) => `<li>${escapeHtml(c.label)}) ${escapeHtml(c.text)}</li>`)
+                .join("")}</ul>`;
+            } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
+              const leftCol = item.pairs
+                .map((p, pIdx) => `<div>${pIdx + 1}. _____ ${escapeHtml(p.left)}</div>`)
+                .join("");
+              const rightItems = item.shuffledRight || item.pairs.map((p) => p.right);
+              const rightCol = rightItems
+                .map((r, rIdx) => `<div>${String.fromCharCode(65 + rIdx)}. ${escapeHtml(stripPairBracketHint(r))}</div>`)
+                .join("");
+              answerArea = `<div style="display:grid;grid-template-columns:max-content max-content;gap:3px 36px;margin-top:4px;"><div>${leftCol}</div><div>${rightCol}</div></div>`;
+            } else if (item.pattern === "open-ended" || item.printLayout === "boxed-writing") {
+              answerArea = `<div class="export-writing-box"></div>`;
+            } else if (
+              (showTianZiGe && (item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en")) ||
+              item.tianZiGe ||
+              item.printLayout === "tian-zi-ge"
+            ) {
+              answerArea = buildTianZiGeHtml(Math.max(4, String(item.answer || "").length));
+            } else if (item.pattern === "binary-choice") {
+              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False</div>`;
+            } else if (item.pattern === "binary-correction") {
+              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False &nbsp;&nbsp;|&nbsp;&nbsp; ${escapeHtml(
+                t("report.colReplacement", {}, uiLang)
+              )}: <span class="export-answer-line"></span></div>`;
+            } else {
+              answerArea = `<div style="margin-top:6px;"><span class="export-answer-line" style="min-width:260px;"></span></div>`;
+            }
+
+            return `
+              <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;">
+                <p class="export-item-prompt">${subNum}. ${typeTagHtml}${formatPromptForPrint(displayItem)}</p>
+                ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
+                ${answerArea}
+              </div>
+            `;
+          })
+          .join("");
+
+        return `${headerHtml}${inner}`;
       })
       .join("");
   }
