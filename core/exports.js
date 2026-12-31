@@ -1434,8 +1434,9 @@ function buildDocxParagraph(
 }
 
 function measureVisualUnits(text) {
+  const plain = parseInlineRuns(text).map((r) => r.text).join("");
   let units = 0;
-  for (const ch of Array.from(String(text ?? ""))) {
+  for (const ch of Array.from(plain)) {
     units += /[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? 2 : 1;
   }
   return units;
