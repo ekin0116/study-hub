@@ -1234,9 +1234,9 @@ function renderQuizRunnerView() {
           }
           if (/偏旁|部首/.test(p)) {
             p = p
-              .replace(/[（(][^）)]+[）)]/, "")
-              .replace(/[:：]\s*\d+[.、．]\s*/, "：")
-              .replace(/[:：_＿\s]+$/, "");
+              .replace(/[（(][^）)]+[）)]\s*/, "\n")
+              .replace(/[:：]\s*\n/, "：\n")
+              .replace(/_{2,}|＿{2,}/g, "________");
           } else if (/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]/.test(p)) {
             let slotIdx = 0;
             p = p
