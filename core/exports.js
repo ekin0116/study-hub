@@ -1176,32 +1176,109 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
         rows
       });
     } else {
-      items.forEach((item, idx) => {
-        const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
-        blocks.push({ kind: "paragraph", bold: true, text: `${idx + 1}. [${typeLabel}] ${stripHighlightMarkup(item.prompt)}` });
-        if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
-        if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
-          blocks.push({ kind: "paragraph", text: item.choices.map((c) => `${c.label}) ${c.text}`).join("   ") });
-        } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
-          const right = item.shuffledRight || item.pairs.map((p) => p.right);
-          item.pairs.forEach((p, pIdx) => {
-            blocks.push({
-              kind: "paragraph",
-              text: `  ${pIdx + 1}. ____ ${p.left}    |    ${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
-            });
-          });
-        } else if (item.pattern === "binary-choice") {
-          blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
-        } else if (item.pattern === "binary-correction") {
-          blocks.push({ kind: "paragraph", text: `[ ] True   [ ] False   ${t("report.colReplacement", {}, uiLang)}: __________________` });
+      const wordBuildCount = Math.max(1, Number(options.wordBuildCount) || 2);
+      const wordLine = Array.from({ length: wordBuildCount }).map(() => "________").join("   ");
+      const groups = [];
+      for (const item of items) {
+        const sec = splitItemSectionPrefix(item, options);
+        const prev = groups[groups.length - 1];
+        if (sec.hasSectionTitle && prev && prev.sectionTitle === sec.sectionTitle && prev.kind === sec.kind) {
+          prev.entries.push({ item, sec });
         } else {
-          blocks.push({
-            kind: "answerBlank",
-            tianZiGe: Boolean(options.tianZiGeOnPrint && (item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en")) || Boolean(item.tianZiGe),
-            charCount: Math.max(4, String(item.answer || "").length)
+          groups.push({
+            kind: sec.kind,
+            hasSectionTitle: sec.hasSectionTitle,
+            sectionTitle: sec.sectionTitle,
+            sharedBank: sec.sharedBank,
+            entries: [{ item, sec }]
           });
         }
-      });
+      }
+
+      for (const grp of groups) {
+        if (grp.hasSectionTitle) {
+          blocks.push({ kind: "heading", text: grp.sectionTitle });
+        }
+        if (grp.kind === "radical" && grp.sharedBank) {
+          blocks.push({ kind: "paragraph", text: grp.sharedBank });
+        }
+
+        if (grp.kind === "word-build") {
+          const rows = [];
+          for (let i = 0; i < grp.entries.length; i += 2) {
+            const left = `${i + 1}. ${grp.entries[i].sec.body}  ${wordLine}`;
+            const right = grp.entries[i + 1]
+              ? `${i + 2}. ${grp.entries[i + 1].sec.body}  ${wordLine}`
+              : "";
+            rows.push([left, right]);
+          }
+          blocks.push({ kind: "table", headers: [], rows });
+          continue;
+        }
+
+        if (grp.kind === "radical") {
+          const rows = [];
+          for (let i = 0; i < grp.entries.length; i += 2) {
+            const left = `${i + 1}. ${grp.entries[i].sec.body}：____________`;
+            const right = grp.entries[i + 1]
+              ? `${i + 2}. ${grp.entries[i + 1].sec.body}：____________`
+              : "";
+            rows.push([left, right]);
+          }
+          blocks.push({ kind: "table", headers: [], rows });
+          continue;
+        }
+
+        grp.entries.forEach(({ item, sec }, i) => {
+          const subNum = i + 1;
+          const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
+          const prefix = grp.hasSectionTitle ? `${subNum}. ` : `${subNum}. [${typeLabel}] `;
+
+          if (sec.kind === "cloze") {
+            const fallbackCount = String(item.answer || "")
+              .split(/[;；]+/)
+              .filter((s) => s.trim()).length;
+            const formatted = formatNumberedClozePassage(sec.body, fallbackCount);
+            if (sec.sharedBank) blocks.push({ kind: "paragraph", bold: true, text: sec.sharedBank });
+            blocks.push({ kind: "paragraph", text: `${subNum}. ${formatted.passage}` });
+            if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
+            const slotRows = [];
+            for (let s = 0; s < formatted.totalSlots; s += 4) {
+              slotRows.push(
+                Array.from({ length: 4 }).map((_, c) =>
+                  s + c < formatted.totalSlots ? `${s + c + 1}. ________` : ""
+                )
+              );
+            }
+            if (slotRows.length > 0) blocks.push({ kind: "table", headers: [], rows: slotRows });
+            return;
+          }
+
+          blocks.push({ kind: "paragraph", bold: true, text: `${prefix}${stripHighlightMarkup(sec.body)}` });
+          if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
+          if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
+            blocks.push({ kind: "paragraph", text: item.choices.map((c) => `${c.label}) ${c.text}`).join("   ") });
+          } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
+            const right = item.shuffledRight || item.pairs.map((p) => p.right);
+            item.pairs.forEach((p, pIdx) => {
+              blocks.push({
+                kind: "paragraph",
+                text: `  ${pIdx + 1}. ____ ${p.left}    |    ${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
+              });
+            });
+          } else if (item.pattern === "binary-choice") {
+            blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
+          } else if (item.pattern === "binary-correction") {
+            blocks.push({ kind: "paragraph", text: `[ ] True   [ ] False   ${t("report.colReplacement", {}, uiLang)}: __________________` });
+          } else {
+            blocks.push({
+              kind: "answerBlank",
+              tianZiGe: Boolean(options.tianZiGeOnPrint && (item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en")) || Boolean(item.tianZiGe),
+              charCount: Math.max(4, String(item.answer || "").length)
+            });
+          }
+        });
+      }
     }
   } else if (docType === "score-report") {
     blocks.push({ kind: "title", text: t("report.title", {}, uiLang) });
