@@ -1433,6 +1433,55 @@ function buildDocxParagraph(
   return xmlTag("w:p", {}, pPr + runs);
 }
 
+function measureVisualUnits(text) {
+  let units = 0;
+  for (const ch of Array.from(String(text ?? ""))) {
+    units += /[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? 2 : 1;
+  }
+  return units;
+}
+
+function computeTableColumnWidths(headers = [], rows = [], totalWidth = 9360, unitSize = 115, padSize = 260) {
+  const hasHead = Array.isArray(headers) && headers.some((h) => String(h || "").trim() !== "");
+  const colCount = Math.max(
+    1,
+    hasHead ? headers.length : 0,
+    ...rows.map((r) => (Array.isArray(r) ? r.length : 1))
+  );
+  if (colCount === 1) return [totalWidth];
+
+  if (!hasHead) {
+    const base = Math.floor(totalWidth / colCount);
+    return Array.from({ length: colCount }, (_, idx) =>
+      idx === colCount - 1 ? totalWidth - base * (colCount - 1) : base
+    );
+  }
+
+  const allRows = [headers, ...rows];
+  const minLastWidth = Math.round(totalWidth * 0.28);
+  const leadingWidths = [];
+  for (let c = 0; c < colCount - 1; c += 1) {
+    let maxUnits = 2;
+    for (const row of allRows) {
+      const cell = Array.isArray(row) ? row[c] : c === 0 ? row : "";
+      maxUnits = Math.max(maxUnits, measureVisualUnits(cell));
+    }
+    leadingWidths.push(Math.max(padSize * 2, Math.round(maxUnits * unitSize + padSize)));
+  }
+
+  const maxLeadingSum = Math.max(0, totalWidth - minLastWidth);
+  const leadingSum = leadingWidths.reduce((sum, w) => sum + w, 0);
+  if (leadingSum > maxLeadingSum && leadingSum > 0) {
+    const scale = maxLeadingSum / leadingSum;
+    for (let i = 0; i < leadingWidths.length; i += 1) {
+      leadingWidths[i] = Math.round(leadingWidths[i] * scale);
+    }
+  }
+
+  const used = leadingWidths.reduce((sum, w) => sum + w, 0);
+  return [...leadingWidths, Math.max(minLastWidth, totalWidth - used)];
+}
+
 function buildDocxTable(headers = [], rows = [], usableWidthTwips = 9360) {
   const hasHead = Array.isArray(headers) && headers.some((h) => String(h || "").trim() !== "");
   const colCount = Math.max(
