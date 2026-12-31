@@ -86,18 +86,18 @@ source: Pages 42-48, Exercise Book Pages 30-33
 > EN: Teacher Chen was moved by the children's enthusiasm, and she said with a smile: "Children, thank you! Thank you!"
 
 ### 生词
-1. 束 shù bunch
-2. 鲜（鮮）花 xiānhuā fresh flowers
-3. 爱（愛）心 àixīn heart
-4. 周围（圍） zhōuwéi surrounding
-5. 背面 bèimiàn back
-6. 横七竖（豎）八 héngqī-shùbā in disorder
-7. 祝福 zhùfú blessing
-8. 熟悉 shúxī familiar
-9. 仿佛 fǎngfú as if
-10. 笑脸（臉） xiàoliǎn smiling face
-11. 热（熱）情 rèqíng enthusiasm
-12. 感动（動） gǎndòng be moved
+|1. 束 |shù |bunch|
+|2. 鲜（鮮）花 |xiānhuā |fresh flowers|
+|3. 爱（愛）心 |àixīn |heart|
+|4. 周围（圍） |zhōuwéi |surrounding|
+|5. 背面 |bèimiàn |back|
+|6. 横七竖（豎）八 |héngqī-shùbā |in disorder|
+|7. 祝福 |zhùfú |blessing|
+|8. 熟悉 |shúxī |familiar|
+|9. 仿佛 |fǎngfú |as if|
+|10. 笑脸（臉） |xiàoliǎn |smiling face|
+|11. 热（熱）情 |rèqíng |enthusiasm|
+|12. 感动（動） |gǎndòng |be moved|
 
 ### 练习
 1 读一读
@@ -208,7 +208,7 @@ D. 解释了孔子的思想
 
 ## Questions
 
-### 1. [matching] 一、生词拼音连线：将下列生词与对应的拼音连线。
+### 1. [shengci] 一、生词拼音连线：将下列生词与对应的拼音连线。
 **Difficulty:** easy
 **Pinyin:** Shēngcí pīnyīn liánxiàn.
 **Pairs:**
@@ -225,47 +225,47 @@ D. 解释了孔子的思想
 - 热情 -> rèqíng
 - 感动 -> gǎndòng
 
-### 2. [identification] 二、组词：请用“花”组 2 到 3 个词语（用 / 分隔）。
+### 2. [zuci] 二、组词：请用“花”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "huā" zǔ èr dào sān gè cíyǔ.
 **Answer:** 鲜花/花儿/花朵
 
-### 3. [identification] 二、组词：请用“心”组 2 到 3 个词语（用 / 分隔）。
+### 3. [zuci] 二、组词：请用“心”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "xīn" zǔ èr dào sān gè cíyǔ.
 **Answer:** 爱心/开心/关心
 
-### 4. [identification] 二、组词：请用“面”组 2 到 3 个词语（用 / 分隔）。
+### 4. [zuci] 二、组词：请用“面”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "miàn" zǔ èr dào sān gè cíyǔ.
 **Answer:** 背面/正面/上面
 
-### 5. [identification] 二、组词：请用“祝”组 2 到 3 个词语（用 / 分隔）。
+### 5. [zuci] 二、组词：请用“祝”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** average
 **Pinyin:** Qǐng yòng "zhù" zǔ èr dào sān gè cíyǔ.
 **Answer:** 祝福/祝愿/庆祝
 
-### 6. [identification] 二、组词：请用“笑”组 2 到 3 个词语（用 / 分隔）。
+### 6. [zuci] 二、组词：请用“笑”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "xiào" zǔ èr dào sān gè cíyǔ.
 **Answer:** 笑脸/笑着/大笑
 
-### 7. [identification] 二、组词：请用“情”组 2 到 3 个词语（用 / 分隔）。
+### 7. [zuci] 二、组词：请用“情”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "qíng" zǔ èr dào sān gè cíyǔ.
 **Answer:** 热情/心情/事情
 
-### 8. [identification] 二、组词：请用“感”组 2 到 3 个词语（用 / 分隔）。
+### 8. [zuci] 二、组词：请用“感”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "gǎn" zǔ èr dào sān gè cíyǔ.
 **Answer:** 感动/感谢/感觉
 
-### 9. [identification] 二、组词：请用“动”组 2 到 3 个词语（用 / 分隔）。
+### 9. [zuci] 二、组词：请用“动”组 2 到 3 个词语（用 / 分隔）。
 **Difficulty:** easy
 **Pinyin:** Qǐng yòng "dòng" zǔ èr dào sān gè cíyǔ.
 **Answer:** 感动/动手/活动
 
-### 10. [matching] 三、搭配短语（第 1 组）：将前半部分与后半部分一对一连线。
+### 10. [dapeiduanyu] 三、搭配短语（第 1 组）：将前半部分与后半部分一对一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì yī zǔ).
 **Pairs:**
@@ -280,7 +280,7 @@ D. 解释了孔子的思想
 - 一张张 -> 可爱的笑脸
 - 一朵朵 -> 五颜六色的花儿
 
-### 11. [matching] 三、搭配短语（第 2 组）：将前半部分与后半部分一对一连线。
+### 11. [dapeiduanyu] 三、搭配短语（第 2 组）：将前半部分与后半部分一对一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì èr zǔ).
 **Pairs:**
@@ -293,7 +293,7 @@ D. 解释了孔子的思想
 - 周围坐着 -> 十几个学生
 - 放着一束 -> 美丽的鲜花
 
-### 12. [matching] 三、搭配短语（第 3 组）：将前半部分与后半部分一对一连线。
+### 12. [dapeiduanyu] 三、搭配短语（第 3 组）：将前半部分与后半部分一对一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì sān zǔ).
 **Pairs:**
@@ -304,32 +304,32 @@ D. 解释了孔子的思想
 - 放着一张 -> 白色的卡片
 - 放着 -> 全家人的照片
 
-### 13. [identification] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）1. “艹”：____
+### 13. [pianpang] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）1. “艹”：____
 **Difficulty:** average
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: cǎozìtóu.
 **Answer:** 花、节、著、落/花 节 著 落
 
-### 14. [identification] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）2. “亻”：____
+### 14. [pianpang] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）2. “亻”：____
 **Difficulty:** average
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: dānrénpáng.
 **Answer:** 仿、佛、们、你/仿 佛 们 你
 
-### 15. [identification] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）3. “忄”：____
+### 15. [pianpang] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）3. “忄”：____
 **Difficulty:** average
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: shùxīnpáng.
 **Answer:** 情、快、悦、懂/情 快 悦 懂
 
-### 16. [identification] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）4. “口”：____
+### 16. [pianpang] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）4. “口”：____
 **Difficulty:** average
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: kǒuzìpáng.
 **Answer:** 呢、吗、啦、吧/呢 吗 啦 吧
 
-### 17. [identification] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）5. “扌”：____
+### 17. [pianpang] 四、把偏旁相同的字放在一起：（花  仿  情  呢  拉  节  佛  快  吗  挂  著  们  悦  啦  找  落  你  懂  吧  打）5. “扌”：____
 **Difficulty:** average
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: tíshǒupáng.
 **Answer:** 拉、挂、找、打/拉 挂 找 打
 
-### 18. [matching] 五、连线成字（第 1 组）：将左右两栏的部件连线组成一个字。
+### 18. [lianxianchengzi] 五、连线成字（第 1 组）：将左右两栏的部件连线组成一个字。
 **Difficulty:** average
 **Pinyin:** Liánxiàn chéng zì (dì yī zǔ).
 **Pairs:**
@@ -342,7 +342,7 @@ D. 解释了孔子的思想
 - 囗 -> 韦（围）
 - 木 -> 交（校）
 
-### 19. [matching] 五、连线成字（第 2 组）：将左右两栏的部件连线组成一个字。
+### 19. [lianxianchengzi] 五、连线成字（第 2 组）：将左右两栏的部件连线组成一个字。
 **Difficulty:** average
 **Pinyin:** Liánxiàn chéng zì (dì èr zǔ).
 **Pairs:**
@@ -355,27 +355,27 @@ D. 解释了孔子的思想
 - 门 -> 市（闹）
 - 子 -> 亥（孩）
 
-### 20. [identification] 六、根据课文内容完成一段话（选词：熟悉  写满  爱心  祝  束  教师节  五颜六色  夹）：今天是____，下午有联欢会。陈老师一走进办公室，就看见桌子上放着一____鲜花，花儿的中间____着一张贺卡，一看就知道是孩子们自己做的。贺卡中间画着一个红色的____，周围有很多____的花儿，上面还写着“____您节日快乐！”贺卡背面____了孩子们的祝福。陈老师看着这些____的字，仿佛看见了学生们可爱的笑脸。她被孩子们的感染动了。
+### 20. [wanxingtiankong] 六、根据课文内容完成一段话（选词：熟悉  写满  爱心  祝  束  教师节  五颜六色  夹）：今天是____，下午有联欢会。陈老师一走进办公室，就看见桌子上放着一____鲜花，花儿的中间____着一张贺卡，一看就知道是孩子们自己做的。贺卡中间画着一个红色的____，周围有很多____的花儿，上面还写着“____您节日快乐！”贺卡背面____了孩子们的祝福。陈老师看着这些____的字，仿佛看见了学生们可爱的笑脸。她被孩子们的感染动了。
 **Difficulty:** difficult
 **Pinyin:** Gēnjù kèwén nèiróng wánchéng yí duàn huà.
 **Answer:** 教师节；束；夹；爱心；五颜六色；祝；写满；熟悉
 
-### 21. [identification] 七、组句（可填序号或整句）：1. 书的中间  2. 一张  3. 夹着  4. 小小的纸
+### 21. [zuju] 七、组句（可填序号或整句）：1. 书的中间  2. 一张  3. 夹着  4. 小小的纸
 **Difficulty:** average
 **Pinyin:** Shū de zhōngjiān jiāzhe yì zhāng xiǎoxiǎo de zhǐ.
 **Answer:** 1324/1 3 2 4/书的中间夹着一张小小的纸。/书的中间夹着一张小小的纸
 
-### 22. [identification] 七、组句（可填序号或整句）：1. 挂满了  2. 房间里  3. 图片  4. 各种各样的
+### 22. [zuju] 七、组句（可填序号或整句）：1. 挂满了  2. 房间里  3. 图片  4. 各种各样的
 **Difficulty:** average
 **Pinyin:** Fángjiān lǐ guàmǎn le gèzhǒng-gèyàng de túpiàn.
 **Answer:** 2143/2 1 4 3/房间里挂满了各种各样的图片。/房间里挂满了各种各样的图片
 
-### 23. [identification] 七、组句（可填序号或整句）：1. 这部电影  2. 感动了  3. 被  4. 大家
+### 23. [zuju] 七、组句（可填序号或整句）：1. 这部电影  2. 感动了  3. 被  4. 大家
 **Difficulty:** average
 **Pinyin:** Dàjiā bèi zhè bù diànyǐng gǎndòng le.
 **Answer:** 4312/4 3 1 2/大家被这部电影感动了。/大家被这部电影感动了
 
-### 24. [identification] 七、组句（可填序号或整句）：1. 天天  2. 祝  3. 你们  4. 快乐
+### 24. [zuju] 七、组句（可填序号或整句）：1. 天天  2. 祝  3. 你们  4. 快乐
 **Difficulty:** easy
 **Pinyin:** Zhù nǐmen tiāntiān kuàilè.
 **Answer:** 2314/2 3 1 4/祝你们天天快乐。/祝你们天天快乐
