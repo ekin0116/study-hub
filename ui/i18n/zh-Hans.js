@@ -66,7 +66,7 @@ export const ZH_HANS_DICT = {
     setupTitle: "设置本机 4 位家长 PIN 码",
     changeTitle: "修改家长 PIN 码",
     enterPrompt: "请输入本机的 4 位家长 PIN 码以解锁此操作。",
-    setupPrompt: "请创建一个仅保存在本机的 4 位家长 PIN 码，用于保护答案导出、家长改判（判对）和学习者档案管理。",
+    setupPrompt: "请创建一个仅保存在本机的 4 位家长 PIN 码，用于保护答案导出、家长改判（判对）和学生档案管理。",
     confirmPrompt: "请再次输入 4 位家长 PIN 码确认",
     placeholder: "4 位数字 PIN",
     unlock: "解锁",
@@ -79,30 +79,30 @@ export const ZH_HANS_DICT = {
     resetPinNote: "修改 PIN 码前请先验证当前 PIN 码。"
   },
   profiles: {
-    title: "学习者档案",
-    switcherLabel: "当前学习者",
+    title: "学生档案",
+    switcherLabel: "当前学生",
     manageBtn: "管理档案（需 PIN）",
-    createBtn: "新建学习者档案",
+    createBtn: "新建学生档案",
     nickname: "昵称",
     nicknamePlaceholder: "例如：Mia 或 小宇",
     colorDot: "标识颜色",
     icon: "头像图标",
     defaultLevel: "默认主年级 / 层级",
-    noProfileYet: "默认学习者",
+    noProfileYet: "默认学生",
     summaryBtn: "个人学习摘要（需 PIN）",
-    summaryTitle: "学习者进度摘要",
+    summaryTitle: "学生进度摘要",
     recentSessions: "近期测验记录",
     accuracyBySubject: "各学科与年级正确率",
     topMissedTopics: "高频错题知识点",
-    noSessionsYet: "该学习者暂无已完成的测验记录。",
+    noSessionsYet: "该学生暂无已完成的测验记录。",
     resetHistory: "清空该档案历史记录",
-    resetConfirm: "确定要清空该学习者的所有答题记录、未做/错题池及竞赛分数吗？其他档案不受影响。",
-    deleteConfirm: "确定要删除该学习者档案及其在本机上的全部记录吗？",
-    cannotDeleteLast: "本机至少需保留一个学习者档案。",
+    resetConfirm: "确定要清空该学生的所有答题记录、未做/错题池及竞赛分数吗？其他档案不受影响。",
+    deleteConfirm: "确定要删除该学生档案及其在本机上的全部记录吗？",
+    cannotDeleteLast: "本机至少需保留一个学生档案。",
     exportOne: "导出当前档案 (.json)",
     exportAll: "导出全部档案 (.json)",
     importProfiles: "导入档案 (.json)",
-    importSuccess: "已成功导入并合并学习者档案。",
+    importSuccess: "已成功导入并合并学生档案。",
     importError: "档案备份文件格式无效。"
   },
   library: {
@@ -228,7 +228,7 @@ export const ZH_HANS_DICT = {
   },
   report: {
     title: "测验成绩报告",
-    learnerLabel: "学习者",
+    learnerLabel: "学生",
     setCodeLabel: "套卷编号",
     scoreLabel: "得分",
     pointsScoreLabel: "竞赛总分",
@@ -370,6 +370,6 @@ export const ZH_HANS_DICT = {
   about: {
     title: "关于 Study Hub",
     description: "支持离线安装的静态网页学习中心，适合家庭日常复习、多语种测验、竞赛训练与打印学习资料包。",
-    deviceStorageNote: "测验成绩、学习者档案与家长 PIN 码均仅保存在各设备的本地存储中。"
+    deviceStorageNote: "测验成绩、学生档案与家长 PIN 码均仅保存在各设备的本地存储中。"
   }
 };
