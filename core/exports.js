@@ -799,7 +799,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
             }
 
             const gapAfterNum = /^\d+[.、．]/.test(String(displayItem.prompt || "").trim())
-              ? "&nbsp;&nbsp;&nbsp;"
+              ? "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
               : " ";
             return `
               <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;">
@@ -1316,7 +1316,7 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
           const subNum = i + 1;
           const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
           const cleanBody = stripHighlightMarkup(sec.body);
-          const gap = /^\d+[.、．]/.test(cleanBody) ? "   " : " ";
+          const gap = /^\d+[.、．]/.test(cleanBody) ? "     " : " ";
           const prefix = grp.hasSectionTitle ? `${subNum}.${gap}` : `${subNum}. [${typeLabel}]${gap}`;
 
           if (sec.kind === "cloze") {
