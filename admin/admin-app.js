@@ -537,7 +537,9 @@ function renderAdminTopbar() {
   applyDocumentLangAttribute(uiLang);
   applyThemePreference(prefs.theme);
 
-  document.getElementById("adminAppTitle").textContent = formatAppTitleWithVersion(identity);
+  const fullAdminTitle = formatAppTitleWithVersion(identity);
+  document.title = fullAdminTitle;
+  document.getElementById("adminAppTitle").textContent = fullAdminTitle;
   document.getElementById("adminModeBadge").textContent = t("common.adminModeBadge", {}, uiLang);
   document.getElementById("adminPrivateWarning").textContent = t("admin.privateDeviceWarning", {}, uiLang);
   document.getElementById("adminFooterIdentity").textContent = formatIdentityFooter(uiLang, identity);
@@ -1221,7 +1223,7 @@ function bindAdminEvents() {
         const meta = {
           appName: "Study Hub",
           authorName: sanitizeIdentityValue(document.getElementById("idAuthor").value) || "Jayson Chua",
-          version: sanitizeIdentityValue(document.getElementById("idVersion").value) || "0.5.0",
+          version: sanitizeIdentityValue(document.getElementById("idVersion").value) || getAppIdentity(adminState.appMeta).version,
           readingAliases: readingAliases.length ? readingAliases : [...DEFAULT_READING_ALIASES],
           readingTabLabels: Object.keys(readingTabLabels).length ? readingTabLabels : { ...DEFAULT_READING_TAB_LABELS }
         };
