@@ -87,7 +87,7 @@ export function normalizeSingleAnswer(raw, options = {}) {
     lessonLanguage = "en"
   } = options;
 
-  let text = toHalfWidth(String(raw ?? ""));
+  let text = toHalfWidth(String(raw ?? "").normalize("NFC"));
   text = text.replace(/\s+/g, " ").trim();
   text = stripTrailingPunctuation(text);
 
@@ -307,7 +307,9 @@ export function gradeQuizItem(item, response = {}, config = {}) {
       status,
       studentDisplay: studentVal,
       correctDisplay: `${item.answer} (命中 ${hitCount}/${needed})`,
-      replacementDisplay: ""
+      replacementDisplay: "",
+      pairMatchedCount: Math.min(hitCount, needed),
+      pairTotalCount: needed
     };
   }
 
