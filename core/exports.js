@@ -272,6 +272,27 @@ function buildClozeAnswerGridHtml(totalSlots) {
   return `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:8px;">${cells}</div>`;
 }
 
+function countItemSubUnits(item, options = {}) {
+  const raw = String(item?.prompt || "").trim();
+  if (/组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(raw)) {
+    return Math.max(1, Number(options.wordBuildCount) || 2);
+  }
+  if (item?.pattern === "pair-matching" && Array.isArray(item.pairs) && item.pairs.length > 0) {
+    return item.pairs.length;
+  }
+  if (/偏旁|部首/.test(raw)) {
+    const firstVar = String(item?.answer || "").split("/")[0] || "";
+    const chars = Array.from(new Set(Array.from(firstVar.replace(/[/／、，,;；.\s]+/g, ""))));
+    if (chars.length > 0) return chars.length;
+  }
+  const slots = String(item?.answer || "")
+    .split(/[;；]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (slots.length >= 2) return slots.length;
+  return 1;
+}
+
 function formatPromptForPrint(item) {
   return escapeHtml(item.prompt)
     .replace(/==([^=]+)==/g, "<u><strong>$1</strong></u>")
