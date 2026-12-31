@@ -165,6 +165,14 @@ function resolveDocHeading(defaultTitle, options = {}) {
   return custom || defaultTitle;
 }
 
+const ZH_SECTION_NUMS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五"];
+
+function renumberSectionTitle(title, index) {
+  const clean = String(title || "").replace(/^[一二三四五六七八九十百]+、\s*/, "").trim();
+  const numLabel = ZH_SECTION_NUMS[index] || String(index + 1);
+  return `${numLabel}、${clean}`;
+}
+
 function splitItemSectionPrefix(item, options = {}) {
   const uiLang = options.uiLang || getActiveUiLanguage();
   const raw = String(item?.prompt || "").trim();
