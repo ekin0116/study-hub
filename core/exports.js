@@ -1757,14 +1757,31 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
     if (blk.kind === "table") {
       const hasHead = Array.isArray(blk.headers) && blk.headers.some((h) => String(h || "").trim() !== "");
       const allRows = hasHead ? [blk.headers, ...(blk.rows || [])] : [...(blk.rows || [])];
-      const colCount = Math.max(1, ...allRows.map((r) => (Array.isArray(r) ? r.length : 1)));
-      const colW = contentWidth / colCount;
+      const colWidths = computeTableColumnWidths(
+        hasHead ? blk.headers : [],
+        blk.rows || [],
+        contentWidth,
+        12,
+        28
+      );
+      const colOffsets = [];
+      let accX = padX;
+      for (const w of colWidths) {
+        colOffsets.push(accX);
+        accX += w;
+      }
       for (let rIdx = 0; rIdx < allRows.length; rIdx += 1) {
         const rowCells = Array.isArray(allRows[rIdx]) ? allRows[rIdx] : [String(allRows[rIdx] ?? "")];
         const isHeaderRow = hasHead && rIdx === 0;
-        const rowH = 38;
+        const fontSpec = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.font = fontSpec;
+        const wrappedCols = colWidths.map((cw, cIdx) =>
+          wrapCanvasText(ctx, String(rowCells[cIdx] ?? ""), Math.max(24, cw - (hasHead ? 18 : 8)))
+        );
+        const maxLines = Math.max(1, ...wrappedCols.map((lines) => lines.length));
+        const rowH = maxLines * 30 + (hasHead ? 14 : 8);
         if (cursorY + rowH > maxY) startNewPage();
-        ctx.font = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.font = fontSpec;
         if (hasHead) {
           ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
           ctx.fillRect(padX, cursorY, contentWidth, rowH);
@@ -1773,8 +1790,11 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
           ctx.strokeRect(padX, cursorY, contentWidth, rowH);
         }
         ctx.fillStyle = "#111827";
-        rowCells.forEach((cell, cIdx) => {
-          ctx.fillText(String(cell ?? ""), padX + cIdx * colW + (hasHead ? 10 : 0), cursorY + 26);
+        wrappedCols.forEach((lines, cIdx) => {
+          const drawX = colOffsets[cIdx] + (hasHead ? 9 : 0);
+          lines.forEach((ln, lIdx) => {
+            ctx.fillText(ln, drawX, cursorY + 26 + lIdx * 30);
+          });
         });
         cursorY += rowH;
       }
