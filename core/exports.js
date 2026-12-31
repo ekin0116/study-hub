@@ -1776,13 +1776,39 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
         const isHeaderRow = hasHead && rIdx === 0;
         const fontSpec = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
         ctx.font = fontSpec;
-        const wrappedCols = colWidths.map((cw, cIdx) =>
-          wrapCanvasText(ctx, String(rowCells[cIdx] ?? ""), Math.max(24, cw - (hasHead ? 18 : 8)))
-        );
+        const fontFamily = '"Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif';
+        const wrappedCols = colWidths.map((cw, cIdx) => {
+          const maxW = Math.max(24, cw - (hasHead ? 18 : 8));
+          const runs = parseInlineRuns(rowCells[cIdx] ?? "");
+          const lines = [[]];
+          let lineW = 0;
+
+          for (const run of runs) {
+            const isBoldRun = isHeaderRow || run.bold;
+            ctx.font = `${isBoldRun ? "700" : "400"} 22px ${fontFamily}`;
+            for (const ch of Array.from(run.text)) {
+              if (ch === "\n") {
+                lines.push([]);
+                lineW = 0;
+                continue;
+              }
+              const chW = ctx.measureText(ch).width;
+              if (lineW + chW > maxW && lines[lines.length - 1].length > 0) {
+                lines.push([]);
+                lineW = 0;
+              }
+              const curLine = lines[lines.length - 1];
+              const prevSeg = curLine[curLine.length - 1];
+              if (prevSeg && prevSeg.bold === isBoldRun) prevSeg.text += ch;
+              else curLine.push({ text: ch, bold: isBoldRun });
+              lineW += chW;
+            }
+          }
+          return lines;
+        });
         const maxLines = Math.max(1, ...wrappedCols.map((lines) => lines.length));
         const rowH = maxLines * 30 + (hasHead ? 14 : 8);
         if (cursorY + rowH > maxY) startNewPage();
-        ctx.font = fontSpec;
         if (hasHead) {
           ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
           ctx.fillRect(padX, cursorY, contentWidth, rowH);
@@ -1792,9 +1818,15 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
         }
         ctx.fillStyle = "#111827";
         wrappedCols.forEach((lines, cIdx) => {
-          const drawX = colOffsets[cIdx] + (hasHead ? 9 : 0);
-          lines.forEach((ln, lIdx) => {
-            ctx.fillText(ln, drawX, cursorY + 26 + lIdx * 30);
+          const baseX = colOffsets[cIdx] + (hasHead ? 9 : 0);
+          lines.forEach((segs, lIdx) => {
+            let drawX = baseX;
+            const drawY = cursorY + 26 + lIdx * 30;
+            for (const seg of segs) {
+              ctx.font = `${seg.bold ? "700" : "400"} 22px ${fontFamily}`;
+              ctx.fillText(seg.text, drawX, drawY);
+              drawX += ctx.measureText(seg.text).width;
+            }
           });
         });
         cursorY += rowH;
