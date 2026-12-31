@@ -91,6 +91,28 @@
         "zh-Hant": "連線成字"
       },
       "archived": false
+    },
+    {
+      "id": "dapeiduanyu",
+      "pattern": "pair-matching",
+      "printLayout": "matching-columns",
+      "labels": {
+        "en": "Phrase Matching",
+        "zh-Hans": "搭配短语",
+        "zh-Hant": "搭配短語"
+      },
+      "archived": false
+    },
+    {
+      "id": "wanxingtiankong",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Cloze Passage",
+        "zh-Hans": "完形填空",
+        "zh-Hant": "完形填空"
+      },
+      "archived": false
     }
   ]
 }
