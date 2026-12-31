@@ -193,7 +193,7 @@ function splitItemSectionPrefix(item, options = {}) {
   }
 
   if (isRadical) {
-    const titleMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*[（(]([^）)]+)[）)]\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
+    const titleMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*[:：]?\s*[（(]([^）)]+)[）)]\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
     if (titleMatch) {
       const cleanBody = titleMatch[3].trim().replace(/[:：_＿\s]+$/, "");
       return {
@@ -217,7 +217,7 @@ function splitItemSectionPrefix(item, options = {}) {
     };
   }
 
-  const genericMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)\s*[:：]\s*([\s\S]*)$/);
+  const genericMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^:：\n]+)\s*[:：]\s*([\s\S]*)$/);
   if (genericMatch) {
     return {
       kind: "generic",
@@ -1158,7 +1158,7 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
     });
     blocks.push({
       kind: "subtitle",
-      text: `${t("runner.shuffleCodeLabel", { code }, uiLang)}${payload?.learnerName ? ` · ${payload.learnerName}` : ""}`
+      text: `${t("runner.shuffleCodeLabel", { code }, uiLang)}${isKey && payload?.learnerName ? ` · ${payload.learnerName}` : ""}`
     });
     if (isKey) {
       const rows = items.map((item, idx) => {
@@ -1735,19 +1735,22 @@ export function triggerPrintExport(options = {}) {
   const spec = resolveExportPageSpec(options);
   applyDynamicPrintPageRule(spec);
   if (typeof window !== "undefined" && typeof window.print === "function") {
-    const prevTitle = typeof document !== "undefined" ? document.title : "";
-    if (typeof document !== "undefined" && options.docType) {
+    const titleEl = typeof document !== "undefined" ? document.querySelector("title") : null;
+    const prevTitle = titleEl ? titleEl.textContent : "";
+    if (titleEl && options.docType) {
       const pdfName = buildExportFilename(options.docType, options.payload || {}, "pdf", options);
-      document.title = pdfName.replace(/\.pdf$/i, "");
+      titleEl.textContent = pdfName.replace(/\.pdf$/i, "");
+      document.title = titleEl.textContent;
     }
     const restoreTitle = () => {
-      if (typeof document !== "undefined" && prevTitle) {
+      if (titleEl && prevTitle) {
+        titleEl.textContent = prevTitle;
         document.title = prevTitle;
       }
       window.removeEventListener("afterprint", restoreTitle);
     };
     window.addEventListener("afterprint", restoreTitle);
     window.print();
-    setTimeout(restoreTitle, 1500);
+    setTimeout(restoreTitle, 3000);
   }
 }
