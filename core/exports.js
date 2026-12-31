@@ -1164,10 +1164,17 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
         options
       )
     });
+    const totalSubUnits = items.reduce((sum, it) => sum + countItemSubUnits(it, options), 0);
     blocks.push({
       kind: "subtitle",
       text: `${t("runner.shuffleCodeLabel", { code }, uiLang)}${isKey && payload?.learnerName ? ` · ${payload.learnerName}` : ""}`
     });
+    if (!isKey) {
+      blocks.push({
+        kind: "subtitle",
+        text: `${t("report.learnerLabel", {}, uiLang)}: ____________   ${t("report.dateLabel", {}, uiLang)}: ____________   ${t("report.scoreLabel", {}, uiLang)}: ______ / ${totalSubUnits}`
+      });
+    }
     if (isKey) {
       const rows = items.map((item, idx) => {
         const ans =
