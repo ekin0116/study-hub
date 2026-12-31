@@ -50,7 +50,7 @@ function parseYamlScalar(val) {
 }
 
 function parseFrontmatter(mdText) {
-  const text = String(mdText || "").replace(/\r\n/g, "\n");
+  const text = String(mdText || "").normalize("NFC").replace(/\r\n/g, "\n");
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) {
     return { meta: {}, body: text };
