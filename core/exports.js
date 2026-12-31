@@ -1236,6 +1236,40 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
           blocks.push({ kind: "table", headers: [], rows });
           continue;
         }
+        const allPairGroup =
+          grp.entries.length >= 2 &&
+          grp.entries.every(({ item }) => item.pattern === "pair-matching" && Array.isArray(item.pairs));
+        if (allPairGroup) {
+          for (let g = 0; g < grp.entries.length; g += 2) {
+            const leftEntry = grp.entries[g];
+            const rightEntry = grp.entries[g + 1] || null;
+            const leftPairs = leftEntry.item.pairs || [];
+            const leftRight = leftEntry.item.shuffledRight || leftPairs.map((p) => p.right);
+            const rightPairs = rightEntry ? rightEntry.item.pairs || [] : [];
+            const rightRight = rightEntry
+              ? rightEntry.item.shuffledRight || rightPairs.map((p) => p.right)
+              : [];
+
+            const titleRow = [
+              `${g + 1}. ${stripHighlightMarkup(leftEntry.sec.body)}`,
+              "",
+              rightEntry ? `${g + 2}. ${stripHighlightMarkup(rightEntry.sec.body)}` : "",
+              ""
+            ];
+            const maxLen = Math.max(leftPairs.length, rightPairs.length);
+            const mergedRows = [titleRow];
+            for (let r = 0; r < maxLen; r += 1) {
+              mergedRows.push([
+                leftPairs[r] ? `${r + 1}. ____ ${leftPairs[r].left}` : "",
+                leftPairs[r] ? `${String.fromCharCode(65 + r)}. ${stripPairBracketHint(leftRight[r] || "")}` : "",
+                rightPairs[r] ? `${r + 1}. ____ ${rightPairs[r].left}` : "",
+                rightPairs[r] ? `${String.fromCharCode(65 + r)}. ${stripPairBracketHint(rightRight[r] || "")}` : ""
+              ]);
+            }
+            blocks.push({ kind: "table", headers: [], rows: mergedRows });
+          }
+          continue;
+        }
 
         grp.entries.forEach(({ item, sec }, i) => {
           const subNum = i + 1;
