@@ -1484,15 +1484,8 @@ function computeTableColumnWidths(headers = [], rows = [], totalWidth = 9360, un
 
 function buildDocxTable(headers = [], rows = [], usableWidthTwips = 9360) {
   const hasHead = Array.isArray(headers) && headers.some((h) => String(h || "").trim() !== "");
-  const colCount = Math.max(
-    1,
-    hasHead ? headers.length : 0,
-    ...rows.map((r) => (Array.isArray(r) ? r.length : 1))
-  );
-  const baseCol = Math.floor(usableWidthTwips / colCount);
-  const colWidths = Array.from({ length: colCount }, (_, idx) =>
-    idx === colCount - 1 ? usableWidthTwips - baseCol * (colCount - 1) : baseCol
-  );
+  const colWidths = computeTableColumnWidths(headers, rows, usableWidthTwips, 115, 260);
+  const colCount = colWidths.length;
 
   const borderVal = hasHead ? "single" : "none";
   const borderDef = (tag) =>
