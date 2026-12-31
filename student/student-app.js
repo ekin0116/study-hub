@@ -479,7 +479,9 @@ function renderTopbarControls() {
   applyDocumentLangAttribute(uiLang);
   applyThemePreference(prefs.theme);
 
-  document.getElementById("studentAppTitle").textContent = formatAppTitleWithVersion(identity);
+  const fullAppTitle = formatAppTitleWithVersion(identity);
+  document.title = fullAppTitle;
+  document.getElementById("studentAppTitle").textContent = fullAppTitle;
   document.getElementById("studentModeBadge").textContent = t("common.studentModeBadge", {}, uiLang);
   document.getElementById("appFooterIdentity").textContent = formatIdentityFooter(uiLang, identity);
 
@@ -2465,7 +2467,14 @@ function bindStudentEvents() {
       } else if (id === "exportUnlockPinBtn") {
         requireParentPinThen(() => renderExportCenterView());
       } else if (id === "expRunPrintBtn") {
-        triggerPrintExport(getDevicePreferences());
+        const payload = await getExportPayloadForDocType(state.exportCfg.docType);
+        triggerPrintExport({
+          ...getDevicePreferences(),
+          docType: state.exportCfg.docType,
+          payload,
+          customDocTitle: String(state.exportCfg.customDocTitle || "").trim(),
+          shuffleCode: payload?.shuffleCode || ""
+        });
       } else if (btn.dataset.pngPage !== undefined) {
         const cards = state.exportCfg.pngCards || [];
         const picked = new Set(state.exportCfg.selectedPngPages || []);
