@@ -1,13 +1,13 @@
 ---
 id: flbhy05-b10-l07-laoshi-nin-xinkule
 title: "第七课 老师，您辛苦了"
-level: Grade 5
+level: 五年级
 level_id: grade-5
-subject: Chinese
+subject: 华语
 subject_id: chinese
 book: "菲律宾华语课本 第十册"
 book_id: feilvbin-huayu-keben-di-shi-ce
-term: Term 3
+term: 第三阶段
 language: zh-en
 content_kind: kewen
 case_sensitive: false
@@ -17,21 +17,30 @@ source: Pages 42-48, Exercise Book Pages 30-33
 ## Story Summary
 第七课《老师，您辛苦了》讲述教师节那天，陈老师走进办公室，发现桌子上放着一束鲜花和一张学生亲手做的贺卡，贺卡正反面画满图案并写满祝福，令她非常感动。本文件合并了课本第 42–48 页与练习册第 30–33 页（一、读一读至六、口头表达），复习题重点覆盖练习册题型、生词及练习里的“读一读”。
 
-## Key Notes
-- `束` (`shù`): bunch.
-- `鲜（鮮）花` (`xiānhuā`): fresh flowers.
-- `爱（愛）心` (`àixīn`): heart.
-- `周围（圍）` (`zhōuwéi`): surrounding.
-- `背面` (`bèimiàn`): back.
-- `横七竖（豎）八` (`héngqī-shùbā`): in disorder.
-- `祝福` (`zhùfú`): blessing.
-- `熟悉` (`shúxī`): familiar.
-- `仿佛` (`fǎngfú`): as if.
-- `笑脸（臉）` (`xiàoliǎn`): smiling face.
-- `热（熱）情` (`rèqíng`): enthusiasm.
-- `感动（動）` (`gǎndòng`): be moved.
-- `孔子` (`Kǒngzǐ`): 姓孔名丘，中国古代伟大的教育家和思想家（`sīxiǎngjiā`）；“子”是人们对他的尊敬称呼（`chēnghu`）。
-- `《论语》` (`Lúnyǔ`): 孔子的学生们把他们与孔子的谈话记录（`jìlù`）下来并编（`biān`）成的一本书。
+## 本课生词
+
+| 生词 | 拼音 | 英文 |
+| --- | --- | --- |
+| 1. 束 | shù | bunch |
+| 2. 鲜（鮮）花 | xiānhuā | fresh flowers |
+| 3. 爱（愛）心 | àixīn | heart |
+| 4. 周围（圍） | zhōuwéi | surrounding |
+| 5. 背面 | bèimiàn | back |
+| 6. 横七竖（豎）八 | héngqī-shùbā | in disorder |
+| 7. 祝福 | zhùfú | blessing |
+| 8. 熟悉 | shúxī | familiar |
+| 9. 仿佛 | fǎngfú | as if |
+| 10. 笑脸（臉） | xiàoliǎn | smiling face |
+| 11. 热（熱）情 | rèqíng | enthusiasm |
+| 12. 感动（動） | gǎndòng | be moved |
+
+## 阅读注释
+
+| 词语 | 拼音 | 释义 |
+| --- | --- | --- |
+| 1. 孔子 | Kǒngzǐ | 姓孔名丘，中国古代伟大的教育家和思想家（sīxiǎngjiā）；“子”是人们对他的尊敬称呼（chēnghu）。 |
+| 2. 《论语》 | Lúnyǔ | 孔子的学生们把他们与孔子的谈话记录（jìlù）下来并编（biān）成的一本书。 |
+
 
 ### 读一读与核心句型
 1. 动词短语（课本练习 1）：`拿起花儿`、`拿起笔`、`拿起杯子`；`画着一个爱心`、`夹着一片树叶`、`贴着他的照片`。
@@ -40,18 +49,18 @@ source: Pages 42-48, Exercise Book Pages 30-33
 4. 处所＋动词＋`着`（练习册一、读一读）：`前边站着一位老师`、`周围坐着十几个学生`、`中间夹着一张大大的贺卡`、`放着一束美丽的鲜花`、`放着一张白色的卡片`、`放着全家人的照片`。
 5. 改写句型：`……就像……` 可改写为 `……仿佛……`。
 
-## Comparison Table
+## 词语辨析与例句
 
-| Term | Pinyin | Meaning / Quick Clue |
-| --- | --- | --- |
-| `周围` | `zhōuwéi` | surrounding（如“这座房子周围种了许多漂亮的花儿”） |
-| `仿佛` | `fǎngfú` | as if（可替换“就像”，如“星星仿佛就是无数的小明灯”） |
-| `熟悉` | `shúxī` | familiar（如“一行行熟悉的字”“熟悉的脸”） |
-| `祝福` | `zhùfú` | blessing（如“收到来自朋友们的祝福”） |
-| `热情` | `rèqíng` | enthusiasm（如“那里的人们都很热情”） |
-| `感动` | `gǎndòng` | be moved（如“被孩子们的热情感动了”） |
-| `横七竖八` | `héngqī-shùbā` | in disorder（搭配“地写满 / 地放满 / 地挂满”） |
-| `背面` | `bèimiàn` | back（卡片的反面，与正面相对） |
+| 词语 | 拼音 | 英文 | 用法与例句 |
+| --- | --- | --- | --- |
+| `周围` | `zhōuwéi` | surrounding | 如“这座房子周围种了许多漂亮的花儿” |
+| `仿佛` | `fǎngfú` | as if | 可替换“就像”，如“星星仿佛就是无数的小明灯” |
+| `熟悉` | `shúxī` | familiar | 如“一行行熟悉的字”“熟悉的脸” |
+| `祝福` | `zhùfú` | blessing | 如“收到来自朋友们的祝福” |
+| `热情` | `rèqíng` | enthusiasm | 如“那里的人们都很热情” |
+| `感动` | `gǎndòng` | be moved | 如“被孩子们的热情感动了” |
+| `横七竖八` | `héngqī-shùbā` | in disorder | 搭配“地写满 / 地放满 / 地挂满” |
+| `背面` | `bèimiàn` | back | 卡片的反面，与正面相对 |
 
 ## 课文
 
