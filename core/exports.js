@@ -220,7 +220,7 @@ function splitItemSectionPrefix(item, options = {}) {
   const genericMatch = raw.match(/^([一二三四五六七八九十]+、\s*[^:：\n]+)\s*[:：]\s*([\s\S]*)$/);
   if (genericMatch) {
     const cleanTitle = genericMatch[1]
-      .replace(/[（(]\s*第\s*[0-9一二三四五六七八九十]+\s*组\s*[）)]/g, "")
+      .replace(/[（(][^）)]*[）)]/g, "")
       .trim();
     return {
       kind: "generic",
