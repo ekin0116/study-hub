@@ -86,18 +86,21 @@ source: Pages 42-48, Exercise Book Pages 30-33
 > EN: Teacher Chen was moved by the children's enthusiasm, and she said with a smile: "Children, thank you! Thank you!"
 
 ### 生词
-|1. 束 |shù |bunch|
-|2. 鲜（鮮）花 |xiānhuā |fresh flowers|
-|3. 爱（愛）心 |àixīn |heart|
-|4. 周围（圍） |zhōuwéi |surrounding|
-|5. 背面 |bèimiàn |back|
-|6. 横七竖（豎）八 |héngqī-shùbā |in disorder|
-|7. 祝福 |zhùfú |blessing|
-|8. 熟悉 |shúxī |familiar|
-|9. 仿佛 |fǎngfú |as if|
-|10. 笑脸（臉） |xiàoliǎn |smiling face|
-|11. 热（熱）情 |rèqíng |enthusiasm|
-|12. 感动（動） |gǎndòng |be moved|
+
+| | | |
+| --- | --- | --- |
+| 1. 束 | shù | bunch |
+| 2. 鲜（鮮）花 | xiānhuā | fresh flowers |
+| 3. 爱（愛）心 | àixīn | heart |
+| 4. 周围（圍） | zhōuwéi | surrounding |
+| 5. 背面 | bèimiàn | back |
+| 6. 横七竖（豎）八 | héngqī-shùbā | in disorder |
+| 7. 祝福 | zhùfú | blessing |
+| 8. 熟悉 | shúxī | familiar |
+| 9. 仿佛 | fǎngfú | as if |
+| 10. 笑脸（臉） | xiàoliǎn | smiling face |
+| 11. 热（熱）情 | rèqíng | enthusiasm |
+| 12. 感动（動） | gǎndòng | be moved |
 
 ### 练习
 1 读一读
