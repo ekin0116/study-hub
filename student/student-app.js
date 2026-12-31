@@ -1526,21 +1526,29 @@ async function renderExportCenterView() {
     };
 
     if (cfg.format === "png") {
-      cfg.pngCards = await renderPaginatedPngCards(cfg.docType, payload, exportOptions);
-      cfg.selectedPngPages = cfg.pngCards.map((c) => c.pageNumber);
-      previewHtml = `
-        <div class="png-cards-grid">
-          ${cfg.pngCards
-            .map(
-              (c) => `
-              <div class="png-card-frame">
-                <img src="${c.dataUrl}" alt="${escapeHtml(c.filename)}">
-                <div style="text-align:center;font-size:0.82rem;margin-top:6px;color:var(--text-muted);">${escapeHtml(t("exports.pngCardProgress", { current: c.pageNumber, total: c.totalPages }, uiLang))}</div>
-              </div>`
-            )
-            .join("")}
-        </div>
-      `;
+      try {
+        cfg.pngCards = await renderPaginatedPngCards(cfg.docType, payload, exportOptions);
+        cfg.selectedPngPages = cfg.pngCards.map((c) => c.pageNumber);
+      } catch (pngErr) {
+        cfg.pngCards = [];
+        cfg.selectedPngPages = [];
+        previewHtml = `<div class="notice notice-error">${escapeHtml(pngErr?.message || String(pngErr))}</div>`;
+      }
+      if (cfg.pngCards.length > 0) {
+        previewHtml = `
+          <div class="png-cards-grid">
+            ${cfg.pngCards
+              .map(
+                (c) => `
+                <div class="png-card-frame">
+                  <img src="${c.dataUrl}" alt="${escapeHtml(c.filename)}">
+                  <div style="text-align:center;font-size:0.82rem;margin-top:6px;color:var(--text-muted);">${escapeHtml(t("exports.pngCardProgress", { current: c.pageNumber, total: c.totalPages }, uiLang))}</div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        `;
+      }
     } else {
       const sheetHtml = generatePrintableHtmlDocument(cfg.docType, payload, exportOptions);
       previewHtml = `<div class="export-preview-stage" id="exportPrintStage">${sheetHtml}</div>`;
