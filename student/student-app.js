@@ -1070,7 +1070,6 @@ function renderQuizRunnerView() {
     if (isWordBuildItem) {
       const curWords = String(resp.value || "").split("/");
       inputHtml =
-        `<div style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">${escapeHtml(t("runner.wordBuildHeading", { count: wordBuildTarget }, uiLang))}</div>` +
         `<div class="two-col-grid">` +
         Array.from({ length: wordBuildTarget })
           .map(
@@ -1225,8 +1224,19 @@ function renderQuizRunnerView() {
       <div class="question-prompt">${formatPromptHtml(
         (() => {
           let p = String(item.prompt || "");
+          const wbCount = Math.max(1, Number(ses.wordBuildCount) || 2);
+          if (/组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(p)) {
+            const qChar = p.match(/[“"「『]([^”"」』]+)[”"」』]/);
+            const prefix = (p.match(/^([一二三四五六七八九十]+、)/) || ["", ""])[1];
+            return qChar
+              ? `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}：“${qChar[1]}”`
+              : `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}`;
+          }
           if (/偏旁|部首/.test(p)) {
-            p = p.replace(/[（(][^）)]+[）)]/, "");
+            p = p
+              .replace(/[（(][^）)]+[）)]/, "")
+              .replace(/[:：]\s*\d+[.、．]\s*/, "：")
+              .replace(/[:：_＿\s]+$/, "");
           } else if (/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]/.test(p)) {
             let slotIdx = 0;
             p = p
@@ -1240,6 +1250,7 @@ function renderQuizRunnerView() {
             Array.from(p.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)).length >= 2
           ) {
             p = p
+              .replace(/[（(][^）)]*[）)]/g, "")
               .replace(/\s*\d+\s*[.、．]\s*[^\d\n]+(?=\s+\d+\s*[.、．]|$)/g, "")
               .replace(/[:：]\s*$/, "");
           }
@@ -1403,7 +1414,7 @@ function renderScoreReportView() {
       return `
         <tr>
           <td>${idx + 1}</td>
-          <td><span class="badge">${escapeHtml(typeLabel)}</span><div style="margin-top:4px;">${formatPromptHtml(r.prompt)}</div></td>
+          <td>${/^[一二三四五六七八九十]+、/.test(String(r.prompt || "").trim()) ? "" : `<span class="badge">${escapeHtml(typeLabel)}</span>`}<div style="margin-top:4px;">${formatPromptHtml(r.prompt)}</div></td>
           <td>${escapeHtml(r.studentDisplay || t("report.noAnswerGiven", {}, uiLang))}</td>
           <td>
             <strong>${escapeHtml(r.correctDisplay)}</strong>
