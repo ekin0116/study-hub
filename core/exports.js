@@ -625,7 +625,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
         !isKey || !learnerName ? '<span class="export-answer-line" style="min-width:120px;"></span>' : escapeHtml(learnerName)
       }</div>
       <div><strong>${escapeHtml(t("report.dateLabel", {}, uiLang))}:</strong> <span class="export-answer-line" style="min-width:95px;"></span></div>
-      <div><strong>${escapeHtml(t("report.scoreLabel", {}, uiLang))}:</strong> ______ / ${items.length}</div>
+      <div><strong>${escapeHtml(t("report.scoreLabel", {}, uiLang))}:</strong> ______ / ${items.reduce((sum, it) => sum + countItemSubUnits(it, options), 0)}</div>
     </div>
   `;
 
@@ -1566,10 +1566,11 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
       const colCount = Math.max(1, ...allRows.map((r) => (Array.isArray(r) ? r.length : 1)));
       const colW = contentWidth / colCount;
       for (let rIdx = 0; rIdx < allRows.length; rIdx += 1) {
+        const rowCells = Array.isArray(allRows[rIdx]) ? allRows[rIdx] : [String(allRows[rIdx] ?? "")];
         const isHeaderRow = hasHead && rIdx === 0;
-        ctx.font = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
         const rowH = 38;
         if (cursorY + rowH > maxY) startNewPage();
+        ctx.font = `${isHeaderRow ? "700" : "400"} 22px "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
         if (hasHead) {
           ctx.fillStyle = isHeaderRow ? "#f3f4f6" : "#ffffff";
           ctx.fillRect(padX, cursorY, contentWidth, rowH);
@@ -1578,7 +1579,7 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
           ctx.strokeRect(padX, cursorY, contentWidth, rowH);
         }
         ctx.fillStyle = "#111827";
-        (allRows[rIdx] || []).forEach((cell, cIdx) => {
+        rowCells.forEach((cell, cIdx) => {
           ctx.fillText(String(cell ?? ""), padX + cIdx * colW + (hasHead ? 10 : 0), cursorY + 26);
         });
         cursorY += rowH;
