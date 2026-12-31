@@ -25,6 +25,72 @@
         "zh-Hant": "排序題 (Sequencing)"
       },
       "aliases": ["order", "chronological order", "sequencing"]
+    },
+    {
+      "id": "shengci",
+      "pattern": "pair-matching",
+      "printLayout": "matching-columns",
+      "labels": {
+        "en": "Vocabulary Matching",
+        "zh-Hans": "生词拼音连线",
+        "zh-Hant": "生詞拼音連線"
+      },
+      "archived": false
+    },
+    {
+      "id": "zuci",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Word Building",
+        "zh-Hans": "组词",
+        "zh-Hant": "組詞"
+      },
+      "archived": false
+    },
+    {
+      "id": "pianpang",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Radical Grouping",
+        "zh-Hans": "偏旁归类",
+        "zh-Hant": "偏旁歸類"
+      },
+      "archived": false
+    },
+    {
+      "id": "xuanliangci",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Measure Words",
+        "zh-Hans": "填选量词",
+        "zh-Hant": "填選量詞"
+      },
+      "archived": false
+    },
+    {
+      "id": "zuju",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Sentence Ordering",
+        "zh-Hans": "组句",
+        "zh-Hant": "組句"
+      },
+      "archived": false
+    },
+    {
+      "id": "lianxianchengzi",
+      "pattern": "pair-matching",
+      "printLayout": "matching-columns",
+      "labels": {
+        "en": "Character Combining",
+        "zh-Hans": "连线成字",
+        "zh-Hant": "連線成字"
+      },
+      "archived": false
     }
   ]
 }
