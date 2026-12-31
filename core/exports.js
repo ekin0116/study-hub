@@ -1387,17 +1387,28 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
   return blocks;
 }
 
-function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100, indentPx = 0, align = "" } = {}) {
+function buildDocxParagraph(
+  text,
+  { bold = false, sizeHalfPt = 21, after = 100, indentPx = 0, align = "", keepNext = false, keepLines = false } = {}
+) {
   const spacing = xmlTag("w:spacing", { "w:after": after });
   const ind = indentPx > 0 ? xmlTag("w:ind", { "w:left": Math.round(indentPx * 15) }) : "";
   const jc = align ? xmlTag("w:jc", { "w:val": align }) : "";
-  const pPr = xmlTag("w:pPr", {}, spacing + ind + jc);
+  const kn = keepNext ? xmlTag("w:keepNext") : "";
+  const kl = keepLines ? xmlTag("w:keepLines") : "";
+  const pPr = xmlTag("w:pPr", {}, spacing + ind + jc + kn + kl);
+  const rFonts = xmlTag("w:rFonts", {
+    "w:ascii": "Noto Sans",
+    "w:hAnsi": "Noto Sans",
+    "w:eastAsia": "Noto Sans SC"
+  });
   const runs = parseInlineRuns(text)
     .map((part) => {
       const rPr = xmlTag(
         "w:rPr",
         {},
-        (bold || part.bold ? xmlTag("w:b") : "") +
+        rFonts +
+          (bold || part.bold ? xmlTag("w:b") : "") +
           xmlTag("w:sz", { "w:val": sizeHalfPt }) +
           xmlTag("w:szCs", { "w:val": sizeHalfPt })
       );
@@ -1407,34 +1418,139 @@ function buildDocxParagraph(text, { bold = false, sizeHalfPt = 21, after = 100, 
   return xmlTag("w:p", {}, pPr + runs);
 }
 
-function buildDocxTable(headers = [], rows = []) {
-  const borderDef = (tag) => xmlTag(tag, { "w:val": "single", "w:sz": 4, "w:space": 0, "w:color": "9CA3AF" });
-  const tblPr = xmlTag("w:tblPr", {}, xmlTag("w:tblBorders", {}, ["w:top", "w:left", "w:bottom", "w:right", "w:insideH", "w:insideV"].map(borderDef).join("")));
-  const makeRow = (cells, isHead) =>
-    xmlTag("w:tr", {}, cells.map((cell) => xmlTag("w:tc", {}, buildDocxParagraph(String(cell ?? ""), { bold: isHead, sizeHalfPt: 19, after: 40 }))).join(""));
+function buildDocxTable(headers = [], rows = [], usableWidthTwips = 9360) {
   const hasHead = Array.isArray(headers) && headers.some((h) => String(h || "").trim() !== "");
-  return xmlTag("w:tbl", {}, tblPr + (hasHead ? makeRow(headers, true) : "") + rows.map((r) => makeRow(r, false)).join(""));
+  const colCount = Math.max(
+    1,
+    hasHead ? headers.length : 0,
+    ...rows.map((r) => (Array.isArray(r) ? r.length : 1))
+  );
+  const baseCol = Math.floor(usableWidthTwips / colCount);
+  const colWidths = Array.from({ length: colCount }, (_, idx) =>
+    idx === colCount - 1 ? usableWidthTwips - baseCol * (colCount - 1) : baseCol
+  );
+
+  const borderVal = hasHead ? "single" : "none";
+  const borderDef = (tag) =>
+    xmlTag(tag, {
+      "w:val": borderVal,
+      "w:sz": hasHead ? 4 : 0,
+      "w:space": 0,
+      "w:color": hasHead ? "9CA3AF" : "auto"
+    });
+  const tblPr = xmlTag(
+    "w:tblPr",
+    {},
+    xmlTag("w:tblW", { "w:w": usableWidthTwips, "w:type": "dxa" }) +
+      xmlTag("w:tblLayout", { "w:type": "fixed" }) +
+      xmlTag(
+        "w:tblBorders",
+        {},
+        ["w:top", "w:left", "w:bottom", "w:right", "w:insideH", "w:insideV"].map(borderDef).join("")
+      )
+  );
+  const tblGrid = xmlTag(
+    "w:tblGrid",
+    {},
+    colWidths.map((w) => xmlTag("w:gridCol", { "w:w": w })).join("")
+  );
+  const makeRow = (cells, isHead) =>
+    xmlTag(
+      "w:tr",
+      {},
+      xmlTag("w:trPr", {}, xmlTag("w:cantSplit")) +
+        Array.from({ length: colCount }, (_, cIdx) => {
+          const cellText = cells[cIdx] !== undefined ? String(cells[cIdx] ?? "") : "";
+          const tcPr = xmlTag("w:tcPr", {}, xmlTag("w:tcW", { "w:w": colWidths[cIdx], "w:type": "dxa" }));
+          return xmlTag(
+            "w:tc",
+            {},
+            tcPr + buildDocxParagraph(cellText, { bold: isHead, sizeHalfPt: 19, after: 40, keepLines: true })
+          );
+        }).join("")
+    );
+
+  return xmlTag(
+    "w:tbl",
+    {},
+    tblPr + tblGrid + (hasHead ? makeRow(headers, true) : "") + rows.map((r) => makeRow(r, false)).join("")
+  );
 }
 
 export function exportToDocxBlob(docType, payload, options = {}) {
   const spec = resolveExportPageSpec(options);
   const blocks = buildExportDocumentBlocks(docType, payload, options);
   const bodyNodes = [];
-
-  for (const blk of blocks) {
-    if (blk.kind === "title") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 30, after: 120, align: "center" }));
-    else if (blk.kind === "subtitle") bodyNodes.push(buildDocxParagraph(blk.text, { sizeHalfPt: 20, after: 140 }));
-    else if (blk.kind === "heading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 24, after: 90 }));
-    else if (blk.kind === "subheading") bodyNodes.push(buildDocxParagraph(blk.text, { bold: true, sizeHalfPt: 22, after: 60 }));
-    else if (blk.kind === "paragraph") bodyNodes.push(buildDocxParagraph(blk.text, { bold: Boolean(blk.bold), sizeHalfPt: 21, after: 70, indentPx: blk.indentPx || 0 }));
-    else if (blk.kind === "answerBlank") bodyNodes.push(buildDocxParagraph(blk.tianZiGe ? Array(blk.charCount || 6).fill("[田]").join(" ") : "________________________________________", { after: 120 }));
-    else if (blk.kind === "table") bodyNodes.push(buildDocxTable(blk.headers, blk.rows));
-    else if (blk.kind === "pageBreak") bodyNodes.push(xmlTag("w:p", {}, xmlTag("w:r", {}, xmlTag("w:br", { "w:type": "page" }))));
-    else if (blk.kind === "footer") bodyNodes.push(buildDocxParagraph(blk.text, { sizeHalfPt: 17, after: 40 }));
-  }
-
   const mmToTwips = (mm) => Math.round((mm / 25.4) * 1440);
   const inToTwips = (val) => Math.round(parseFloat(val) * 1440);
+  const usableWidthTwips = Math.max(
+    2880,
+    mmToTwips(spec.widthMm) - inToTwips(spec.margins.left) - inToTwips(spec.margins.right)
+  );
+
+  for (const blk of blocks) {
+    if (blk.kind === "title")
+      bodyNodes.push(
+        buildDocxParagraph(blk.text, {
+          bold: true,
+          sizeHalfPt: 30,
+          after: 120,
+          align: "center",
+          keepNext: true,
+          keepLines: true
+        })
+      );
+    else if (blk.kind === "subtitle")
+      bodyNodes.push(
+        buildDocxParagraph(blk.text, {
+          sizeHalfPt: 20,
+          after: 140,
+          align: "center",
+          keepNext: true
+        })
+      );
+    else if (blk.kind === "heading")
+      bodyNodes.push(
+        buildDocxParagraph(blk.text, {
+          bold: true,
+          sizeHalfPt: 24,
+          after: 90,
+          keepNext: true,
+          keepLines: true
+        })
+      );
+    else if (blk.kind === "subheading")
+      bodyNodes.push(
+        buildDocxParagraph(blk.text, {
+          bold: true,
+          sizeHalfPt: 22,
+          after: 60,
+          keepNext: true,
+          keepLines: true
+        })
+      );
+    else if (blk.kind === "paragraph")
+      bodyNodes.push(
+        buildDocxParagraph(blk.text, {
+          bold: Boolean(blk.bold),
+          sizeHalfPt: 21,
+          after: 70,
+          indentPx: blk.indentPx || 0,
+          keepLines: true
+        })
+      );
+    else if (blk.kind === "answerBlank")
+      bodyNodes.push(
+        buildDocxParagraph(
+          blk.tianZiGe ? Array(blk.charCount || 6).fill("[田]").join(" ") : "________________________________________",
+          { after: 120 }
+        )
+      );
+    else if (blk.kind === "table") bodyNodes.push(buildDocxTable(blk.headers, blk.rows, usableWidthTwips));
+    else if (blk.kind === "pageBreak")
+      bodyNodes.push(xmlTag("w:p", {}, xmlTag("w:r", {}, xmlTag("w:br", { "w:type": "page" }))));
+    else if (blk.kind === "footer") bodyNodes.push(buildDocxParagraph(blk.text, { sizeHalfPt: 17, after: 40 }));
+  }
   const pgSzAttrs = { "w:w": mmToTwips(spec.widthMm), "w:h": mmToTwips(spec.heightMm) };
   if (spec.orientation === "landscape") pgSzAttrs["w:orient"] = "landscape";
   const sectPr = xmlTag("w:sectPr", {}, xmlTag("w:pgSz", pgSzAttrs) + xmlTag("w:pgMar", {
