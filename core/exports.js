@@ -798,9 +798,12 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
               answerArea = `<div style="margin-top:6px;"><span class="export-answer-line" style="min-width:260px;"></span></div>`;
             }
 
+            const gapAfterNum = /^\d+[.、．]/.test(String(displayItem.prompt || "").trim())
+              ? "&nbsp;&nbsp;&nbsp;"
+              : " ";
             return `
               <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;">
-                <p class="export-item-prompt">${subNum}. ${typeTagHtml}${formatPromptForPrint(displayItem)}</p>
+                <p class="export-item-prompt">${subNum}.${gapAfterNum}${typeTagHtml}${formatPromptForPrint(displayItem)}</p>
                 ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
                 ${answerArea}
               </div>
@@ -1312,7 +1315,9 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
         grp.entries.forEach(({ item, sec }, i) => {
           const subNum = i + 1;
           const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
-          const prefix = grp.hasSectionTitle ? `${subNum}. ` : `${subNum}. [${typeLabel}] `;
+          const cleanBody = stripHighlightMarkup(sec.body);
+          const gap = /^\d+[.、．]/.test(cleanBody) ? "   " : " ";
+          const prefix = grp.hasSectionTitle ? `${subNum}.${gap}` : `${subNum}. [${typeLabel}]${gap}`;
 
           if (sec.kind === "cloze") {
             const fallbackCount = String(item.answer || "")
