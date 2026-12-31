@@ -66,7 +66,7 @@ export const ZH_HANT_DICT = {
     setupTitle: "設定本機 4 位家長 PIN 碼",
     changeTitle: "變更家長 PIN 碼",
     enterPrompt: "請輸入本機的 4 位家長 PIN 碼以解鎖此操作。",
-    setupPrompt: "請建立僅儲存於本機的 4 位家長 PIN 碼，用於保護答案匯出、家長改判（判對）與學習者檔案管理。",
+    setupPrompt: "請建立僅儲存於本機的 4 位家長 PIN 碼，用於保護答案匯出、家長改判（判對）與學生檔案管理。",
     confirmPrompt: "請再次輸入 4 位家長 PIN 碼確認",
     placeholder: "4 位數字 PIN",
     unlock: "解鎖",
@@ -79,30 +79,30 @@ export const ZH_HANT_DICT = {
     resetPinNote: "變更 PIN 碼前請先驗證目前的 PIN 碼。"
   },
   profiles: {
-    title: "學習者檔案",
-    switcherLabel: "目前學習者",
+    title: "學生檔案",
+    switcherLabel: "目前學生",
     manageBtn: "管理檔案（需 PIN）",
-    createBtn: "新增學習者檔案",
+    createBtn: "新增學生檔案",
     nickname: "暱稱",
     nicknamePlaceholder: "例如：Mia 或 小宇",
     colorDot: "識別顏色",
     icon: "頭像圖示",
     defaultLevel: "預設主年級 / 層級",
-    noProfileYet: "預設學習者",
+    noProfileYet: "預設學生",
     summaryBtn: "個人學習摘要（需 PIN）",
-    summaryTitle: "學習者進度摘要",
+    summaryTitle: "學生進度摘要",
     recentSessions: "近期測驗紀錄",
     accuracyBySubject: "各學科與年級正確率",
     topMissedTopics: "高頻錯題主題",
-    noSessionsYet: "該學習者尚無已完成的測驗紀錄。",
+    noSessionsYet: "該學生尚無已完成的測驗紀錄。",
     resetHistory: "清除此檔案歷史紀錄",
-    resetConfirm: "確定要清除該學習者的所有作答紀錄、未做/錯題庫及競賽分數嗎？其他檔案不受影響。",
-    deleteConfirm: "確定要刪除此學習者檔案及其在本機上的全部紀錄嗎？",
-    cannotDeleteLast: "本機至少須保留一個學習者檔案。",
+    resetConfirm: "確定要清除該學生的所有作答紀錄、未做/錯題庫及競賽分數嗎？其他檔案不受影響。",
+    deleteConfirm: "確定要刪除此學生檔案及其在本機上的全部紀錄嗎？",
+    cannotDeleteLast: "本機至少須保留一個學生檔案。",
     exportOne: "匯出目前檔案 (.json)",
     exportAll: "匯出全部檔案 (.json)",
     importProfiles: "匯入檔案 (.json)",
-    importSuccess: "已成功匯入並合併學習者檔案。",
+    importSuccess: "已成功匯入並合併學生檔案。",
     importError: "檔案備份格式無效。"
   },
   library: {
@@ -228,7 +228,7 @@ export const ZH_HANT_DICT = {
   },
   report: {
     title: "測驗成績報告",
-    learnerLabel: "學習者",
+    learnerLabel: "學生",
     setCodeLabel: "套卷編號",
     scoreLabel: "得分",
     pointsScoreLabel: "競賽總分",
@@ -370,6 +370,6 @@ export const ZH_HANT_DICT = {
   about: {
     title: "關於 Study Hub",
     description: "支援離線安裝的靜態網頁學習中心，適合家庭日常複習、多語種測驗、競賽訓練與列印學習資料包。",
-    deviceStorageNote: "測驗成績、學習者檔案與家長 PIN 碼皆僅儲存於各裝置的本機儲存空間中。"
+    deviceStorageNote: "測驗成績、學生檔案與家長 PIN 碼皆僅儲存於各裝置的本機儲存空間中。"
   }
 };
