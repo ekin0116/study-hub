@@ -218,7 +218,9 @@ source: Pages 49-55, Exercise Book Pages 34-37
 
 ## 问题
 
-### 1. [shengci] 生词拼音连线（第 1 组）：将本课生词与正确拼音一对一连线。
+### 1. [shengci] 一、生词拼音连线（第 1 组）：将本课生词与正确拼音一对一连线。
+**Difficulty:** easy
+**Pinyin:** Shēngcí pīnyīn liánxiàn (dì yī zǔ).
 **Pairs:**
 - 早饭 -> zǎofàn
 - 演讲 -> yǎnjiǎng
@@ -227,9 +229,10 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 喜气洋洋 -> xǐqì-yángyáng
 - 模仿 -> mófǎng
 - 形状 -> xíngzhuàng
-**Difficulty:** easy
 
-### 2. [shengci] 生词拼音连线（第 2 组）：将本课生词与正确拼音一对一连线。
+### 2. [shengci] 一、生词拼音连线（第 2 组）：将本课生词与正确拼音一对一连线。
+**Difficulty:** easy
+**Pinyin:** Shēngcí pīnyīn liánxiàn (dì èr zǔ).
 **Pairs:**
 - 生动 -> shēngdòng
 - 而 -> ér
@@ -238,95 +241,238 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 期间 -> qījiān
 - 服装 -> fúzhuāng
 - 提高 -> tí gāo
-**Difficulty:** easy
 
-### 3. [dapeiduanyu] 一、搭配短语（第 1 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+### 3. [dapeiduanyu] 二、搭配短语（第 1 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì yī zǔ).
 **Pairs:**
 - 穿上 -> 旗袍
 - 演讲 -> 比赛
 - 抗战 -> 期间
 - 兔子的 -> 形状
-**Difficulty:** easy
 
-### 4. [dapeiduanyu] 一、搭配短语（第 2 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+### 4. [dapeiduanyu] 二、搭配短语（第 2 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì èr zǔ).
 **Pairs:**
 - 穿上 -> 大衣
 - 朗诵 -> 比赛
 - 放假 -> 期间
 - 飞机的 -> 形状
-**Difficulty:** easy
 
-### 5. [dapeiduanyu] 一、搭配短语（第 3 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+### 5. [dapeiduanyu] 二、搭配短语（第 3 组）：将课本练习 1“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì sān zǔ).
 **Pairs:**
 - 穿上 -> 鞋子
 - 讲故事 -> 比赛
 - “华语周” -> 期间
 - 十二种动物的 -> 形状
-**Difficulty:** easy
 
-### 6. [dapeiduanyu] 一、搭配短语（第 4 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+### 6. [dapeiduanyu] 二、搭配短语（第 4 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì sì zǔ).
 **Pairs:**
 - 高高兴兴地 -> 去学校
 - 举办了 -> 演讲比赛
 - 学校里到处 -> 喜气洋洋
 - 模仿 -> 他说的话
 - 欣赏 -> 我做的花灯
-**Difficulty:** easy
 
-### 7. [dapeiduanyu] 一、搭配短语（第 5 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+### 7. [dapeiduanyu] 二、搭配短语（第 5 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì wǔ zǔ).
 **Pairs:**
 - 高高兴兴地 -> 看花灯
 - 举办了 -> 作文比赛
 - 马路上到处 -> 喜气洋洋
 - 模仿 -> 老师的发音
 - 欣赏 -> 我写的春联
-**Difficulty:** easy
 
-### 8. [dapeiduanyu] 一、搭配短语（第 6 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+### 8. [dapeiduanyu] 二、搭配短语（第 6 组）：将练习册“读一读”前半部分与后半部分一对一连线。
+**Difficulty:** easy
+**Pinyin:** Dāpèi duǎnyǔ (dì liù zǔ).
 **Pairs:**
 - 高高兴兴地 -> 参加各种比赛
 - 举办了 -> 讲故事比赛
 - 城市里到处 -> 喜气洋洋
 - 模仿 -> 十二种动物的形状
 - 欣赏 -> 我表演的节目
+
+### 9. [xuancitiankong] 二、填空（选词：喜气洋洋  期间  形状  旗袍  模仿）：1. 在春节____，中国有很多有意思的活动。
 **Difficulty:** easy
+**Pinyin:** Zài Chūnjié ____, Zhōngguó yǒu hěn duō yǒuyìsi de huódòng.
+**Answer:** 期间
+
+### 10. [xuancitiankong] 二、填空（选词：喜气洋洋  期间  形状  旗袍  模仿）：2. 老师们穿上____非常漂亮。
+**Difficulty:** easy
+**Pinyin:** Lǎoshīmen chuān shàng ____ fēicháng piàoliang.
+**Answer:** 旗袍
+
+### 11. [xuancitiankong] 二、填空（选词：喜气洋洋  期间  形状  旗袍  模仿）：3. 弟弟在纸上画出了各种各样的____。
+**Difficulty:** easy
+**Pinyin:** Dìdi zài zhǐ shàng huà chū le gèzhǒng-gèyàng de ____.
+**Answer:** 形状
+
+### 12. [xuancitiankong] 二、填空（选词：喜气洋洋  期间  形状  旗袍  模仿）：4. 她可以____飞机飞过的声音。
+**Difficulty:** easy
+**Pinyin:** Tā kěyǐ ____ fēijī fēiguò de shēngyīn.
+**Answer:** 模仿
+
+### 13. [xuancitiankong] 二、填空（选词：喜气洋洋  期间  形状  旗袍  模仿）：5. 过年的时候，每个人的脸上都是____的。
+**Difficulty:** easy
+**Pinyin:** Guònián de shíhou, měi ge rén de liǎn shàng dōu shì ____ de.
+**Answer:** 喜气洋洋
+
+### 14. [zuju] 三、组句：1. 参加了  2. 比赛  3. 作文  4. 我
+**Difficulty:** easy
+**Answer:** 4132/我参加了作文比赛
+
+### 15. [zuju] 三、组句：1. 极了  2. 老师写的  3. 好看  4. 春联
+**Difficulty:** easy
+**Answer:** 2431/老师写的春联好看极了
+
+### 16. [zuju] 三、组句：1. 这次的展览  2. 有趣  3. 热闹  4. 而
+**Difficulty:** average
+**Answer:** 1342/1243/这次的展览热闹而有趣/这次的展览有趣而热闹
+
+### 17. [zuju] 三、组句：1. 教室门前  2. 在  3. 妈妈  4. 出现
+**Difficulty:** average
+**Answer:** 3421/妈妈出现在教室门前
 
 ### 18. [wanchengjuzi] 四、完成句子：1. 请用“形容词 + 而 + 形容词”的结构完成句子（例：十二生肖灯，每一个都 生动而可爱 。）（1）我们学校的“华语周”活动____。
-**Answer:** 热闹而有趣
 **Difficulty:** average
+**Pinyin:** Wǒmen xuéxiào de “Huáyǔzhōu” huódòng ____.
+**Answer:** 热闹而有趣
 
 ### 19. [wanchengjuzi] 四、完成句子：1. 请用“形容词 + 而 + 形容词”的结构完成句子（例：十二生肖灯，每一个都 生动而可爱 。）（2）他是我们的班长，我觉得他____。
-**Answer:** 聪明而友好
 **Difficulty:** average
+**Pinyin:** Tā shì wǒmen de bānzhǎng, wǒ juéde tā ____.
+**Answer:** 聪明而友好
 
 ### 20. [wanchengjuzi] 四、完成句子：1. 请用“形容词 + 而 + 形容词”的结构完成句子（例：十二生肖灯，每一个都 生动而可爱 。）（3）集尼车是菲律宾的主要交通工具，它____。
-**Answer:** 方便而便宜
 **Difficulty:** average
+**Pinyin:** Jíníchē shì Fēilǜbīn de zhǔyào jiāotōng gōngjù, tā ____.
+**Answer:** 方便而便宜
 
 ### 21. [wanchengjuzi] 四、完成句子：2. 请用“要是……，该多好啊！”完成句子（例：这样有趣的“华语周”，要是 能经常举行 ，该多好啊！）（1）我只能一个人去了，要是____，该多好啊！
-**Answer:** 你也能一起去
 **Difficulty:** average
+**Pinyin:** Wǒ zhǐ néng yí ge rén qù le, yàoshi ____, gāi duō hǎo a!
+**Answer:** 你也能一起去
 
 ### 22. [wanchengjuzi] 四、完成句子：2. 请用“要是……，该多好啊！”完成句子（例：这样有趣的“华语周”，要是 能经常举行 ，该多好啊！）（2）我没有坐过飞机，要是____，该多好啊！
-**Answer:** 有机会坐一次飞机
 **Difficulty:** average
+**Pinyin:** Wǒ méiyǒu zuòguò fēijī, yàoshi ____, gāi duō hǎo a!
+**Answer:** 有机会坐一次飞机
 
 ### 23. [wanchengjuzi] 四、完成句子：2. 请用“要是……，该多好啊！”完成句子（例：这样有趣的“华语周”，要是 能经常举行 ，该多好啊！）（3）这次考试我没考好，要是____，该多好啊！
-**Answer:** 平时多努力复习
 **Difficulty:** average
+**Pinyin:** Zhè cì kǎoshì wǒ méi kǎohǎo, yàoshi ____, gāi duō hǎo a!
+**Answer:** 平时多努力复习
 
 ### 24. [wanxingtiankong] 五、根据课文内容，完成下面一段话（选词：作文  写春联  表演  展览  好看极了  十二生肖  生动  旗袍  传统  热闹  提高  帮助）：我们学校的“华语周”活动开始了。学校活动丰富多彩，有讲故事比赛、演讲比赛、朗诵比赛和____比赛，还有____、做花灯和文艺节目____。最吸引我的是中国花灯____，一间教室里挂满了花灯，____。我最喜欢____灯。它们个个都____而可爱。老师们都穿上了____，看起来真漂亮，这是中国的____服装。这样____而有趣的“华语周”活动，对____我们的华语水平来说，确实很有____。
-**Answer:** 作文；写春联；表演；展览；好看极了；十二生肖；生动；旗袍；传统；热闹；提高；帮助
 **Difficulty:** difficult
+**Pinyin:** Gēnjù kèwén nèiróng, wánchéng xiàmiàn yí duàn huà.
+**Answer:** 作文；写春联；表演；展览；好看极了；十二生肖；生动；旗袍；传统；热闹；提高；帮助
 
 ### 25. [koutoubiaoda] 六、口头表达：“华语周”有很多和中华文化有关的活动，比如写春联、做花灯，它们都很有意思。如果要在中国举办一个“菲律宾文化周”，你觉得应该举办哪些活动？请你说一说！
-**Answer:** 可以举办菲律宾传统舞蹈表演、竹竿舞体验、传统服饰展示、菲律宾美食节和手工艺品制作等活动。
 **Difficulty:** average
+**Pinyin:** “Huáyǔzhōu” yǒu hěn duō hé Zhōnghuá wénhuà yǒuguān de huódòng, bǐrú xiě chūnlián, zuò huādēng, tāmen dōu hěn yǒuyìsi. Rúguǒ yào zài Zhōngguó jǔbàn yí ge “Fēilǜbīn Wénhuàzhōu”, nǐ juéde yīnggāi jǔbàn nǎxiē huódòng? Qǐng nǐ shuō yi shuō!
+**Answer:** 可以举办菲律宾传统舞蹈表演、竹竿舞体验、传统服饰展示、菲律宾美食节和手工艺品制作等活动。
 
 ### 26. [zuowen] 七、作文：根据下面的提示，写一段话。字数 80 字左右。你的学校里一定举办过各种各样的活动吧！“华语周”、运动会、音乐会、儿童节活动……你最喜欢的活动是什么？你为什么喜欢它？有什么难忘的经历？请你写下来。
-**Answer:** 我最喜欢的学校活动是“华语周”。那一天，教室里挂满了五颜六色的花灯，老师们穿上了漂亮的旗袍。我亲手做了一个兔子灯参加展览，同学们都夸它生动可爱，我感到非常开心和自豪。
 **Difficulty:** difficult
+**Pinyin:** Gēnjù xiàmiàn de tíshì, xiě yí duàn huà. Zìshù bāshí zì zuǒyòu.
+**Answer:** 我最喜欢的学校活动是“华语周”。那一天，教室里挂满了五颜六色的花灯，老师们穿上了漂亮的旗袍。我亲手做了一个兔子灯参加展览，同学们都夸它生动可爱，我感到非常开心和自豪。
 
 ### 27. [xuanliangci] 八、填选量词（选量词：间  种  个）：1. 一____教室；2. 十二____动物；3. 一____兔子灯；4. 一____装饰品；5. 一____大圆球；6. 一____花灯
-**Answer:** 间；种；个；种；个；个
 **Difficulty:** easy
+**Pinyin:** Tiánxuǎn liàngcí.
+**Answer:** 间；种；个；种；个；个
+
+### 28. [pianpang] 九、把偏旁相同的字放在一起：（花  演  节  讲  朗  灯  艺  活  诵  炮  荷  流  诗  期  烧  草  海  说  朝  蜡）1. “艹”：____
+**Difficulty:** easy
+**Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: cǎozìtóu.
+**Answer:** 花、节、艺、荷、草/花 节 艺 荷 草
+
+### 29. [pianpang] 九、把偏旁相同的字放在一起：（花  演  节  讲  朗  灯  艺  活  诵  炮  荷  流  诗  期  烧  草  海  说  朝  蜡）2. “氵”：____
+**Difficulty:** easy
+**Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: sāndiǎnshuǐ.
+**Answer:** 演、活、流、海/演 活 流 海
+
+### 30. [pianpang] 九、把偏旁相同的字放在一起：（花  演  节  讲  朗  灯  艺  活  诵  炮  荷  流  诗  期  烧  草  海  说  朝  蜡）3. “讠”：____
+**Difficulty:** easy
+**Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: yánzìpáng.
+**Answer:** 讲、诵、诗、说/讲 诵 诗 说
+
+### 31. [pianpang] 九、把偏旁相同的字放在一起：（花  演  节  讲  朗  灯  艺  活  诵  炮  荷  流  诗  期  烧  草  海  说  朝  蜡）4. “月”：____
+**Difficulty:** average
+**Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: yuèzìpáng.
+**Answer:** 朗、期、朝/朗 期 朝
+
+### 32. [pianpang] 九、把偏旁相同的字放在一起：（花  演  节  讲  朗  灯  艺  活  诵  炮  荷  流  诗  期  烧  草  海  说  朝  蜡）5. “火”：____
+**Difficulty:** easy
+**Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: huǒzìpáng.
+**Answer:** 灯、炮、烧/灯 炮 烧
+
+### 33. [lianxianchengzi] 十、连线成字（第 1 组）：将左右两部分一对一连线成字。
+**Difficulty:** easy
+**Pinyin:** Liánxiàn chéng zì (dì yī zǔ).
+**Pairs:**
+- 艹 -> 化（花）
+- 火 -> 丁（灯）
+- 讠 -> 井（讲）
+- 氵 -> 舌（活）
+- 其 -> 月（期）
+- 亻 -> 仿（仿）
+
+### 34. [lianxianchengzi] 十、连线成字（第 2 组）：将左右两部分一对一连线成字。
+**Difficulty:** average
+**Pinyin:** Liánxiàn chéng zì (dì èr zǔ).
+**Pairs:**
+- 斤 -> 欠（欣）
+- 衤 -> 包（袍）
+- 门 -> 日（间）
+- 良 -> 月（朗）
+- 讠 -> 甬（诵）
+- 扌 -> 巴（把）
+
+### 35. [zuci] 十一、组词：请用“讲”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “jiǎng” zǔcí.
+**Answer:** 讲故事/演讲/讲话/听讲
+
+### 36. [zuci] 十一、组词：请用“朗”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “lǎng” zǔcí.
+**Answer:** 朗诵/朗读/晴朗/明朗
+
+### 37. [zuci] 十一、组词：请用“形”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “xíng” zǔcí.
+**Answer:** 形状/图形/方形/圆形
+
+### 38. [zuci] 十一、组词：请用“动”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “dòng” zǔcí.
+**Answer:** 生动/活动/动物/运动
+
+### 39. [zuci] 十一、组词：请用“赏”组词。
+**Difficulty:** average
+**Pinyin:** Qǐng yòng “shǎng” zǔcí.
+**Answer:** 欣赏/观赏/奖赏/赏花
+
+### 40. [zuci] 十一、组词：请用“期”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “qī” zǔcí.
+**Answer:** 期间/星期/日期/假期
+
+### 41. [zuci] 十一、组词：请用“装”组词。
+**Difficulty:** average
+**Pinyin:** Qǐng yòng “zhuāng” zǔcí.
+**Answer:** 服装/装饰/装满/安装
+
+### 42. [zuci] 十一、组词：请用“高”组词。
+**Difficulty:** easy
+**Pinyin:** Qǐng yòng “gāo” zǔcí.
+**Answer:** 提高/高高兴兴/高兴/高大
