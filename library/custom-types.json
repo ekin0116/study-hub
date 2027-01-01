@@ -113,6 +113,50 @@
         "zh-Hant": "完形填空"
       },
       "archived": false
+    },
+    {
+      "id": "xuancitiankong",
+      "pattern": "short-typed",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Word-Bank Fill-in",
+        "zh-Hans": "选词填空",
+        "zh-Hant": "選詞填空"
+      },
+      "archived": false
+    },
+    {
+      "id": "wanchengjuzi",
+      "pattern": "open-ended",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Sentence Completion",
+        "zh-Hans": "完成句子",
+        "zh-Hant": "完成句子"
+      },
+      "archived": false
+    },
+    {
+      "id": "koutoubiaoda",
+      "pattern": "open-ended",
+      "printLayout": "boxed-writing",
+      "labels": {
+        "en": "Oral Expression",
+        "zh-Hans": "口头表达",
+        "zh-Hant": "口頭表達"
+      },
+      "archived": false
+    },
+    {
+      "id": "zuowen",
+      "pattern": "open-ended",
+      "printLayout": "boxed-writing",
+      "labels": {
+        "en": "Composition",
+        "zh-Hans": "作文",
+        "zh-Hant": "作文"
+      },
+      "archived": false
     }
   ]
 }
