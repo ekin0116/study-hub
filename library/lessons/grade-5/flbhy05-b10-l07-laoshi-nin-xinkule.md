@@ -220,7 +220,7 @@ D. 解释了孔子的思想
 
 ## Questions
 
-### 1. [shengci] 一、生词拼音连线：将下列生词与对应的拼音连线。
+### 1. [shengci] 一、生词拼音连线：将生词与拼音连线。
 **Difficulty:** easy
 **Pinyin:** Shēngcí pīnyīn liánxiàn.
 **Pairs:**
@@ -277,7 +277,7 @@ D. 解释了孔子的思想
 **Pinyin:** Qǐng yòng "dòng" zǔ èr dào sān gè cíyǔ.
 **Answer:** 感动/动手/活动
 
-### 10. [dapeiduanyu] 三、搭配短语（第 1 组）：将前半部分与后半部分一对一连线。
+### 10. [dapeiduanyu] 三、搭配短语（第 1 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì yī zǔ).
 **Pairs:**
@@ -292,7 +292,7 @@ D. 解释了孔子的思想
 - 一张张 -> 可爱的笑脸
 - 一朵朵 -> 五颜六色的花儿
 
-### 11. [dapeiduanyu] 三、搭配短语（第 2 组）：将前半部分与后半部分一对一连线。
+### 11. [dapeiduanyu] 三、搭配短语（第 2 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì èr zǔ).
 **Pairs:**
@@ -305,7 +305,7 @@ D. 解释了孔子的思想
 - 周围坐着 -> 十几个学生
 - 放着一束 -> 美丽的鲜花
 
-### 12. [dapeiduanyu] 三、搭配短语（第 3 组）：将前半部分与后半部分一对一连线。
+### 12. [dapeiduanyu] 三、搭配短语（第 3 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì sān zǔ).
 **Pairs:**
@@ -341,7 +341,7 @@ D. 解释了孔子的思想
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: tíshǒupáng.
 **Answer:** 拉、挂、找、打/拉 挂 找 打
 
-### 18. [lianxianchengzi] 五、连线成字（第 1 组）：将左右两栏的部件连线组成一个字。
+### 18. [lianxianchengzi] 五、连线成字（第 1 组）：将左右部件连成字。
 **Difficulty:** average
 **Pinyin:** Liánxiàn chéng zì (dì yī zǔ).
 **Pairs:**
@@ -354,7 +354,7 @@ D. 解释了孔子的思想
 - 囗 -> 韦（围）
 - 木 -> 交（校）
 
-### 19. [lianxianchengzi] 五、连线成字（第 2 组）：将左右两栏的部件连线组成一个字。
+### 19. [lianxianchengzi] 五、连线成字（第 2 组）：将左右部件连成字。
 **Difficulty:** average
 **Pinyin:** Liánxiàn chéng zì (dì èr zǔ).
 **Pairs:**
