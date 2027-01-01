@@ -248,17 +248,72 @@ function splitItemSectionPrefix(item, options = {}) {
   };
 }
 
-function formatNumberedClozePassage(bodyText, fallbackSlotCount = 0) {
+function buildDynamicBlankUnderscores(answerText = "") {
+  const firstVariant = String(answerText || "").split("/")[0].trim();
+  const units = Math.max(4, measureVisualUnits(firstVariant) + 2);
+  return "_".repeat(Math.min(18, units));
+}
+
+function computeBalancedGridDims(itemCount, maxCols = 4) {
+  const n = Math.max(0, Number(itemCount) || 0);
+  if (n <= 0) return { rows: 0, cols: 0 };
+  const rows = Math.ceil(n / maxCols);
+  const cols = Math.ceil(n / rows);
+  return { rows, cols };
+}
+
+function formatNumberedClozePassage(bodyText, answerText = "", fallbackSlotCount = 0) {
+  const slotAnswers = String(answerText || "")
+    .split(/[;；]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   let slotNum = 0;
   const replaced = String(bodyText || "").replace(/_{2,}|＿{2,}/g, () => {
+    const slotAns = slotAnswers[slotNum] || (slotAnswers.length === 1 ? slotAnswers[0] : "");
     slotNum += 1;
-    return ` ${slotNum}. ________ `;
+    const line = buildDynamicBlankUnderscores(slotAns);
+    return ` ${slotNum}.\u00A0${line} `;
   });
   const totalSlots = slotNum > 0 ? slotNum : Math.max(0, Number(fallbackSlotCount) || 0);
   return {
-    passage: replaced.replace(/\s{2,}/g, " ").trim(),
+    passage: replaced.replace(/[ ]{2,}/g, " ").trim(),
     totalSlots
   };
+}
+
+function parseQuantifierSegments(bodyText) {
+  const segs = String(bodyText || "")
+    .split(/[;；]+/)
+    .map((s) => s.replace(/^\s*\d+[.、．]\s*/, "").trim())
+    .filter(Boolean);
+  if (segs.length >= 2 && segs.every((s) => /_{2,}|＿{2,}/.test(s))) {
+    return segs;
+  }
+  return [];
+}
+
+function groupExportBlankItems(items, options = {}) {
+  const groups = [];
+  const byKey = new Map();
+  for (const item of items) {
+    const sec = splitItemSectionPrefix(item, options);
+    const cleanTitle = sec.sectionTitle.replace(/^[一二三四五六七八九十百]+、\s*/, "").trim();
+    const mergeKey = sec.hasSectionTitle ? `${sec.kind}::${cleanTitle}` : "";
+    if (mergeKey && byKey.has(mergeKey)) {
+      byKey.get(mergeKey).entries.push({ item, sec });
+    } else {
+      const grp = {
+        kind: sec.kind,
+        hasSectionTitle: sec.hasSectionTitle,
+        sectionTitle: sec.sectionTitle,
+        sharedBank: sec.sharedBank,
+        entries: [{ item, sec }]
+      };
+      groups.push(grp);
+      if (mergeKey) byKey.set(mergeKey, grp);
+    }
+  }
+  return groups;
 }
 
 function buildWordBuildLinesHtml(count = 2) {
@@ -266,18 +321,6 @@ function buildWordBuildLinesHtml(count = 2) {
   return Array.from({ length: n })
     .map(() => '<span class="export-answer-line" style="display:inline-block;min-width:74px;margin-left:10px;"></span>')
     .join("");
-}
-
-function buildClozeAnswerGridHtml(totalSlots) {
-  const n = Math.max(0, Number(totalSlots) || 0);
-  if (n <= 0) return "";
-  const cells = Array.from({ length: n })
-    .map(
-      (_, i) =>
-        `<div style="display:flex;align-items:baseline;gap:4px;white-space:nowrap;"><strong>${i + 1}.</strong><span class="export-answer-line" style="flex:1;min-width:68px;"></span></div>`
-    )
-    .join("");
-  return `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:8px;">${cells}</div>`;
 }
 
 function countItemSubUnits(item, options = {}) {
