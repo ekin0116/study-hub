@@ -242,39 +242,39 @@ D. 解释了孔子的思想
 **Pinyin:** Qǐng yòng "huā" zǔ èr dào sān gè cíyǔ.
 **Answer:** 鲜花/花儿/花朵
 
-### 3. [zuci] 二、组词：请用“心”组 2 到 3 个词语（用 / 分隔）。
+### 3. [zuci] 二、组词：请用“心”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "xīn" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "xīn" zǔcí.
 **Answer:** 爱心/开心/关心
 
-### 4. [zuci] 二、组词：请用“面”组 2 到 3 个词语（用 / 分隔）。
+### 4. [zuci] 二、组词：请用“面”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "miàn" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "miàn" zǔcí.
 **Answer:** 背面/正面/上面
 
-### 5. [zuci] 二、组词：请用“祝”组 2 到 3 个词语（用 / 分隔）。
+### 5. [zuci] 二、组词：请用“祝”组词。
 **Difficulty:** average
-**Pinyin:** Qǐng yòng "zhù" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "zhù" zǔcí.
 **Answer:** 祝福/祝愿/庆祝
 
-### 6. [zuci] 二、组词：请用“笑”组 2 到 3 个词语（用 / 分隔）。
+### 6. [zuci] 二、组词：请用“笑”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "xiào" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "xiào" zǔcí.
 **Answer:** 笑脸/笑着/大笑
 
-### 7. [zuci] 二、组词：请用“情”组 2 到 3 个词语（用 / 分隔）。
+### 7. [zuci] 二、组词：请用“情”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "qíng" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "qíng" zǔcí.
 **Answer:** 热情/心情/事情
 
-### 8. [zuci] 二、组词：请用“感”组 2 到 3 个词语（用 / 分隔）。
+### 8. [zuci] 二、组词：请用“感”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "gǎn" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "gǎn" zǔcí.
 **Answer:** 感动/感谢/感觉
 
-### 9. [zuci] 二、组词：请用“动”组 2 到 3 个词语（用 / 分隔）。
+### 9. [zuci] 二、组词：请用“动”组词。
 **Difficulty:** easy
-**Pinyin:** Qǐng yòng "dòng" zǔ èr dào sān gè cíyǔ.
+**Pinyin:** Qǐng yòng "dòng" zǔcí.
 **Answer:** 感动/动手/活动
 
 ### 10. [dapeiduanyu] 三、搭配短语（第 1 组）：将前后部分一一连线。
