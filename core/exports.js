@@ -1831,10 +1831,21 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
 
   startNewPage();
 
-  for (const blk of blocks) {
+  for (let bIdx = 0; bIdx < blocks.length; bIdx += 1) {
+    const blk = blocks[bIdx];
     if (blk.kind === "pageBreak") {
       startNewPage();
       continue;
+    }
+    if ((blk.kind === "heading" || blk.kind === "subheading") && cursorY + 170 > maxY) {
+      startNewPage();
+    }
+    if (blk.kind === "table" && blk.keepTogether) {
+      const estRows = (blk.rows || []).length + (Array.isArray(blk.headers) && blk.headers.length ? 1 : 0);
+      const estH = estRows * 38 + 16;
+      if (cursorY > padTop + 40 && estH < maxY - padTop && cursorY + estH > maxY) {
+        startNewPage();
+      }
     }
 
     if (blk.kind === "answerBlank") {
