@@ -736,12 +736,19 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
       })
       .join("");
 
+    const typeColTitle = uiLang === "zh-Hant" ? "題型" : uiLang === "zh-Hans" ? "题型" : "Type";
     bodyHtml += `
-      <table class="export-table">
+      <table class="export-table" style="table-layout:fixed;width:100%;">
+        <colgroup>
+          <col style="width:5.5%;">
+          <col style="width:14.5%;">
+          <col style="width:44%;">
+          <col style="width:36%;">
+        </colgroup>
         <thead>
           <tr>
-            <th style="width:36px;">#</th>
-            <th>${escapeHtml(t("testTypes.allTypes", {}, uiLang))}</th>
+            <th>#</th>
+            <th>${escapeHtml(typeColTitle)}</th>
             <th>${escapeHtml(t("report.colQuestion", {}, uiLang))}</th>
             <th>${escapeHtml(t("report.colCorrectAnswer", {}, uiLang))}</th>
           </tr>
@@ -1339,9 +1346,10 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
             : item.answer || item.sampleAnswer || "";
         return [String(idx + 1), getTestTypeDisplayName(item.typeId, uiLang, customTypes), stripHighlightMarkup(item.prompt), ans];
       });
+      const typeColTitle = uiLang === "zh-Hant" ? "題型" : uiLang === "zh-Hans" ? "题型" : "Type";
       blocks.push({
         kind: "table",
-        headers: ["#", t("testTypes.allTypes", {}, uiLang), t("report.colQuestion", {}, uiLang), t("report.colCorrectAnswer", {}, uiLang)],
+        headers: ["#", typeColTitle, t("report.colQuestion", {}, uiLang), t("report.colCorrectAnswer", {}, uiLang)],
         rows
       });
     } else {
@@ -1631,23 +1639,38 @@ function computeTableColumnWidths(headers = [], rows = [], totalWidth = 9360, un
   }
 
   const allRows = [headers, ...rows];
-  const minLastWidth = Math.round(totalWidth * 0.28);
+  const minLastWidth = Math.round(totalWidth * (colCount === 4 ? 0.35 : 0.3));
   const leadingWidths = [];
   for (let c = 0; c < colCount - 1; c += 1) {
-    let maxUnits = 2;
+    let maxUnits = c === 0 ? 3 : 4;
     for (const row of allRows) {
       const cell = Array.isArray(row) ? row[c] : c === 0 ? row : "";
       maxUnits = Math.max(maxUnits, measureVisualUnits(cell));
     }
-    leadingWidths.push(Math.max(padSize * 2, Math.round(maxUnits * unitSize + padSize)));
+    let colW = Math.max(Math.round(padSize * 2.2), Math.round(maxUnits * unitSize + padSize));
+    if (c === 0) {
+      colW = Math.max(colW, Math.round(totalWidth * 0.055));
+      colW = Math.min(colW, Math.round(totalWidth * 0.08));
+    } else if (colCount === 4 && c === 1) {
+      colW = Math.max(colW, Math.round(totalWidth * 0.135));
+      colW = Math.min(colW, Math.round(totalWidth * 0.165));
+    } else if (colCount === 4 && c === 2) {
+      colW = Math.min(colW, Math.round(totalWidth * 0.44));
+    }
+    leadingWidths.push(colW);
   }
 
   const maxLeadingSum = Math.max(0, totalWidth - minLastWidth);
   const leadingSum = leadingWidths.reduce((sum, w) => sum + w, 0);
   if (leadingSum > maxLeadingSum && leadingSum > 0) {
-    const scale = maxLeadingSum / leadingSum;
-    for (let i = 0; i < leadingWidths.length; i += 1) {
-      leadingWidths[i] = Math.round(leadingWidths[i] * scale);
+    const fixedFirst = leadingWidths[0];
+    const restSum = leadingSum - fixedFirst;
+    const availRest = Math.max(0, maxLeadingSum - fixedFirst);
+    if (restSum > 0) {
+      const scale = availRest / restSum;
+      for (let i = 1; i < leadingWidths.length; i += 1) {
+        leadingWidths[i] = Math.round(leadingWidths[i] * scale);
+      }
     }
   }
 
