@@ -1684,21 +1684,38 @@ function buildDocxTable(headers = [], rows = [], usableWidthTwips = 9360) {
     {},
     colWidths.map((w) => xmlTag("w:gridCol", { "w:w": w })).join("")
   );
-  const makeRow = (cells, isHead) =>
-    xmlTag(
-      "w:tr",
-      {},
-      xmlTag("w:trPr", {}, xmlTag("w:cantSplit")) +
-        Array.from({ length: colCount }, (_, cIdx) => {
-          const cellText = cells[cIdx] !== undefined ? String(cells[cIdx] ?? "") : "";
-          const tcPr = xmlTag("w:tcPr", {}, xmlTag("w:tcW", { "w:w": colWidths[cIdx], "w:type": "dxa" }));
-          return xmlTag(
-            "w:tc",
-            {},
-            tcPr + buildDocxParagraph(cellText, { bold: isHead, sizeHalfPt: 19, after: 40, keepLines: true })
-          );
-        }).join("")
-    );
+  const makeRow = (cells, isHead) => {
+    const tcNodes = [];
+    for (let cIdx = 0; cIdx < colCount; cIdx += 1) {
+      const cellText = cells[cIdx] !== undefined ? String(cells[cIdx] ?? "") : "";
+      let span = 1;
+      let spanW = colWidths[cIdx];
+      if (!hasHead && !isHead && cellText.trim() !== "") {
+        while (
+          cIdx + span < colCount &&
+          String(cells[cIdx + span] ?? "").trim() === ""
+        ) {
+          spanW += colWidths[cIdx + span];
+          span += 1;
+        }
+      }
+      const gridSpanTag = span > 1 ? xmlTag("w:gridSpan", { "w:val": span }) : "";
+      const tcPr = xmlTag(
+        "w:tcPr",
+        {},
+        gridSpanTag + xmlTag("w:tcW", { "w:w": spanW, "w:type": "dxa" })
+      );
+      tcNodes.push(
+        xmlTag(
+          "w:tc",
+          {},
+          tcPr + buildDocxParagraph(cellText, { bold: isHead, sizeHalfPt: 19, after: 40, keepLines: true })
+        )
+      );
+      cIdx += span - 1;
+    }
+    return xmlTag("w:tr", {}, xmlTag("w:trPr", {}, xmlTag("w:cantSplit")) + tcNodes.join(""));
+  };
 
   return xmlTag(
     "w:tbl",
@@ -1979,8 +1996,16 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
         ctx.font = fontSpec;
         const fontFamily = '"Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif';
         const wrappedCols = colWidths.map((cw, cIdx) => {
-          const maxW = Math.max(24, cw - (hasHead ? 18 : 8));
-          const runs = parseInlineRuns(rowCells[cIdx] ?? "");
+          const curVal = String(rowCells[cIdx] ?? "");
+          let spanW = cw;
+          if (!hasHead && curVal.trim() !== "") {
+            for (let next = cIdx + 1; next < colWidths.length; next += 1) {
+              if (String(rowCells[next] ?? "").trim() === "") spanW += colWidths[next];
+              else break;
+            }
+          }
+          const maxW = Math.max(24, spanW - (hasHead ? 18 : 8));
+          const runs = parseInlineRuns(curVal);
           const lines = [[]];
           let lineW = 0;
 
