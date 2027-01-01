@@ -866,10 +866,15 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
                 }`;
               }
               sentenceSubIdx += 1;
+              const sentenceLine = buildDynamicBlankUnderscores(
+                grp.entries.map(({ item: gItem }) => gItem.sampleAnswer || gItem.answer || ""),
+                14
+              );
+              const widenedRest = rest.replace(/_{2,}|＿{2,}/g, sentenceLine);
               return `
                 ${ruleHeader}
                 <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;margin-left:10px;">
-                  <p class="export-item-prompt">(${sentenceSubIdx}) ${formatPromptForPrint({ ...item, prompt: rest })}</p>
+                  <p class="export-item-prompt">(${sentenceSubIdx}) ${formatPromptForPrint({ ...item, prompt: widenedRest })}</p>
                 </div>
               `;
             }
@@ -1431,12 +1436,15 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
               seenBanks.add(sec.sharedBank);
               blocks.push({ kind: "subheading", bold: true, text: sec.sharedBank });
             }
-            const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
-            if (quantSegs.length >= 2) {
-              const slotAnswers = String(item.answer || "")
+            const groupSlotAnswers = grp.entries.flatMap(({ item: gItem }) =>
+              String(gItem.answer || "")
                 .split(/[;；]+/)
                 .map((s) => s.trim())
-                .filter(Boolean);
+                .filter(Boolean)
+            );
+            const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
+            if (quantSegs.length >= 2) {
+              const unifiedQuantLine = buildDynamicBlankUnderscores(groupSlotAnswers, 6);
               const { rows: gridRows, cols } = computeBalancedGridDims(quantSegs.length, 4);
               const tableRows = [];
               for (let r = 0; r < gridRows; r += 1) {
@@ -1444,8 +1452,8 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
                   Array.from({ length: cols }, (_, c) => {
                     const qIdx = r * cols + c;
                     if (qIdx >= quantSegs.length) return "";
-                    const line = buildDynamicBlankUnderscores(slotAnswers[qIdx] || "");
-                    return quantSegs[qIdx].replace(/_{2,}|＿{2,}/g, `${qIdx + 1}.\u00A0${line}`);
+                    const bound = quantSegs[qIdx].replace(/_{2,}|＿{2,}/g, `\u00A0${unifiedQuantLine}\u00A0`);
+                    return `${qIdx + 1}.\u00A0${bound}`;
                   })
                 );
               }
@@ -1455,7 +1463,7 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
             const fallbackCount = String(item.answer || "")
               .split(/[;；]+/)
               .filter((s) => s.trim()).length;
-            const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount);
+            const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount, groupSlotAnswers);
             blocks.push({ kind: "paragraph", text: `${subNum}. ${formatted.passage}` });
             if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
             return;
