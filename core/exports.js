@@ -248,10 +248,15 @@ function splitItemSectionPrefix(item, options = {}) {
   };
 }
 
-function buildDynamicBlankUnderscores(answerText = "") {
-  const firstVariant = String(answerText || "").split("/")[0].trim();
-  const units = Math.max(4, measureVisualUnits(firstVariant) + 2);
-  return "_".repeat(Math.min(18, units));
+function buildDynamicBlankUnderscores(answerList = [], minUnits = 8) {
+  const list = Array.isArray(answerList) ? answerList : [answerList];
+  let maxUnits = minUnits;
+  for (const raw of list) {
+    const firstVariant = String(raw || "").split("/")[0].trim();
+    if (!firstVariant) continue;
+    maxUnits = Math.max(maxUnits, measureVisualUnits(firstVariant) + 4);
+  }
+  return "_".repeat(Math.min(24, maxUnits));
 }
 
 function computeBalancedGridDims(itemCount, maxCols = 4) {
@@ -262,19 +267,24 @@ function computeBalancedGridDims(itemCount, maxCols = 4) {
   return { rows, cols };
 }
 
-function formatNumberedClozePassage(bodyText, answerText = "", fallbackSlotCount = 0) {
-  const slotAnswers = String(answerText || "")
-    .split(/[;；]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+function formatNumberedClozePassage(bodyText, answerText = "", fallbackSlotCount = 0, sharedAnswers = null) {
+  const cleanBody = String(bodyText || "").replace(/^\s*\d+[.、．]\s*/, "");
+  const slotAnswers =
+    Array.isArray(sharedAnswers) && sharedAnswers.length
+      ? sharedAnswers
+      : String(answerText || "")
+          .split(/[;；]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+  const unifiedLine = buildDynamicBlankUnderscores(slotAnswers, 8);
+  const blankMatches = cleanBody.match(/_{2,}|＿{2,}/g) || [];
+  const totalSlots = blankMatches.length > 0 ? blankMatches.length : Math.max(0, Number(fallbackSlotCount) || 0);
+  const isSingleBlank = totalSlots <= 1;
   let slotNum = 0;
-  const replaced = String(bodyText || "").replace(/_{2,}|＿{2,}/g, () => {
-    const slotAns = slotAnswers[slotNum] || (slotAnswers.length === 1 ? slotAnswers[0] : "");
+  const replaced = cleanBody.replace(/_{2,}|＿{2,}/g, () => {
     slotNum += 1;
-    const line = buildDynamicBlankUnderscores(slotAns);
-    return ` ${slotNum}.\u00A0${line} `;
+    return isSingleBlank ? `\u00A0${unifiedLine}\u00A0` : ` ${slotNum}.\u00A0${unifiedLine} `;
   });
-  const totalSlots = slotNum > 0 ? slotNum : Math.max(0, Number(fallbackSlotCount) || 0);
   return {
     passage: replaced.replace(/[ ]{2,}/g, " ").trim(),
     totalSlots
@@ -799,18 +809,20 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
                   : "";
               if (sec.sharedBank) seenBanks.add(sec.sharedBank);
 
-              const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
-              if (quantSegs.length >= 2) {
-                const slotAnswers = String(item.answer || "")
+              const groupSlotAnswers = grp.entries.flatMap(({ item: gItem }) =>
+                String(gItem.answer || "")
                   .split(/[;；]+/)
                   .map((s) => s.trim())
-                  .filter(Boolean);
+                  .filter(Boolean)
+              );
+              const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
+              if (quantSegs.length >= 2) {
+                const unifiedQuantLine = buildDynamicBlankUnderscores(groupSlotAnswers, 6);
                 const { cols } = computeBalancedGridDims(quantSegs.length, 4);
                 const cells = quantSegs
                   .map((seg, qIdx) => {
-                    const line = buildDynamicBlankUnderscores(slotAnswers[qIdx] || "");
-                    const boundSeg = seg.replace(/_{2,}|＿{2,}/g, `${qIdx + 1}.\u00A0${line}`);
-                    return `<div style="white-space:nowrap;padding:4px 0;">${escapeHtml(boundSeg)}</div>`;
+                    const boundSeg = seg.replace(/_{2,}|＿{2,}/g, `\u00A0${unifiedQuantLine}\u00A0`);
+                    return `<div style="white-space:nowrap;padding:4px 0;">${qIdx + 1}.\u00A0${escapeHtml(boundSeg)}</div>`;
                   })
                   .join("");
                 return `${bankLine}<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px 16px;break-inside:avoid;page-break-inside:avoid;margin-bottom:8px;">${cells}</div>`;
@@ -819,7 +831,7 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
               const fallbackCount = String(item.answer || "")
                 .split(/[;；]+/)
                 .filter((s) => s.trim()).length;
-              const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount);
+              const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount, groupSlotAnswers);
               const boundHtml = escapeHtml(formatted.passage).replace(
                 /(\d+)\.(?:\u00A0|\s+)(_{2,})/g,
                 '<span style="white-space:nowrap;">$1.\u00A0$2</span>'
