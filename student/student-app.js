@@ -1447,20 +1447,49 @@ function renderScoreReportView() {
           : r.status === "pending"
           ? t("report.statusPending", {}, uiLang)
           : t("report.statusMissed", {}, uiLang);
-      const canOverride = r.status === "missed" || r.status === "pending";
+      const isOpenEnded = r.rawItem?.pattern === "open-ended";
+      const canOverride = !isOpenEnded && (r.status === "missed" || r.status === "pending");
+      const splitPipeLines = (txt) =>
+        String(txt || "")
+          .split(/\s*\|\s*/)
+          .map((seg) => seg.trim())
+          .filter(Boolean);
+      const stuLines = splitPipeLines(r.studentDisplay);
+      const corLines = splitPipeLines(r.correctDisplay);
+      const isMultiAligned = stuLines.length >= 2 || corLines.length >= 2;
+      const rowCount = Math.max(stuLines.length, corLines.length);
+      const renderAlignedCol = (lines, bold, fallback) => {
+        if (!isMultiAligned) {
+          const content = escapeHtml(lines[0] || fallback);
+          return bold ? `<strong>${content}</strong>` : content;
+        }
+        return Array.from({ length: rowCount }, (_, i) => {
+          const val = escapeHtml(lines[i] || "-");
+          return `<div style="white-space:nowrap;line-height:1.6;">${bold ? `<strong>${val}</strong>` : val}</div>`;
+        }).join("");
+      };
 
       return `
         <tr>
           <td>${idx + 1}</td>
           <td>${/^[一二三四五六七八九十]+、/.test(String(r.prompt || "").trim()) ? "" : `<span class="badge">${escapeHtml(typeLabel)}</span>`}<div style="margin-top:4px;">${formatPromptHtml(r.prompt)}</div></td>
-          <td>${escapeHtml(r.studentDisplay || t("report.noAnswerGiven", {}, uiLang))}</td>
-          <td>
-            <strong>${escapeHtml(r.correctDisplay)}</strong>
+          <td style="vertical-align:top;">${renderAlignedCol(stuLines, false, t("report.noAnswerGiven", {}, uiLang))}</td>
+          <td style="vertical-align:top;">
+            ${renderAlignedCol(corLines, true, "")}
             ${r.replacementDisplay ? `<div style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(t("report.colReplacement", {}, uiLang))}: <strong>${escapeHtml(r.replacementDisplay)}</strong></div>` : ""}
           </td>
-          <td>
+          <td style="vertical-align:top;">
             <span class="${pillClass}">${escapeHtml(r.pairTotalCount > 0 && r.status !== "override" ? `${statusText} (${r.pairMatchedCount}/${r.pairTotalCount})` : statusText)}</span>
-            ${canOverride ? `<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-override-idx="${r.itemIndex}">${escapeHtml(t("report.parentOverrideBtn", {}, uiLang))}</button></div>` : ""}
+            ${
+              isOpenEnded
+                ? `<div class="action-bar" style="margin-top:6px;gap:6px;">
+                    <button type="button" class="btn btn-sm ${r.status === "correct" ? "btn-success" : ""}" data-report-essay-idx="${r.itemIndex}" data-report-essay-verdict="correct">${escapeHtml(t("runner.markSelfCorrect", {}, uiLang))}</button>
+                    <button type="button" class="btn btn-sm ${r.status === "missed" ? "btn-danger" : ""}" data-report-essay-idx="${r.itemIndex}" data-report-essay-verdict="missed">${escapeHtml(t("runner.markSelfMissed", {}, uiLang))}</button>
+                  </div>`
+                : canOverride
+                ? `<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-override-idx="${r.itemIndex}">${escapeHtml(t("report.parentOverrideBtn", {}, uiLang))}</button></div>`
+                : ""
+            }
           </td>
         </tr>
       `;
@@ -2502,6 +2531,32 @@ function bindStudentEvents() {
       } else if (id === "reportFilterMissedBtn") {
         state.reportMissedOnly = true;
         renderScoreReportView();
+      } else if (btn.dataset.reportEssayIdx !== undefined && state.lastReport) {
+        const rIdx = Number(btn.dataset.reportEssayIdx);
+        const verdict = btn.dataset.reportEssayVerdict;
+        const rep = state.lastReport;
+        const target = rep.rows.find((r) => r.itemIndex === rIdx);
+        if (target && (verdict === "correct" || verdict === "missed")) {
+          target.status = verdict;
+          if (state.session?.responses?.[rIdx]) {
+            state.session.responses[rIdx].parentVerdict = verdict;
+          }
+          rep.correctCount = rep.rows.reduce((sum, r) => {
+            if (r.pairTotalCount > 0) {
+              return sum + (r.status === "override" ? r.pairTotalCount : r.pairMatchedCount || 0);
+            }
+            return sum + (r.status === "correct" || r.status === "override" ? 1 : 0);
+          }, 0);
+          rep.accuracy = rep.totalItems > 0 ? Math.round((rep.correctCount / rep.totalItems) * 100) : 0;
+          rep.pointsEarned = rep.rows.reduce((sum, r) => {
+            const pts = getDifficultyPoints(r.difficulty);
+            if (r.pairTotalCount > 0) {
+              return sum + (r.status === "override" ? r.pairTotalCount : r.pairMatchedCount || 0) * pts;
+            }
+            return sum + (r.status === "correct" || r.status === "override" ? pts : 0);
+          }, 0);
+          renderScoreReportView();
+        }
       } else if (btn.dataset.overrideIdx !== undefined) {
         const rIdx = Number(btn.dataset.overrideIdx);
         requireParentPinThen(() => {
