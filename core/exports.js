@@ -307,7 +307,11 @@ function groupExportBlankItems(items, options = {}) {
   const byKey = new Map();
   for (const item of items) {
     const sec = splitItemSectionPrefix(item, options);
-    const cleanTitle = sec.sectionTitle.replace(/^[一二三四五六七八九十百]+、\s*/, "").trim();
+    const cleanTitle = sec.sectionTitle
+      .replace(/^[一二三四五六七八九十百]+、\s*/, "")
+      .replace(/下面/g, "")
+      .replace(/[，,、。．.；;：:！!？?\s]+/g, "")
+      .trim();
     const mergeKey = sec.hasSectionTitle ? `${sec.kind}::${cleanTitle}` : "";
     if (mergeKey && byKey.has(mergeKey)) {
       byKey.get(mergeKey).entries.push({ item, sec });
