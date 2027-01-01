@@ -218,7 +218,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 
 ## 问题
 
-### 1. [shengci] 一、生词拼音连线（第 1 组）：将本课生词与正确拼音一对一连线。
+### 1. [shengci] 一、生词拼音连线（第 1 组）：将生词与拼音连线。
 **Difficulty:** easy
 **Pinyin:** Shēngcí pīnyīn liánxiàn (dì yī zǔ).
 **Pairs:**
@@ -230,7 +230,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 模仿 -> mófǎng
 - 形状 -> xíngzhuàng
 
-### 2. [shengci] 一、生词拼音连线（第 2 组）：将本课生词与正确拼音一对一连线。
+### 2. [shengci] 一、生词拼音连线（第 2 组）：将生词与拼音连线。
 **Difficulty:** easy
 **Pinyin:** Shēngcí pīnyīn liánxiàn (dì èr zǔ).
 **Pairs:**
@@ -242,7 +242,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 服装 -> fúzhuāng
 - 提高 -> tí gāo
 
-### 3. [dapeiduanyu] 二、搭配短语（第 1 组）：将课本练习“读一读”前半部分与后半部分一对一连线。
+### 3. [dapeiduanyu] 二、搭配短语（第 1 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì yī zǔ).
 **Pairs:**
@@ -251,7 +251,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 抗战 -> 期间
 - 兔子的 -> 形状
 
-### 4. [dapeiduanyu] 二、搭配短语（第 2 组）：将课本练习“读一读”前半部分与后半部分一对一连线。
+### 4. [dapeiduanyu] 二、搭配短语（第 2 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì èr zǔ).
 **Pairs:**
@@ -260,7 +260,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 放假 -> 期间
 - 飞机的 -> 形状
 
-### 5. [dapeiduanyu] 二、搭配短语（第 3 组）：将课本练习“读一读”前半部分与后半部分一对一连线。
+### 5. [dapeiduanyu] 二、搭配短语（第 3 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì sān zǔ).
 **Pairs:**
@@ -269,7 +269,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - “华语周” -> 期间
 - 十二种动物的 -> 形状
 
-### 6. [dapeiduanyu] 二、搭配短语（第 4 组）：将综合练习“读一读”前半部分与后半部分一对一连线。
+### 6. [dapeiduanyu] 二、搭配短语（第 4 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì sì zǔ).
 **Pairs:**
@@ -279,7 +279,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 模仿 -> 他说的话
 - 欣赏 -> 我做的花灯
 
-### 7. [dapeiduanyu] 二、搭配短语（第 5 组）：将综合练习“读一读”前半部分与后半部分一对一连线。
+### 7. [dapeiduanyu] 二、搭配短语（第 5 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì wǔ zǔ).
 **Pairs:**
@@ -289,7 +289,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 模仿 -> 老师的发音
 - 欣赏 -> 我写的春联
 
-### 8. [dapeiduanyu] 二、搭配短语（第 6 组）：将综合练习“读一读”前半部分与后半部分一对一连线。
+### 8. [dapeiduanyu] 二、搭配短语（第 6 组）：将前后部分一一连线。
 **Difficulty:** easy
 **Pinyin:** Dāpèi duǎnyǔ (dì liù zǔ).
 **Pairs:**
@@ -415,7 +415,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 **Pinyin:** Bǎ piānpáng xiāngtóng de zì fàng zài yìqǐ: huǒzìpáng.
 **Answer:** 灯、炮、烧/灯 炮 烧
 
-### 33. [lianxianchengzi] 十、连线成字（第 1 组）：将左右两部分一对一连线成字。
+### 33. [lianxianchengzi] 十、连线成字（第 1 组）：将左右部件连成字。
 **Difficulty:** easy
 **Pinyin:** Liánxiàn chéng zì (dì yī zǔ).
 **Pairs:**
@@ -426,7 +426,7 @@ source: Pages 49-55, Exercise Book Pages 34-37
 - 其 -> 月（期）
 - 亻 -> 仿（仿）
 
-### 34. [lianxianchengzi] 十、连线成字（第 2 组）：将左右两部分一对一连线成字。
+### 34. [lianxianchengzi] 十、连线成字（第 2 组）：将左右部件连成字。
 **Difficulty:** average
 **Pinyin:** Liánxiàn chéng zì (dì èr zǔ).
 **Pairs:**
