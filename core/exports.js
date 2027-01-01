@@ -1487,10 +1487,15 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
               if (exText) blocks.push({ kind: "subheading", bold: false, text: exText });
             }
             sentenceSubIdx += 1;
+            const sentenceLine = buildDynamicBlankUnderscores(
+              grp.entries.map(({ item: gItem }) => gItem.sampleAnswer || gItem.answer || ""),
+              14
+            );
+            const widenedRest = rest.replace(/_{2,}|＿{2,}/g, sentenceLine);
             blocks.push({
               kind: "paragraph",
               indentPx: 10,
-              text: `(${sentenceSubIdx}) ${stripHighlightMarkup(rest)}`
+              text: `(${sentenceSubIdx}) ${stripHighlightMarkup(widenedRest)}`
             });
             return;
           }
@@ -1519,6 +1524,7 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
           } else {
             blocks.push({
               kind: "answerBlank",
+              lineCount: item.pattern === "open-ended" || item.printLayout === "boxed-writing" ? 3 : 1,
               tianZiGe: Boolean(options.tianZiGeOnPrint && (item.lessonMeta?.language === "zh" || item.lessonMeta?.language === "zh-en")) || Boolean(item.tianZiGe),
               charCount: Math.max(4, String(item.answer || "").length)
             });
