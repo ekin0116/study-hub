@@ -1043,13 +1043,6 @@ function renderQuizRunnerView() {
       <div class="field">
         <textarea id="runnerTypedAnswer" placeholder="${escapeHtml(t("runner.typeAnswerPlaceholder", {}, uiLang))}" ${isLocked ? "disabled" : ""}>${escapeHtml(resp.value || "")}</textarea>
       </div>
-      <div class="notice">${escapeHtml(t("runner.parentGradedNote", {}, uiLang))}</div>
-      ${item.sampleAnswer ? `<details style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:600;">${escapeHtml(t("runner.sampleAnswer", {}, uiLang))}</summary><p style="margin-top:6px;">${escapeHtml(item.sampleAnswer)}</p></details>` : ""}
-      ${(item.rubric || []).length > 0 ? `<div style="margin-bottom:10px;"><strong>${escapeHtml(t("runner.rubricChecklist", {}, uiLang))}:</strong><ul>${item.rubric.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul></div>` : ""}
-      <div class="action-bar">
-        <button type="button" class="btn btn-sm ${resp.parentVerdict === "correct" ? "btn-success" : ""}" data-essay-verdict="correct">${escapeHtml(t("runner.markSelfCorrect", {}, uiLang))}</button>
-        <button type="button" class="btn btn-sm ${resp.parentVerdict === "missed" ? "btn-danger" : ""}" data-essay-verdict="missed">${escapeHtml(t("runner.markSelfMissed", {}, uiLang))}</button>
-      </div>
     `;
   } else {
     const promptStr = String(item.prompt || "");
@@ -1225,6 +1218,11 @@ function renderQuizRunnerView() {
         (() => {
           let p = String(item.prompt || "");
           const wbCount = Math.max(1, Number(ses.wordBuildCount) || 2);
+          const expectedSlotCount = String(item.answer || "")
+            .split(/[;；]+/)
+            .map((s) => s.trim())
+            .filter(Boolean).length;
+
           if (/组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(p)) {
             const qChar = p.match(/[“"「『]([^”"」』]+)[”"」』]/);
             const prefix = (p.match(/^([一二三四五六七八九十]+、)/) || ["", ""])[1];
@@ -1232,19 +1230,57 @@ function renderQuizRunnerView() {
               ? `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}：“${qChar[1]}”`
               : `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}`;
           }
+          if (/完成句子/.test(p)) {
+            const headM = p.match(/^([一二三四五六七八九十]+、\s*[^:：\n]+[:：]?)\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
+            if (headM) {
+              const secHead = headM[1].trim();
+              let rest = headM[2].trim();
+              let exampleLine = "";
+              const exM = rest.match(/([（(]\s*例\s*[:：][\s\S]*?[）)][:：]?)/);
+              if (exM) {
+                exampleLine = exM[1].trim();
+                rest = rest.replace(exM[1], "").trim();
+              }
+              rest = rest.replace(/^[（(]\s*\d+\s*[）)]\s*/, "").replace(/^\d+[.、．]\s*/, "").trim();
+              const subIdx =
+                ses.items
+                  .slice(0, idx + 1)
+                  .filter((it) => /完成句子/.test(String(it?.prompt || ""))).length || 1;
+              return [secHead, `1. ${rest ? "" : ""}`.trim(), exampleLine, `(${subIdx}) ${rest}`]
+                .filter((line) => line && line !== "1.")
+                .join("\n");
+            }
+          }
           if (/偏旁|部首/.test(p)) {
             p = p
               .replace(/[（(][^）)]+[）)]\s*/, "\n")
               .replace(/[:：]\s*\n/, "：\n")
               .replace(/_{2,}|＿{2,}/g, "________");
           } else if (/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]/.test(p)) {
-            let slotIdx = 0;
-            p = p
-              .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n")
-              .replace(/_{2,}|＿{2,}/g, () => {
-                slotIdx += 1;
-                return ` ${slotIdx}. ________ `;
-              });
+            const isQuantifier = /量词|量詞/.test(p);
+            const afterBank = p.replace(/^[\s\S]*?[）)]\s*[:：]?\s*/, "");
+            const semiSegs = afterBank
+              .split(/[;；]+/)
+              .map((s) => s.trim())
+              .filter((s) => s.includes("_"));
+            if (isQuantifier && expectedSlotCount >= 2 && semiSegs.length === expectedSlotCount) {
+              const titleOnly = (p.match(/^([一二三四五六七八九十]+、\s*[^（(:：\n]+)/) || ["", ""])[1].trim();
+              return titleOnly || p.replace(/[（(][\s\S]*$/, "").trim();
+            }
+            if (expectedSlotCount <= 1) {
+              p = p
+                .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n")
+                .replace(/^\n?\s*\d+[.、．]\s*/, "\n")
+                .replace(/_{2,}|＿{2,}/g, "________");
+            } else {
+              let slotIdx = 0;
+              p = p
+                .replace(/[（(]\s*(?:填?选(?:量)?词|選(?:量)?詞)\s*[:：]\s*[^）)]+[）)]\s*[:：]?\s*/, "\n")
+                .replace(/_{2,}|＿{2,}/g, () => {
+                  slotIdx += 1;
+                  return ` ${slotIdx}.\u00A0________ `;
+                });
+            }
           } else if (
             isSentenceOrder &&
             Array.from(p.matchAll(/(\d+)\s*[.、．]\s*([^\d\n]+?)(?=\s+\d+\s*[.、．]|$)/g)).length >= 2
@@ -1259,7 +1295,9 @@ function renderQuizRunnerView() {
             t("runner.multiSepHint", {}, uiLang)
           );
         })()
-      ).replace(/\n/g, "<br>")}</div>
+      )
+        .replace(/(\d+)\.(?:\u00A0|\s+)(_{2,})/g, '<span style="white-space:nowrap;">$1.\u00A0$2</span>')
+        .replace(/\n/g, "<br>")}</div>
       ${showPinyinNow && item.pinyin ? `<div class="pinyin-text" style="margin-bottom:12px;">${escapeHtml(item.pinyin)}</div>` : ""}
       ${inputHtml}
       ${feedbackBanner}
