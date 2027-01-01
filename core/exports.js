@@ -737,33 +737,14 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
     `;
   } else {
     const wordBuildCount = Math.max(1, Number(options.wordBuildCount) || 2);
-    const groups = [];
-    for (const item of items) {
-      const sec = splitItemSectionPrefix(item, options);
-      const prev = groups[groups.length - 1];
-      if (sec.hasSectionTitle && prev && prev.sectionTitle === sec.sectionTitle && prev.kind === sec.kind) {
-        prev.entries.push({ item, sec });
-      } else {
-        groups.push({
-          kind: sec.kind,
-          hasSectionTitle: sec.hasSectionTitle,
-          sectionTitle: sec.sectionTitle,
-          sharedBank: sec.sharedBank,
-          entries: [{ item, sec }]
-        });
-      }
-    }
+    const groups = groupExportBlankItems(items, options);
 
     let htmlSecIdx = 0;
     bodyHtml += groups
       .map((grp) => {
         const headerHtml = grp.hasSectionTitle
-          ? `<div class="export-section-title" style="margin-top:12px;">${escapeHtml(renumberSectionTitle(grp.sectionTitle, htmlSecIdx++))}</div>`
+          ? `<div class="export-section-title" style="margin-top:12px;break-after:avoid;page-break-after:avoid;">${escapeHtml(renumberSectionTitle(grp.sectionTitle, htmlSecIdx++))}</div>`
           : "";
-        const bankHtml =
-          grp.kind === "radical" && grp.sharedBank
-            ? `<div style="margin:2px 0 6px;font-size:0.95rem;">${escapeHtml(grp.sharedBank)}</div>`
-            : "";
 
         if (grp.kind === "word-build") {
           const cards = grp.entries
@@ -776,15 +757,33 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
         }
 
         if (grp.kind === "radical") {
-          const cards = grp.entries
-            .map(
-              ({ sec }, i) =>
-                `<div style="break-inside:avoid;page-break-inside:avoid;padding:4px 0;"><strong>${i + 1}.</strong> ${escapeHtml(sec.body)}：<span class="export-answer-line" style="display:inline-block;min-width:120px;"></span></div>`
-            )
+          const subBanks = [];
+          for (const entry of grp.entries) {
+            const last = subBanks[subBanks.length - 1];
+            if (last && last.bank === entry.sec.sharedBank) last.list.push(entry);
+            else subBanks.push({ bank: entry.sec.sharedBank, list: [entry] });
+          }
+          let radNum = 1;
+          const radBlocks = subBanks
+            .map((sb) => {
+              const bankLine = sb.bank
+                ? `<div style="margin:2px 0 6px;font-size:0.95rem;break-after:avoid;page-break-after:avoid;">${escapeHtml(sb.bank)}</div>`
+                : "";
+              const cards = sb.list
+                .map(
+                  ({ sec }) =>
+                    `<div style="break-inside:avoid;page-break-inside:avoid;padding:4px 0;"><strong>${radNum++}.</strong> ${escapeHtml(sec.body)}：<span class="export-answer-line" style="display:inline-block;min-width:120px;"></span></div>`
+                )
+                .join("");
+              return `${bankLine}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;break-inside:avoid;page-break-inside:avoid;margin-bottom:6px;">${cards}</div>`;
+            })
             .join("");
-          return `${headerHtml}${bankHtml}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;break-inside:avoid;page-break-inside:avoid;">${cards}</div>`;
+          return `${headerHtml}${radBlocks}`;
         }
 
+        const seenBanks = new Set();
+        let lastSentenceRule = "";
+        let sentenceSubIdx = 0;
         const inner = grp.entries
           .map(({ item, sec }, i) => {
             const subNum = i + 1;
@@ -794,21 +793,79 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
               : `<small style="font-weight:400;color:#4b5563;">[${escapeHtml(typeLabel)}]</small> `;
 
             if (sec.kind === "cloze") {
+              const bankLine =
+                sec.sharedBank && !seenBanks.has(sec.sharedBank)
+                  ? `<div style="margin:2px 0 6px;font-weight:600;break-after:avoid;page-break-after:avoid;">${escapeHtml(sec.sharedBank)}</div>`
+                  : "";
+              if (sec.sharedBank) seenBanks.add(sec.sharedBank);
+
+              const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
+              if (quantSegs.length >= 2) {
+                const slotAnswers = String(item.answer || "")
+                  .split(/[;；]+/)
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                const { cols } = computeBalancedGridDims(quantSegs.length, 4);
+                const cells = quantSegs
+                  .map((seg, qIdx) => {
+                    const line = buildDynamicBlankUnderscores(slotAnswers[qIdx] || "");
+                    const boundSeg = seg.replace(/_{2,}|＿{2,}/g, `${qIdx + 1}.\u00A0${line}`);
+                    return `<div style="white-space:nowrap;padding:4px 0;">${escapeHtml(boundSeg)}</div>`;
+                  })
+                  .join("");
+                return `${bankLine}<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px 16px;break-inside:avoid;page-break-inside:avoid;margin-bottom:8px;">${cells}</div>`;
+              }
+
               const fallbackCount = String(item.answer || "")
                 .split(/[;；]+/)
                 .filter((s) => s.trim()).length;
-              const formatted = formatNumberedClozePassage(sec.body, fallbackCount);
+              const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount);
+              const boundHtml = escapeHtml(formatted.passage).replace(
+                /(\d+)\.(?:\u00A0|\s+)(_{2,})/g,
+                '<span style="white-space:nowrap;">$1.\u00A0$2</span>'
+              );
               return `
+                ${bankLine}
                 <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;">
-                  ${sec.sharedBank ? `<div style="margin:2px 0 6px;font-weight:600;">${escapeHtml(sec.sharedBank)}</div>` : ""}
-                  <p class="export-item-prompt" style="line-height:1.75;">${subNum}. ${escapeHtml(formatted.passage)}</p>
+                  <p class="export-item-prompt" style="line-height:1.85;">${subNum}. ${boundHtml}</p>
                   ${shouldShowExportPinyin(item, options, isKey) ? `<div class="pinyin-text">${escapeHtml(item.pinyin)}</div>` : ""}
-                  ${buildClozeAnswerGridHtml(formatted.totalSlots)}
                 </div>
               `;
             }
 
-            const displayItem = { ...item, prompt: sec.body };
+            if (/完成句子/.test(grp.sectionTitle)) {
+              let rest = String(sec.body || "").trim();
+              let ruleText = "";
+              let exText = "";
+              const exM = rest.match(/([（(]\s*例\s*[:：][\s\S]*?[）)][:：]?)/);
+              if (exM) {
+                const beforeEx = rest.slice(0, exM.index).trim();
+                exText = exM[1].trim();
+                rest = rest.slice(exM.index + exM[0].length).trim();
+                ruleText = beforeEx;
+              }
+              rest = rest.replace(/^[（(]\s*\d+\s*[）)]\s*/, "").trim();
+              let ruleHeader = "";
+              if (ruleText && ruleText !== lastSentenceRule) {
+                lastSentenceRule = ruleText;
+                sentenceSubIdx = 0;
+                ruleHeader = `<div style="font-weight:600;margin-top:6px;break-after:avoid;page-break-after:avoid;">${escapeHtml(ruleText)}</div>${
+                  exText ? `<div style="color:#374151;margin:2px 0 4px;break-after:avoid;page-break-after:avoid;">${escapeHtml(exText)}</div>` : ""
+                }`;
+              }
+              sentenceSubIdx += 1;
+              return `
+                ${ruleHeader}
+                <div class="export-item" style="break-inside:avoid;page-break-inside:avoid;margin-left:10px;">
+                  <p class="export-item-prompt">(${sentenceSubIdx}) ${formatPromptForPrint({ ...item, prompt: rest })}</p>
+                </div>
+              `;
+            }
+
+            const cleanBody = String(sec.body || "").replace(/^\d+[.、．]\s*/, (m) =>
+              /组句|組句|连词成句|連詞成句/.test(String(item.prompt || "")) ? m : ""
+            );
+            const displayItem = { ...item, prompt: cleanBody };
             let answerArea = "";
             if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
               answerArea = `<ul class="export-choices-list">${item.choices
@@ -816,13 +873,13 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
                 .join("")}</ul>`;
             } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
               const leftCol = item.pairs
-                .map((p, pIdx) => `<div>${pIdx + 1}. _____ ${escapeHtml(p.left)}</div>`)
+                .map((p, pIdx) => `<div>${pIdx + 1}.\u00A0_____ ${escapeHtml(p.left)}</div>`)
                 .join("");
               const rightItems = item.shuffledRight || item.pairs.map((p) => p.right);
               const rightCol = rightItems
                 .map((r, rIdx) => `<div>${String.fromCharCode(65 + rIdx)}. ${escapeHtml(stripPairBracketHint(r))}</div>`)
                 .join("");
-              answerArea = `<div style="display:grid;grid-template-columns:max-content max-content;gap:3px 36px;margin-top:4px;"><div>${leftCol}</div><div>${rightCol}</div></div>`;
+              answerArea = `<div style="display:grid;grid-template-columns:max-content max-content;gap:3px 36px;margin-top:4px;break-inside:avoid;page-break-inside:avoid;"><div>${leftCol}</div><div>${rightCol}</div></div>`;
             } else if (item.pattern === "open-ended" || item.printLayout === "boxed-writing") {
               answerArea = `<div class="export-writing-box"></div>`;
             } else if (
