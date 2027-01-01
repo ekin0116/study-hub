@@ -1223,31 +1223,34 @@ function renderQuizRunnerView() {
             .map((s) => s.trim())
             .filter(Boolean).length;
 
+          p = p.replace(/^[一二三四五六七八九十百]+、\s*/, "");
+
           if (/组词|組詞|组\s*\d+\s*(?:到|-|~|至)\s*\d+\s*个词/.test(p)) {
             const qChar = p.match(/[“"「『]([^”"」』]+)[”"」』]/);
-            const prefix = (p.match(/^([一二三四五六七八九十]+、)/) || ["", ""])[1];
             return qChar
-              ? `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}：“${qChar[1]}”`
-              : `${prefix}${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}`;
+              ? `${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}：“${qChar[1]}”`
+              : `${t("runner.wordBuildHeading", { count: wbCount }, uiLang)}`;
           }
           if (/完成句子/.test(p)) {
-            const headM = p.match(/^([一二三四五六七八九十]+、\s*[^:：\n]+[:：]?)\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
+            const headM = p.match(/^(完成句子[:：]?)\s*(?:\d+[.、．]\s*)?([\s\S]*)$/);
             if (headM) {
               const secHead = headM[1].trim();
               let rest = headM[2].trim();
+              let ruleLine = "";
               let exampleLine = "";
               const exM = rest.match(/([（(]\s*例\s*[:：][\s\S]*?[）)][:：]?)/);
               if (exM) {
+                ruleLine = rest.slice(0, exM.index).trim();
                 exampleLine = exM[1].trim();
-                rest = rest.replace(exM[1], "").trim();
+                rest = rest.slice(exM.index + exM[0].length).trim();
               }
               rest = rest.replace(/^[（(]\s*\d+\s*[）)]\s*/, "").replace(/^\d+[.、．]\s*/, "").trim();
               const subIdx =
                 ses.items
                   .slice(0, idx + 1)
                   .filter((it) => /完成句子/.test(String(it?.prompt || ""))).length || 1;
-              return [secHead, `1. ${rest ? "" : ""}`.trim(), exampleLine, `(${subIdx}) ${rest}`]
-                .filter((line) => line && line !== "1.")
+              return [secHead, ruleLine, exampleLine, `(${subIdx}) ${rest}`]
+                .filter(Boolean)
                 .join("\n");
             }
           }
@@ -1464,7 +1467,9 @@ function renderScoreReportView() {
           return bold ? `<strong>${content}</strong>` : content;
         }
         return Array.from({ length: rowCount }, (_, i) => {
-          const val = escapeHtml(lines[i] || "-");
+          const rawItem = lines[i] || "-";
+          const withNum = /^\d+\s*[:：]/.test(rawItem) ? rawItem : `${i + 1}: ${rawItem}`;
+          const val = escapeHtml(withNum);
           return `<div style="white-space:nowrap;line-height:1.6;">${bold ? `<strong>${val}</strong>` : val}</div>`;
         }).join("");
       };
