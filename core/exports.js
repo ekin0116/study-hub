@@ -1765,13 +1765,19 @@ export function exportToDocxBlob(docType, payload, options = {}) {
           keepLines: true
         })
       );
-    else if (blk.kind === "answerBlank")
-      bodyNodes.push(
-        buildDocxParagraph(
-          blk.tianZiGe ? Array(blk.charCount || 6).fill("[田]").join(" ") : "________________________________________",
-          { after: 120 }
-        )
-      );
+    else if (blk.kind === "answerBlank") {
+      const count = Math.max(1, Number(blk.lineCount) || 1);
+      for (let ln = 0; ln < count; ln += 1) {
+        bodyNodes.push(
+          buildDocxParagraph(
+            blk.tianZiGe
+              ? Array(blk.charCount || 6).fill("[田]").join(" ")
+              : "________________________________________________________________",
+            { after: ln === count - 1 ? 120 : 180 }
+          )
+        );
+      }
+    }
     else if (blk.kind === "table") bodyNodes.push(buildDocxTable(blk.headers, blk.rows, usableWidthTwips));
     else if (blk.kind === "pageBreak")
       bodyNodes.push(xmlTag("w:p", {}, xmlTag("w:r", {}, xmlTag("w:br", { "w:type": "page" }))));
@@ -1905,8 +1911,16 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
       startNewPage();
       continue;
     }
-    if ((blk.kind === "heading" || blk.kind === "subheading") && cursorY + 170 > maxY) {
-      startNewPage();
+    if (blk.kind === "heading" || blk.kind === "subheading") {
+      const nextBlk = blocks[bIdx + 1];
+      const nextEstH =
+        nextBlk && nextBlk.kind === "table"
+          ? ((nextBlk.rows || []).length + 1) * 38 + 20
+          : 130;
+      const neededH = Math.min(maxY - padTop - 20, 48 + nextEstH);
+      if (cursorY > padTop + 40 && cursorY + neededH > maxY) {
+        startNewPage();
+      }
     }
     if (blk.kind === "table" && blk.keepTogether) {
       const estRows = (blk.rows || []).length + (Array.isArray(blk.headers) && blk.headers.length ? 1 : 0);
@@ -1917,19 +1931,23 @@ export async function renderPaginatedPngCards(docType, payload, options = {}) {
     }
 
     if (blk.kind === "answerBlank") {
-      const needed = blk.tianZiGe ? 72 : 42;
+      const lineCount = Math.max(1, Number(blk.lineCount) || 1);
+      const needed = blk.tianZiGe ? 72 : lineCount * 46;
       if (cursorY + needed > maxY) startNewPage();
       if (blk.tianZiGe) {
         const fitCount = Math.min(blk.charCount || 6, Math.floor(contentWidth / 64));
         cursorY += drawTianZiGeOnCanvas(ctx, padX, cursorY, fitCount);
       } else {
+        const lineW = lineCount > 1 ? contentWidth : 420;
         ctx.strokeStyle = "#111827";
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padX, cursorY + 24);
-        ctx.lineTo(padX + 420, cursorY + 24);
-        ctx.stroke();
-        cursorY += 42;
+        for (let ln = 0; ln < lineCount; ln += 1) {
+          ctx.beginPath();
+          ctx.moveTo(padX, cursorY + 28);
+          ctx.lineTo(padX + lineW, cursorY + 28);
+          ctx.stroke();
+          cursorY += 46;
+        }
       }
       continue;
     }
