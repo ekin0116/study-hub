@@ -1326,30 +1326,12 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
     } else {
       const wordBuildCount = Math.max(1, Number(options.wordBuildCount) || 2);
       const wordLine = Array.from({ length: wordBuildCount }).map(() => "________").join("   ");
-      const groups = [];
-      for (const item of items) {
-        const sec = splitItemSectionPrefix(item, options);
-        const prev = groups[groups.length - 1];
-        if (sec.hasSectionTitle && prev && prev.sectionTitle === sec.sectionTitle && prev.kind === sec.kind) {
-          prev.entries.push({ item, sec });
-        } else {
-          groups.push({
-            kind: sec.kind,
-            hasSectionTitle: sec.hasSectionTitle,
-            sectionTitle: sec.sectionTitle,
-            sharedBank: sec.sharedBank,
-            entries: [{ item, sec }]
-          });
-        }
-      }
+      const groups = groupExportBlankItems(items, options);
 
       let blockSecIdx = 0;
       for (const grp of groups) {
         if (grp.hasSectionTitle) {
           blocks.push({ kind: "heading", text: renumberSectionTitle(grp.sectionTitle, blockSecIdx++) });
-        }
-        if (grp.kind === "radical" && grp.sharedBank) {
-          blocks.push({ kind: "paragraph", text: grp.sharedBank });
         }
 
         if (grp.kind === "word-build") {
@@ -1361,22 +1343,35 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
               : "";
             rows.push([left, right]);
           }
-          blocks.push({ kind: "table", headers: [], rows });
+          blocks.push({ kind: "table", headers: [], rows, keepTogether: true });
           continue;
         }
 
         if (grp.kind === "radical") {
-          const rows = [];
-          for (let i = 0; i < grp.entries.length; i += 2) {
-            const left = `${i + 1}. ${grp.entries[i].sec.body}：____________`;
-            const right = grp.entries[i + 1]
-              ? `${i + 2}. ${grp.entries[i + 1].sec.body}：____________`
-              : "";
-            rows.push([left, right]);
+          const subBanks = [];
+          for (const entry of grp.entries) {
+            const last = subBanks[subBanks.length - 1];
+            if (last && last.bank === entry.sec.sharedBank) last.list.push(entry);
+            else subBanks.push({ bank: entry.sec.sharedBank, list: [entry] });
           }
-          blocks.push({ kind: "table", headers: [], rows });
+          let radNum = 1;
+          for (const sb of subBanks) {
+            if (sb.bank) {
+              blocks.push({ kind: "subheading", bold: false, text: sb.bank });
+            }
+            const rows = [];
+            for (let i = 0; i < sb.list.length; i += 2) {
+              const left = `${radNum++}. ${sb.list[i].sec.body}：____________`;
+              const right = sb.list[i + 1]
+                ? `${radNum++}. ${sb.list[i + 1].sec.body}：____________`
+                : "";
+              rows.push([left, right]);
+            }
+            blocks.push({ kind: "table", headers: [], rows, keepTogether: true });
+          }
           continue;
         }
+
         const allPairGroup =
           grp.entries.length >= 2 &&
           grp.entries.every(({ item }) => item.pattern === "pair-matching" && Array.isArray(item.pairs));
@@ -1401,55 +1396,102 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
             const mergedRows = [titleRow];
             for (let r = 0; r < maxLen; r += 1) {
               mergedRows.push([
-                leftPairs[r] ? `${r + 1}. ____ ${leftPairs[r].left}` : "",
+                leftPairs[r] ? `${r + 1}.\u00A0____ ${leftPairs[r].left}` : "",
                 leftPairs[r] ? `${String.fromCharCode(65 + r)}. ${stripPairBracketHint(leftRight[r] || "")}` : "",
-                rightPairs[r] ? `${r + 1}. ____ ${rightPairs[r].left}` : "",
+                rightPairs[r] ? `${r + 1}.\u00A0____ ${rightPairs[r].left}` : "",
                 rightPairs[r] ? `${String.fromCharCode(65 + r)}. ${stripPairBracketHint(rightRight[r] || "")}` : ""
               ]);
             }
-            blocks.push({ kind: "table", headers: [], rows: mergedRows });
+            blocks.push({ kind: "table", headers: [], rows: mergedRows, keepTogether: true });
           }
           continue;
         }
 
+        const seenBanks = new Set();
+        let lastSentenceRule = "";
+        let sentenceSubIdx = 0;
         grp.entries.forEach(({ item, sec }, i) => {
           const subNum = i + 1;
           const typeLabel = getTestTypeDisplayName(item.typeId, uiLang, customTypes);
-          const cleanBody = stripHighlightMarkup(sec.body);
-          const gap = /^\d+[.、．]/.test(cleanBody) ? "     " : " ";
-          const prefix = grp.hasSectionTitle ? `${subNum}.${gap}` : `${subNum}. [${typeLabel}]${gap}`;
 
           if (sec.kind === "cloze") {
+            if (sec.sharedBank && !seenBanks.has(sec.sharedBank)) {
+              seenBanks.add(sec.sharedBank);
+              blocks.push({ kind: "subheading", bold: true, text: sec.sharedBank });
+            }
+            const quantSegs = /量词|量詞/.test(grp.sectionTitle) ? parseQuantifierSegments(sec.body) : [];
+            if (quantSegs.length >= 2) {
+              const slotAnswers = String(item.answer || "")
+                .split(/[;；]+/)
+                .map((s) => s.trim())
+                .filter(Boolean);
+              const { rows: gridRows, cols } = computeBalancedGridDims(quantSegs.length, 4);
+              const tableRows = [];
+              for (let r = 0; r < gridRows; r += 1) {
+                tableRows.push(
+                  Array.from({ length: cols }, (_, c) => {
+                    const qIdx = r * cols + c;
+                    if (qIdx >= quantSegs.length) return "";
+                    const line = buildDynamicBlankUnderscores(slotAnswers[qIdx] || "");
+                    return quantSegs[qIdx].replace(/_{2,}|＿{2,}/g, `${qIdx + 1}.\u00A0${line}`);
+                  })
+                );
+              }
+              blocks.push({ kind: "table", headers: [], rows: tableRows, keepTogether: true });
+              return;
+            }
             const fallbackCount = String(item.answer || "")
               .split(/[;；]+/)
               .filter((s) => s.trim()).length;
-            const formatted = formatNumberedClozePassage(sec.body, fallbackCount);
-            if (sec.sharedBank) blocks.push({ kind: "paragraph", bold: true, text: sec.sharedBank });
+            const formatted = formatNumberedClozePassage(sec.body, item.answer, fallbackCount);
             blocks.push({ kind: "paragraph", text: `${subNum}. ${formatted.passage}` });
             if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
-            const slotRows = [];
-            for (let s = 0; s < formatted.totalSlots; s += 4) {
-              slotRows.push(
-                Array.from({ length: 4 }).map((_, c) =>
-                  s + c < formatted.totalSlots ? `${s + c + 1}. ________` : ""
-                )
-              );
-            }
-            if (slotRows.length > 0) blocks.push({ kind: "table", headers: [], rows: slotRows });
             return;
           }
 
-          blocks.push({ kind: "paragraph", bold: true, text: `${prefix}${stripHighlightMarkup(sec.body)}` });
+          if (/完成句子/.test(grp.sectionTitle)) {
+            let rest = String(sec.body || "").trim();
+            let ruleText = "";
+            let exText = "";
+            const exM = rest.match(/([（(]\s*例\s*[:：][\s\S]*?[）)][:：]?)/);
+            if (exM) {
+              ruleText = rest.slice(0, exM.index).trim();
+              exText = exM[1].trim();
+              rest = rest.slice(exM.index + exM[0].length).trim();
+            }
+            rest = rest.replace(/^[（(]\s*\d+\s*[）)]\s*/, "").trim();
+            if (ruleText && ruleText !== lastSentenceRule) {
+              lastSentenceRule = ruleText;
+              sentenceSubIdx = 0;
+              blocks.push({ kind: "subheading", bold: true, text: ruleText });
+              if (exText) blocks.push({ kind: "subheading", bold: false, text: exText });
+            }
+            sentenceSubIdx += 1;
+            blocks.push({
+              kind: "paragraph",
+              indentPx: 10,
+              text: `(${sentenceSubIdx}) ${stripHighlightMarkup(rest)}`
+            });
+            return;
+          }
+
+          const cleanBody = stripHighlightMarkup(sec.body).replace(/^\d+[.、．]\s*/, (m) =>
+            /组句|組句|连词成句|連詞成句/.test(String(item.prompt || "")) ? m : ""
+          );
+          const gap = /^\d+[.、．]/.test(cleanBody) ? "     " : " ";
+          const prefix = grp.hasSectionTitle ? `${subNum}.${gap}` : `${subNum}. [${typeLabel}]${gap}`;
+
+          blocks.push({ kind: "paragraph", bold: true, text: `${prefix}${cleanBody}` });
           if (shouldShowExportPinyin(item, options, isKey)) blocks.push({ kind: "paragraph", text: item.pinyin });
           if (item.pattern === "single-choice" && Array.isArray(item.choices)) {
             blocks.push({ kind: "paragraph", text: item.choices.map((c) => `${c.label}) ${c.text}`).join("   ") });
           } else if (item.pattern === "pair-matching" && Array.isArray(item.pairs)) {
             const right = item.shuffledRight || item.pairs.map((p) => p.right);
             const pairRows = item.pairs.map((p, pIdx) => [
-              `${pIdx + 1}. ____ ${p.left}`,
+              `${pIdx + 1}.\u00A0____ ${p.left}`,
               `${String.fromCharCode(65 + pIdx)}. ${stripPairBracketHint(right[pIdx] || "")}`
             ]);
-            blocks.push({ kind: "table", headers: [], rows: pairRows });
+            blocks.push({ kind: "table", headers: [], rows: pairRows, keepTogether: true });
           } else if (item.pattern === "binary-choice") {
             blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
           } else if (item.pattern === "binary-correction") {
