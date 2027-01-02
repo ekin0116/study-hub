@@ -1156,6 +1156,55 @@ function getMdGenTypeOrder(subjectId) {
   return Array.from(new Set([...preferred, ...base, ...customIds]));
 }
 
+function buildMdGenFrontmatterBlock(g) {
+  syncMdGenDerived(g);
+  const preset = SUBJECT_PRESETS.find((p) => p.id === g.subjectId) || SUBJECT_PRESETS[0];
+  const defaultKind = g.isReview
+    ? "review"
+    : preset.id === "filipino"
+    ? "pagbasa"
+    : preset.id === "english"
+    ? "story"
+    : "lesson";
+  const kindVal = String(g.contentKind || defaultKind).trim();
+  return [
+    "---",
+    "id: " + yamlScalar(g.id),
+    "title: " + yamlScalar(g.title),
+    "level: " + yamlScalar(g.level),
+    "level_id: " + yamlScalar(g.levelId),
+    "subject: " + yamlScalar(g.subject),
+    "subject_id: " + yamlScalar(g.subjectId),
+    "book: " + yamlScalar(g.book),
+    "book_id: " + yamlScalar(g.bookId),
+    "term: " + yamlScalar(g.term),
+    "language: " + yamlScalar(g.language),
+    "content_kind: " + yamlScalar(kindVal),
+    "---"
+  ].join("\n");
+}
+
+async function fetchSubjectPromptTemplate(subjectId) {
+  const preset = SUBJECT_PRESETS.find((p) => p.id === subjectId);
+  const candidates = preset?.zhDept
+    ? ["chinese.md"]
+    : subjectId === "filipino"
+    ? ["filipino.md"]
+    : [String(subjectId || "default") + ".md", "default.md"];
+  const unique = Array.from(new Set(candidates));
+  for (const name of unique) {
+    try {
+      const res = await fetch("../library/prompts/" + encodeURIComponent(name), { cache: "no-cache" });
+      if (res && res.ok) {
+        return { filename: name, text: await res.text() };
+      }
+    } catch {
+      // Try next fallback candidate
+    }
+  }
+  return { filename: unique[unique.length - 1], text: "" };
+}
+
 function renderMdGenTab() {
   const uiLang = getActiveUiLanguage();
   const g = adminState.mdGen;
@@ -1370,8 +1419,24 @@ function renderMdGenTab() {
       '<button type="button" class="btn btn-sm" id="mdGenAddQuestionBtn">' + escapeHtml(t("admin.mdGen.addQuestionBtn", {}, uiLang)) + "</button>";
   }
 
+  const copyNoticeHtml = g.promptNotice
+    ? '<div class="notice notice-success" style="margin-bottom:8px;">' + escapeHtml(g.promptNotice) + "</div>"
+    : "";
+  const copyFallbackHtml = g.promptFallbackText
+    ? '<div class="field" style="margin-bottom:10px;"><label>' +
+      escapeHtml(t("admin.mdGen.copyPromptFallbackTitle", {}, uiLang)) +
+      '</label><textarea id="mdGenPromptFallbackBox" class="mono" style="min-height:160px;width:100%;">' +
+      escapeHtml(g.promptFallbackText) +
+      "</textarea></div>"
+    : "";
+
   return (
-    '<h2 class="card-title" style="margin-bottom:10px;">' + escapeHtml(t("admin.mdGen.title", {}, uiLang)) + "</h2>" +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+    '  <h2 class="card-title" style="margin:0;">' + escapeHtml(t("admin.mdGen.title", {}, uiLang)) + "</h2>" +
+    '  <button type="button" class="btn btn-sm" id="mdGenCopyPromptBtn">' + escapeHtml(t("admin.mdGen.copyPromptBtn", {}, uiLang)) + "</button>" +
+    "</div>" +
+    copyNoticeHtml +
+    copyFallbackHtml +
     viewSwitcher +
     stageHtml +
     '<div class="action-bar" style="margin-top:14px;">' +
@@ -1553,7 +1618,36 @@ function bindAdminEvents() {
     const btn = e.target.closest("button");
     if (!btn) return;
 
-    if (btn.dataset.mdgenView) {
+    if (btn.id === "mdGenCopyPromptBtn") {
+      const g = adminState.mdGen;
+      const loaded = await fetchSubjectPromptTemplate(g.subjectId);
+      if (!loaded.text) {
+        g.promptNotice = "";
+        g.promptFallbackText = "";
+        alert(t("admin.mdGen.copyPromptMissing", { file: loaded.filename }, uiLang));
+        renderAdminActiveTab();
+        return;
+      }
+      const combined = buildMdGenFrontmatterBlock(g) + "\n\n" + loaded.text.trim() + "\n";
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          throw new Error("Clipboard unavailable");
+        }
+        await navigator.clipboard.writeText(combined);
+        g.promptFallbackText = "";
+        g.promptNotice = t("admin.mdGen.copyPromptSuccess", { file: loaded.filename }, uiLang);
+      } catch {
+        g.promptNotice = "";
+        g.promptFallbackText = combined;
+      }
+      renderAdminActiveTab();
+      const box = document.getElementById("mdGenPromptFallbackBox");
+      if (box) {
+        box.focus();
+        box.select();
+      }
+      return;
+    } else if (btn.dataset.mdgenView) {
       adminState.mdGen.viewMode = btn.dataset.mdgenView;
       renderAdminActiveTab();
       return;
