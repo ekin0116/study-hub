@@ -30,6 +30,7 @@ import {
   sanitizeCustomType
 } from "../core/test-types.js";
 import {
+  parseLessonMarkdown,
   validateLessonMarkdown,
   DEFAULT_READING_ALIASES,
   DEFAULT_READING_TAB_LABELS
@@ -158,10 +159,91 @@ export function buildSuggestedLessonSlug(draft) {
   return prefix + "-" + topicPart;
 }
 
+const MD_GEN_STORAGE_KEY = "studyHub.mdGeneratorDraft.v1";
+
+const SUBJECT_PRESETS = Object.freeze([
+  { id: "chinese", zhDept: true, label: "华语", alts: ["华语"], lang: "zh-en", reading: "课文" },
+  { id: "chinese-speaking", zhDept: true, label: "说话", alts: ["说话", "华语说话"], lang: "zh-en", reading: "课文" },
+  { id: "chinese-values", zhDept: true, label: "品德", alts: ["品德", "华文品德"], lang: "zh-en", reading: "课文" },
+  { id: "chinese-math", zhDept: true, label: "中文数学", alts: ["中文数学"], lang: "zh-en", reading: "课文" },
+  { id: "english", zhDept: false, label: "English", alts: ["English"], lang: "en", reading: "Full Story" },
+  { id: "filipino", zhDept: false, label: "Filipino", alts: ["Filipino"], lang: "fil-en", reading: "Pagbasa" },
+  { id: "science", zhDept: false, label: "Science", alts: ["Science"], lang: "en", reading: "Full Lesson" },
+  { id: "math", zhDept: false, label: "Math", alts: ["Math"], lang: "en", reading: "Full Lesson" },
+  { id: "araling-panlipunan", zhDept: false, label: "Araling Panlipunan", alts: ["Araling Panlipunan", "Social Studies"], lang: "en", reading: "Full Lesson" },
+  { id: "epp-tle", zhDept: false, label: "HELE", alts: ["HELE", "EPP", "TLE"], lang: "en", reading: "Full Lesson" },
+  { id: "mapeh", zhDept: false, label: "MAPEH", alts: ["MAPEH", "Music", "Arts", "PE", "Health"], lang: "en", reading: "Full Lesson" },
+  { id: "computer", zhDept: false, label: "Computer", alts: ["Computer", "ICT"], lang: "en", reading: "Full Lesson" },
+  { id: "robotics", zhDept: false, label: "Robotics", alts: ["Robotics"], lang: "en", reading: "Full Lesson" },
+  { id: "other", zhDept: false, label: "Other", alts: [], lang: "en", reading: "Full Lesson" }
+]);
+
+const TERM_PRESET_GROUPS = Object.freeze([
+  ["上学期", "下学期"],
+  ["第一阶段", "第二阶段", "第三阶段"],
+  ["第一学期", "第二学期", "第三学期", "第四学期"]
+]);
+
+const CARD_TITLE_QUICK_PICKS = Object.freeze([
+  "本课生词",
+  "阅读注释",
+  "词语辨析与例句",
+  "Buod",
+  "Talasalitaan",
+  "Panlapi Table",
+  "Alam Mo Ba?",
+  "Do You Know?",
+  "Math Box",
+  "Fact"
+]);
+
+const FORMULA_QUICK_SYMBOLS = Object.freeze([
+  "₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉",
+  "⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹",
+  "⁺", "⁻", "→", "⇌", "°C", "^上标^", "~下标~", "[triangle: 顶 | 底左 | 底右]"
+]);
+
+function resolveSubjectFolder(subjectIdOrLabel) {
+  const raw = String(subjectIdOrLabel || "").trim();
+  const low = raw.toLowerCase();
+  const matched = SUBJECT_PRESETS.find(
+    (p) =>
+      p.id === low ||
+      p.label.toLowerCase() === low ||
+      p.alts.some((a) => a.toLowerCase() === low)
+  );
+  if (matched) return matched.id;
+  return slugify(raw) || "general";
+}
+
+function formatLevelLabelByDept(levelId, isZhDept) {
+  const m = String(levelId || "").match(/(\d+)/);
+  const n = m ? Number(m[1]) : 5;
+  if (!isZhDept) return "Grade " + n;
+  const zhDigits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  return (zhDigits[n] || String(n)) + "年级";
+}
+
+function yamlScalar(val) {
+  const str = String(val ?? "");
+  if (str.includes(": ") || /^["']/.test(str)) {
+    return '"' + str.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  }
+  return str;
+}
+
+function confirmAdminAction(i18nKey, params = {}, hasContent = true) {
+  if (!hasContent) return true;
+  const uiLang = getActiveUiLanguage();
+  return confirm(t(i18nKey, params, uiLang));
+}
+
 export function buildSuggestedRepoPath(draft) {
-  const folder = slugify(draft.levelId) || "general";
-  const filenameSlug = buildSuggestedLessonSlug(draft);
-  return "library/lessons/" + folder + "/" + filenameSlug + ".md";
+  const levelFolder = slugify(draft.levelId) || "general";
+  const subjectFolder = resolveSubjectFolder(draft.subjectId || draft.subject);
+  const customFile = String(draft.filename || "").trim().replace(/\.md$/i, "");
+  const filenameSlug = customFile || buildSuggestedLessonSlug(draft);
+  return "library/lessons/" + levelFolder + "/" + subjectFolder + "/" + filenameSlug + ".md";
 }
 
 function extractChapterLabel(lesson) {
