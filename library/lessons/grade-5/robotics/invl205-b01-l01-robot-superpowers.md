@@ -37,48 +37,36 @@ It then connects each system to the hardware components on the educational robot
 ## Full Lesson
 
 ### ACTIVATION OF PRIOR KNOWLEDGE
-Reflecting on the robots we've encountered in movies, television, and real life,
-we can observe various aspects of their design and functionality.
-For instance, characters like R2-D2 from Star Wars and WALL-E exhibit distinct modes of movement,
-utilizing components such as wheels and tracks to navigate their environments.
+Reflecting on the robots we've encountered in movies, television, and real life, we can observe various aspects of their design and functionality.
+For instance, characters like R2-D2 from Star Wars and WALL-E exhibit distinct modes of movement, utilizing components such as wheels and tracks to navigate their environments.
 
-In our daily lives, devices like robotic vacuum cleaners employ sensors to detect obstacles and avoid collisions,
-enabling them to clean homes efficiently.
-These machines often rely on internal systems akin to a "brain" to process information and make decisions,
-allowing them to perform tasks autonomously.
+In our daily lives, devices like robotic vacuum cleaners employ sensors to detect obstacles and avoid collisions, enabling them to clean homes efficiently.
+These machines often rely on internal systems akin to a "brain" to process information and make decisions, allowing them to perform tasks autonomously.
 Powering these robots are various energy sources, including batteries and, in some advanced models, solar power.
 
 ### KEY CONCEPTS
-From the examples above, we can gain basic understanding of the key components that enable robots to move,
-perceive their surroundings, make decisions, and operate effectively.
-These robot's key components will provide insight into how robots move, perceive their surroundings,
-make decisions, and are powered.
+From the examples above, we can gain basic understanding of the key components that enable robots to move, perceive their surroundings, make decisions, and operate effectively.
+These robot's key components will provide insight into how robots move, perceive their surroundings, make decisions, and are powered.
 
 #### Movement Systems
 Robots move using various mechanisms designed for specific tasks and environments.
 Common movement systems include wheels, tracks, and legs.
 For instance, many robots utilize motors to drive wheels or tracks, allowing them to roll or turn.
-The design of a robot's movement system gives its ability to navigate different terrains
-and perform its intended functions.
+The design of a robot's movement system gives its ability to navigate different terrains and perform its intended functions.
 
 #### Sensors
 Sensors are vital for robots to interact with their environment.
 They collect data that helps the robot understand its surroundings.
 Common types of sensors include:
-- `Ultrasonic Sensors`: Measure distance by emitting sound waves and detecting their echoes,
-  helping robots avoid obstacles.
+- `Ultrasonic Sensors`: Measure distance by emitting sound waves and detecting their echoes, helping robots avoid obstacles.
 - `Infrared Sensors`: Detect heat and are often used for proximity sensing.
 - `Camera Systems`: Provide visual information for tasks like navigation and object recognition.
-  Robots can make informed decisions about their actions once that they receive and process
-  the data from these sensors.
+  Robots can make informed decisions about their actions once that they receive and process the data from these sensors.
 
 #### Artificial Intelligence (AI)
-`Artificial Intelligence` enables robots to process information and make decisions
-beyond pre-programmed instructions.
-With AI, robots can learn from their experiences, adapt to new situations,
-and perform complex tasks autonomously.
-For example, AI allows robots to recognize objects, understand speech,
-and navigate unpredictable environments.
+`Artificial Intelligence` enables robots to process information and make decisions beyond pre-programmed instructions.
+With AI, robots can learn from their experiences, adapt to new situations, and perform complex tasks autonomously.
+For example, AI allows robots to recognize objects, understand speech, and navigate unpredictable environments.
 
 #### Power Sources
 Robots require energy to operate their components, such as motors and sensors.
@@ -87,13 +75,11 @@ Common power sources include:
 - `Solar Power`: Utilized in robots designed for outdoor environments to harness energy from sunlight.
 - `Direct Power Supply`: Used in stationary robots, where a constant power source is available.
 
-The choice of power source affects the robot's design, operational time,
-and suitability for specific tasks.
+The choice of power source affects the robot's design, operational time, and suitability for specific tasks.
 
 ### KEY COMPONENTS
 The `mBot Neo` is an educational robot designed to teach students about robotics and programming.
-Understanding its key components provides insight into how robots move, sense their environment,
-make decisions, and are powered.
+Understanding its key components provides insight into how robots move, sense their environment, make decisions, and are powered.
 
 Labeled parts on `PARTS OF MBOT NEO`: `CYBER PI`, `MBOT2 SHIELD`, `MBOT2 CHASSIS`,
 `ENCODER MOTORS`, `QUAD RGB SENSOR`, `ULTRASONIC SENSORS 2`.
@@ -103,19 +89,14 @@ Labeled parts on `PARTS OF MBOT NEO`: `CYBER PI`, `MBOT2 SHIELD`, `MBOT2 CHASSIS
   These motors provide precise control over movement, allowing the robot to navigate its environment accurately.
 
 #### Sensors
-- `Ultrasonic Sensor 2`: This sensor emits ultrasonic waves to measure the distance between the robot
-  and obstacles, enabling the `mBot Neo` to detect and avoid obstacles in its path.
-- `Quad RGB Sensor`: Equipped with four light sensors, the `Quad RGB Sensor` allows the `mBot Neo`
-  to detect colors and follow lines, enhancing its interaction with the environment.
+- `Ultrasonic Sensor 2`: This sensor emits ultrasonic waves to measure the distance between the robot and obstacles, enabling the `mBot Neo` to detect and avoid obstacles in its path.
+- `Quad RGB Sensor`: Equipped with four light sensors, the `Quad RGB Sensor` allows the `mBot Neo` to detect colors and follow lines, enhancing its interaction with the environment.
 
 #### Control System
-- `CyberPi`: Serving as the "brain" of the `mBot Neo`, the `CyberPi` is a microcontroller
-  that processes data from sensors and executes programmed instructions,
-  enabling decision-making capabilities.
+- `CyberPi`: Serving as the "brain" of the `mBot Neo`, the `CyberPi` is a microcontroller that processes data from sensors and executes programmed instructions, enabling decision-making capabilities.
 
 #### Power Source
-- `Built-in Rechargeable Battery`: The `mBot Neo` is equipped with a built-in rechargeable
-  lithium-ion battery, providing the necessary power for its motors, sensors, and control systems.
+- `Built-in Rechargeable Battery`: The `mBot Neo` is equipped with a built-in rechargeable lithium-ion battery, providing the necessary power for its motors, sensors, and control systems.
 
 ## Questions
 
