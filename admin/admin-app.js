@@ -1469,6 +1469,32 @@ function bindAdminEvents() {
         (l) => l.id === e.target.dataset.lessonTermId
       );
       if (target) target.term = e.target.value;
+    } else if (e.target.dataset.mdgenField) {
+      const g = adminState.mdGen;
+      const f = e.target.dataset.mdgenField;
+      const val = e.target.value;
+      const lockable = new Set(["level", "subject", "bookGradeSlug", "bookId", "language", "readingHeading", "id", "filename", "title"]);
+      g[f] = val;
+      if (lockable.has(f)) {
+        g.touched[f] = String(val || "").trim() !== "";
+      }
+      if (f === "groupName") g.book = val;
+      syncMdGenDerived(g);
+      saveMdGenMemory(g);
+    } else if (e.target.dataset.mdgenCardField) {
+      const [cIdxStr, key] = e.target.dataset.mdgenCardField.split(":");
+      const card = adminState.mdGen.cards[Number(cIdxStr)];
+      if (card) card[key] = e.target.value;
+    } else if (e.target.dataset.mdgenCardOcr !== undefined) {
+      const card = adminState.mdGen.cards[Number(e.target.dataset.mdgenCardOcr)];
+      if (card) {
+        card.ocrRaw = e.target.value;
+        card.rows = parseOcrTableText(e.target.value);
+      }
+    } else if (e.target.dataset.mdgenQField) {
+      const [qIdxStr, key] = e.target.dataset.mdgenQField.split(":");
+      const q = adminState.mdGen.questions[Number(qIdxStr)];
+      if (q) q[key] = e.target.value;
     }
   });
 
@@ -1492,6 +1518,33 @@ function bindAdminEvents() {
         d.path = buildSuggestedRepoPath(d);
       }
       renderAdminActiveTab();
+    } else if (e.target.dataset.mdgenField) {
+      const g = adminState.mdGen;
+      const f = e.target.dataset.mdgenField;
+      if (f === "isReview") g.isReview = Boolean(e.target.checked);
+      else g[f] = e.target.value;
+      syncMdGenDerived(g);
+      saveMdGenMemory(g);
+      renderAdminActiveTab();
+    } else if (e.target.dataset.mdgenQField) {
+      const [qIdxStr, key] = e.target.dataset.mdgenQField.split(":");
+      const q = adminState.mdGen.questions[Number(qIdxStr)];
+      if (q) {
+        q[key] = e.target.value;
+        if (key === "typeSlug" && q.typeSlug === "zuju") q.pinyin = "";
+        if (key === "typeSlug" && q.typeSlug === "pianpang" && !q.sharedBank) {
+          const prev = adminState.mdGen.questions.find((x) => x.typeSlug === "pianpang" && x.sharedBank);
+          if (prev) q.sharedBank = prev.sharedBank;
+        }
+        renderAdminActiveTab();
+      }
+    } else if (e.target.dataset.mdgenCardField) {
+      const [cIdxStr, key] = e.target.dataset.mdgenCardField.split(":");
+      const card = adminState.mdGen.cards[Number(cIdxStr)];
+      if (card) {
+        card[key] = e.target.value;
+        renderAdminActiveTab();
+      }
     }
   });
 
@@ -1500,6 +1553,115 @@ function bindAdminEvents() {
     const btn = e.target.closest("button");
     if (!btn) return;
 
+    if (btn.dataset.mdgenView) {
+      adminState.mdGen.viewMode = btn.dataset.mdgenView;
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenGmode) {
+      adminState.mdGen.groupMode = btn.dataset.mdgenGmode;
+      syncMdGenDerived(adminState.mdGen);
+      saveMdGenMemory(adminState.mdGen);
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenSubjectAlt) {
+      adminState.mdGen.subject = btn.dataset.mdgenSubjectAlt;
+      adminState.mdGen.touched.subject = true;
+      saveMdGenMemory(adminState.mdGen);
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenTermPick) {
+      adminState.mdGen.term = btn.dataset.mdgenTermPick;
+      saveMdGenMemory(adminState.mdGen);
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenInsertSym) {
+      adminState.mdGen.readingBody = (adminState.mdGen.readingBody || "") + btn.dataset.mdgenInsertSym;
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenCardPick) {
+      adminState.mdGen.cards.push({ title: btn.dataset.mdgenCardPick, body: "", ocrRaw: "", rows: [], headerMode: "empty" });
+      renderAdminActiveTab();
+      return;
+    } else if (btn.id === "mdGenAddCardBtn") {
+      adminState.mdGen.cards.push({ title: "", body: "", ocrRaw: "", rows: [], headerMode: "empty" });
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenCardDel !== undefined) {
+      const cIdx = Number(btn.dataset.mdgenCardDel);
+      const card = adminState.mdGen.cards[cIdx];
+      const hasContent = Boolean(card && (card.title?.trim() || card.body?.trim() || card.ocrRaw?.trim()));
+      if (!confirmAdminAction("admin.mdGen.confirmDeleteCard", {}, hasContent)) return;
+      adminState.mdGen.cards.splice(cIdx, 1);
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenColSwap) {
+      const [cIdx, col, dir] = btn.dataset.mdgenColSwap.split(":").map(Number);
+      const card = adminState.mdGen.cards[cIdx];
+      if (card && Array.isArray(card.rows)) {
+        const target = col + dir;
+        card.rows = card.rows.map((r) => {
+          const copy = [...r];
+          if (target >= 0 && target < copy.length) {
+            [copy[col], copy[target]] = [copy[target], copy[col]];
+          }
+          return copy;
+        });
+        card.ocrRaw = card.rows.map((r) => r.join(" | ")).join("\n");
+        renderAdminActiveTab();
+      }
+      return;
+    } else if (btn.dataset.mdgenColDel) {
+      const [cIdx, col] = btn.dataset.mdgenColDel.split(":").map(Number);
+      const card = adminState.mdGen.cards[cIdx];
+      const colHasData = Boolean(card?.rows?.some((r) => String(r[col] || "").trim()));
+      if (!confirmAdminAction("admin.mdGen.confirmDeleteCol", { col: col + 1 }, colHasData)) return;
+      if (card && Array.isArray(card.rows)) {
+        card.rows = card.rows.map((r) => r.filter((_, idx) => idx !== col)).filter((r) => r.length > 0);
+        card.ocrRaw = card.rows.map((r) => r.join(" | ")).join("\n");
+        renderAdminActiveTab();
+      }
+      return;
+    } else if (btn.id === "mdGenAddQuestionBtn") {
+      const defaultSlug = getMdGenTypeOrder(adminState.mdGen.subjectId)[0] || "identification";
+      adminState.mdGen.questions.push({ typeSlug: defaultSlug, prompt: "", pinyin: "", answer: "", sharedBank: "", rightPart: "", combinedChar: "", image: "" });
+      renderAdminActiveTab();
+      return;
+    } else if (btn.dataset.mdgenQDel !== undefined) {
+      const qIdx = Number(btn.dataset.mdgenQDel);
+      const q = adminState.mdGen.questions[qIdx];
+      const hasContent = Boolean(q && (q.prompt?.trim() || q.answer?.trim() || q.rightPart?.trim() || q.image?.trim()));
+      if (!confirmAdminAction("admin.mdGen.confirmDeleteQuestion", { num: qIdx + 1 }, hasContent)) return;
+      adminState.mdGen.questions.splice(qIdx, 1);
+      renderAdminActiveTab();
+      return;
+    } else if (btn.id === "mdGenClearDraftBtn") {
+      const g = adminState.mdGen;
+      const hasDraft = Boolean(g.readingBody.trim() || g.cards.length || g.questions.length);
+      if (!confirmAdminAction("admin.mdGen.confirmClearDraft", {}, hasDraft)) return;
+      adminState.mdGen = createInitialMdGenState();
+      renderAdminActiveTab();
+      return;
+    } else if (btn.id === "mdGenPushToUploadBtn") {
+      const g = adminState.mdGen;
+      const md = buildGeneratedMarkdown(g);
+      const d = adminState.uploadDraft;
+      d.levelId = g.levelId;
+      d.subject = g.subject;
+      d.subjectId = g.subjectId;
+      d.book = g.book;
+      d.term = g.term;
+      d.title = g.title;
+      d.language = g.language;
+      d.filename = g.filename;
+      d.path = buildSuggestedRepoPath(d);
+      d.pathManuallyEdited = false;
+      d.markdown = md;
+      d.validation = validateLessonMarkdown(md, adminState.customTypes, adminState.appMeta);
+      adminState.activeTab = "upload";
+      renderAdminTopbar();
+      renderAdminActiveTab();
+      return;
+    }
     if (btn.id === "ghSaveBtn") {
       saveAdminGithubConfig({
         owner: document.getElementById("ghOwner").value,
