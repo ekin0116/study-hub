@@ -336,12 +336,114 @@ const adminState = {
     term: "Quarter 2",
     title: "",
     language: "en",
-    path: "library/lessons/grade-5/sciacl05-new-lesson.md",
+    path: "library/lessons/grade-5/science/sciacl05-new-lesson.md",
     pathManuallyEdited: false,
     markdown: "",
     validation: null
-  }
+  },
+  mdGen: createInitialMdGenState()
 };
+
+function loadMdGenMemory() {
+  try {
+    const raw = localStorage.getItem(MD_GEN_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveMdGenMemory(g) {
+  try {
+    localStorage.setItem(
+      MD_GEN_STORAGE_KEY,
+      JSON.stringify({
+        abbr: g.abbr,
+        bookGradeSlug: g.bookGradeSlug,
+        groupMode: g.groupMode,
+        groupNum: g.groupNum,
+        levelId: g.levelId,
+        level: g.level,
+        subjectId: g.subjectId,
+        subject: g.subject,
+        bookId: g.bookId,
+        book: g.book,
+        term: g.term
+      })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function createInitialMdGenState() {
+  const mem = loadMdGenMemory();
+  const subjectId = mem.subjectId || "chinese";
+  const preset = SUBJECT_PRESETS.find((p) => p.id === subjectId) || SUBJECT_PRESETS[0];
+  const levelId = mem.levelId || "grade-5";
+  const abbr = mem.abbr || "flbhy";
+  const g = {
+    viewMode: "edit",
+    groupMode: mem.groupMode === "chapter" ? "chapter" : "book",
+    isReview: false,
+    abbr,
+    bookGradeSlug: mem.bookGradeSlug || abbr + pad2((levelId.match(/(\d+)/) || [0, 5])[1]),
+    levelId,
+    level: mem.level || formatLevelLabelByDept(levelId, preset.zhDept),
+    subjectId,
+    subject: mem.subject || preset.label,
+    bookId: mem.bookId || abbr,
+    book: mem.book || "第十册",
+    term: mem.term || "下学期",
+    groupNum: mem.groupNum || "10",
+    groupName: mem.book || "第十册",
+    lessonNum: "08",
+    lessonName: "",
+    lessonSlug: "",
+    id: "",
+    filename: "",
+    title: "",
+    language: preset.lang,
+    readingHeading: preset.reading,
+    readingBody: "",
+    cards: [],
+    questions: [],
+    touched: {}
+  };
+  syncMdGenDerived(g);
+  return g;
+}
+
+function syncMdGenDerived(g) {
+  const preset = SUBJECT_PRESETS.find((p) => p.id === g.subjectId) || SUBJECT_PRESETS[0];
+  const gradeDigits = pad2((String(g.levelId || "grade-5").match(/(\d+)/) || [0, 5])[1]);
+  if (!g.touched.level) g.level = formatLevelLabelByDept(g.levelId, preset.zhDept);
+  if (!g.touched.subject) g.subject = preset.label;
+  if (!g.touched.language) g.language = preset.lang;
+  if (!g.touched.readingHeading) g.readingHeading = preset.reading;
+  const cleanAbbr = String(g.abbr || "book").toLowerCase().replace(/[^a-z0-9]+/g, "") || "book";
+  if (!g.touched.bookGradeSlug) g.bookGradeSlug = cleanAbbr + gradeDigits;
+  if (!g.touched.bookId) g.bookId = slugify(g.book) || cleanAbbr;
+
+  const grpSeg =
+    g.groupMode === "chapter"
+      ? pad2(Number(g.groupNum) || 1)
+      : "b" + pad2(Number(g.groupNum) || 1);
+  const tailSlug = slugify(g.lessonSlug || g.lessonName) || "lesson";
+  const autoId = g.isReview
+    ? `${g.bookGradeSlug}-${grpSeg}-review-${tailSlug}`
+    : `${g.bookGradeSlug}-${grpSeg}-${pad2(Number(g.lessonNum) || 1)}-${tailSlug}`;
+  if (!g.touched.id) g.id = autoId;
+  if (!g.touched.filename) g.filename = `${g.id}.md`;
+
+  const grpLabel = String(g.groupName || g.book || "").trim();
+  const lessonLabel = g.isReview
+    ? (preset.zhDept ? "复习" : "Chapter Review")
+    : String(g.lessonName || "").trim();
+  if (!g.touched.title) {
+    g.title = [grpLabel, lessonLabel].filter(Boolean).join(" - ") || g.id;
+  }
+}
 
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(String(str ?? ""));
