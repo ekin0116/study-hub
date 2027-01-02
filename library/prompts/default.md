@@ -48,3 +48,17 @@ Araling Panlipunan / Social Studies、HELE / EPP / TLE、MAPEH、Computer、Robo
   - `[identification]`：简短填词、数值或编号标注作答；多空题各空用 `____`，
     `**Answer:**` 按顺序用中文分号 `；` 分隔。
   - `[short-essay]`：开放问答、实验解释或看图写段，`**Answer:**` 给清晰参考答案。
+
+### 5. 当上传的是整章 / 单元复习页（Chapter Review / Unit Review）时自动启用
+- 如果上传的页面标题含 `Chapter Review`、`Unit Review` 或 `Pagbabalik-aral`（而不是单课），
+  按下面规则切换，其余规范保持不变：
+  1. `id` 沿用 `<书名年级slug>-<ch两位补零或b册号两位补零>-review-<分组-slug>`，
+     `title` 写为 `"Chapter X - Chapter Review"`（或对应单元复习标题，按实际名称填写）。
+  2. 将整章各课的一句话总结（如 `Visual Summary` / `Key Takeaways`）按条收进 `## Story Summary`；
+     跳过手工折纸、外部网站链接以及需要额外查资料做海报或展板的综合实践活动。
+  3. 选词填空用 `[identification]`，每小题保留完整括号词库（词间用空格隔开）；
+     带 `True or False ... Explain` 的题拆成一道 `[modified-true-false]`（自动计分）
+     和一道原因简答 `[short-essay]`。
+  4. 原书题全部录完后，紧接着继续补充覆盖全章各课的客观拓展题
+     （`[multiple-choice]`、`[true-false]`、`[modified-true-false]`、`[matching]`、`[identification]`），
+     `**Source:**` 统一标注 `Extra Practice`。
