@@ -58,7 +58,9 @@ import {
   triggerPrintExport,
   applyDynamicPrintPageRule,
   resolveExportPageSpec,
-  escapeHtml
+  escapeHtml,
+  formatBinaryChoiceLabel,
+  localizeBinaryDisplayText
 } from "../core/exports.js";
 
 const state = {
