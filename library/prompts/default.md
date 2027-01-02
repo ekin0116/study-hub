@@ -40,7 +40,9 @@ Araling Panlipunan / Social Studies、HELE / EPP / TLE、MAPEH、Computer、Robo
 - 每道题标题格式为 `### 题号. [type-slug] 题干`，题号从 `1` 连续递增。
 - 每道题都必须带 `**Difficulty:** easy`、`average` 或 `difficult`。
 - 使用以下内置题型标签（若后台另有自定义 `slug`，以我补充的为准）：
-  - `[multiple-choice]`：列出 `A)`、`B)`、`C)`、`D)` 选项，`**Answer:**` 写单个字母。
+  - `[multiple-choice]`：列出 `A)`、`B)`、`C)`、`D)` 选项，`**Answer:**` 写单个字母，
+    并紧跟一行 `**Note:** <字母>) <正确选项全文>`（例如 `**Note:** D) 9 months`），
+    方便在 Study Guide 和答案卷里直接看到选项内容。
   - `[true-false]`：`**Answer:**` 写 `True` 或 `False`。
   - `[modified-true-false]`：在题干中用 `==目标词==` 标出待判断词；
     `**Answer:**` 写 `True` 或 `False`，为 `False` 时另起一行写 `**Replacement:** 正确词`。
