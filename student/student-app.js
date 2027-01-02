@@ -1002,8 +1002,8 @@ function renderQuizRunnerView() {
     const needsCorrection = item.pattern === "binary-correction" && !ses.runMtfAsPlainTf && val === "false";
     inputHtml = `
       <div class="two-col-grid" style="margin-bottom:12px;">
-        <button type="button" class="choice-option ${val === "true" ? "is-selected" : ""}" data-binary-val="true" ${isLocked ? "disabled" : ""}>${escapeHtml(t("runner.trueBtn", {}, uiLang))}</button>
-        <button type="button" class="choice-option ${val === "false" ? "is-selected" : ""}" data-binary-val="false" ${isLocked ? "disabled" : ""}>${escapeHtml(t("runner.falseBtn", {}, uiLang))}</button>
+        <button type="button" class="choice-option ${val === "true" ? "is-selected" : ""}" data-binary-val="true" ${isLocked ? "disabled" : ""}>${escapeHtml(formatBinaryChoiceLabel("True", item))}</button>
+        <button type="button" class="choice-option ${val === "false" ? "is-selected" : ""}" data-binary-val="false" ${isLocked ? "disabled" : ""}>${escapeHtml(formatBinaryChoiceLabel("False", item))}</button>
       </div>
       ${
         needsCorrection
