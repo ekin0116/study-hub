@@ -157,6 +157,138 @@
         "zh-Hant": "作文"
       },
       "archived": false
+    },
+        {
+      "id": "may-pagpipilian",
+      "pattern": "multiple-choice",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "May Pagpipilian",
+        "zh-Hans": "选择题（May Pagpipilian）",
+        "zh-Hant": "選擇題（May Pagpipilian）"
+      },
+      "archived": false
+    },
+    {
+      "id": "tama-o-mali",
+      "pattern": "true-false",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Tama o Mali",
+        "zh-Hans": "是非判断（Tama o Mali）",
+        "zh-Hant": "是非判斷（Tama o Mali）"
+      },
+      "archived": false
+    },
+    {
+      "id": "binagong-tama-o-mali",
+      "pattern": "modified-true-false",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Binagong Tama o Mali",
+        "zh-Hans": "改错判断（Binagong Tama o Mali）",
+        "zh-Hant": "改錯判斷（Binagong Tama o Mali）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagtukoy",
+      "pattern": "identification",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Pagtukoy / Pagkilala",
+        "zh-Hans": "识别题（Pagtukoy）",
+        "zh-Hant": "識別題（Pagtukoy）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagpuno-sa-patlang",
+      "pattern": "identification",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Pagpuno sa Patlang",
+        "zh-Hans": "填空题（Pagpuno sa Patlang）",
+        "zh-Hant": "填空題（Pagpuno sa Patlang）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagtatambal",
+      "pattern": "pair-matching",
+      "printLayout": "matching-columns",
+      "labels": {
+        "en": "Pagtatambal",
+        "zh-Hans": "配对题（Pagtatambal）",
+        "zh-Hant": "配對題（Pagtatambal）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagsagot-sa-talahanayan",
+      "pattern": "pair-matching",
+      "printLayout": "matching-columns",
+      "labels": {
+        "en": "Pagsagot sa Talahanayan",
+        "zh-Hans": "表格归类（Talahanayan）",
+        "zh-Hant": "表格歸類（Talahanayan）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagsusunod-sunod",
+      "pattern": "identification",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Pagsusunod-sunod ng mga Pangyayari",
+        "zh-Hans": "时间排序（Pagsusunod-sunod）",
+        "zh-Hant": "時間排序（Pagsusunod-sunod）"
+      },
+      "archived": false
+    },
+    {
+      "id": "blank-mapa",
+      "pattern": "identification",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Blank Mapa",
+        "zh-Hans": "地图标注（Blank Mapa）",
+        "zh-Hant": "地圖標註（Blank Mapa）"
+      },
+      "archived": false
+    },
+    {
+      "id": "talasalitaan-wika",
+      "pattern": "identification",
+      "printLayout": "standard-line",
+      "labels": {
+        "en": "Talasalitaan at Wika",
+        "zh-Hans": "词汇与语法（Talasalitaan）",
+        "zh-Hant": "詞彙與語法（Talasalitaan）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pag-unawa-sa-binasa",
+      "pattern": "open-ended",
+      "printLayout": "boxed-writing",
+      "labels": {
+        "en": "Pagbasa nang may Pang-unawa",
+        "zh-Hans": "阅读理解（Pag-unawa sa Binasa）",
+        "zh-Hant": "閱讀理解（Pag-unawa sa Binasa）"
+      },
+      "archived": false
+    },
+    {
+      "id": "pagsulat-sanaysay",
+      "pattern": "open-ended",
+      "printLayout": "boxed-writing",
+      "labels": {
+        "en": "Pagsulat / Sanaysay",
+        "zh-Hans": "造句与简答（Sanaysay）",
+        "zh-Hant": "造句與簡答（Sanaysay）"
+      },
+      "archived": false
     }
   ]
 }
