@@ -425,7 +425,11 @@ export const EN_DICT = {
       warnMissingAnswer: "Item #{num} is missing an answer",
       warnUnknownType: "Item #{num} uses unknown type slug: {type}",
       warnZujuPinyin: "Item #{num} is [zuju]; Pinyin was hidden and cleared",
-      itemCountBadge: "{count} item(s)"
+      itemCountBadge: "{count} item(s)",
+      copyPromptBtn: "Copy Subject AI Prompt",
+      copyPromptSuccess: "Copied AI prompt with Frontmatter: {file}",
+      copyPromptFallbackTitle: "Clipboard unavailable — select all and copy:",
+      copyPromptMissing: "Prompt file not found ({file})."
     }
   },
   about: {
