@@ -38,18 +38,25 @@ Araling Panlipunan / Social Studies、HELE / EPP / TLE、MAPEH、Computer、Robo
 
 ### 4. 题目区（标题固定写 `## Questions`）
 - 每道题标题格式为 `### 题号. [type-slug] 题干`，题号从 `1` 连续递增。
-- 每道题都必须带 `**Difficulty:** easy`、`average` 或 `difficult`。
-- 使用以下内置题型标签（若后台另有自定义 `slug`，以我补充的为准）：
-  - `[multiple-choice]`：列出 `A)`、`B)`、`C)`、`D)` 选项，`**Answer:**` 写单个字母，
-    并紧跟一行 `**Note:** <字母>) <正确选项全文>`（例如 `**Note:** D) 9 months`），
-    方便在 Study Guide 和答案卷里直接看到选项内容。
-  - `[true-false]`：`**Answer:**` 写 `True` 或 `False`。
-  - `[modified-true-false]`：在题干中用 `==目标词==` 标出待判断词；
+- 每道题都必须带 `**Difficulty:** easy`、`average` 或 `difficult` 以及 `**Source:**`
+  （原书题标原栏目与页码，拓展题统一标 `Extra Practice`）。
+- 先完整收录原书练习题，再紧接原书题继续连续编号补充拓展练习题，
+  重点扩充客观与自动计分题型（`short-essay` 保持少量）；
+  使用以下内置题型标签（若后台另有自定义 `slug`，以我补充的为准）：
+  - `[multiple-choice]`（拓展 8～10 题）：列出 `A)`、`B)`、`C)`、`D)` 选项，
+    `**Answer:**` 写单个字母，并紧跟一行 `**Note:** <字母>) <正确选项全文>`
+    （例如 `**Note:** D) 9 months`），方便在 Study Guide 和答案卷里直接看到选项内容
+    （原书选择题同样遵守此规则）。
+  - `[true-false]`（拓展 6～8 题）：`**Answer:**` 写 `True` 或 `False`；
+    当答案为 `False` 时，紧跟一行 `**Note:** <为什么错，以及正确的说法/答案>`
+    （原书判断题同样遵守此规则，答案为 `True` 时可不写 `**Note:**`）。
+  - `[modified-true-false]`（拓展 6～8 题）：在题干中用 `==目标词==` 标出待判断词；
     `**Answer:**` 写 `True` 或 `False`，为 `False` 时另起一行写 `**Replacement:** 正确词`。
-  - `[matching]`：`**Pairs:**` 下逐行写 `- 左侧 -> 右侧`。
-  - `[identification]`：简短填词、数值或编号标注作答；多空题各空用 `____`，
-    `**Answer:**` 按顺序用中文分号 `；` 分隔。
-  - `[short-essay]`：开放问答、实验解释或看图写段，`**Answer:**` 给清晰参考答案。
+  - `[matching]`（拓展 2～3 组，每组 5～6 对）：`**Pairs:**` 下逐行写 `- 左侧 -> 右侧`。
+  - `[identification]`（拓展 8～10 题）：简短填词、数值或编号标注作答；
+    多空题各空用 `____`，`**Answer:**` 按顺序用中文分号 `；` 分隔（数值题带单位）。
+  - `[short-essay]`（拓展 1～2 题）：开放问答、实验解释或看图写段，
+    `**Answer:**` 给清晰要点式参考答案。
 
 ### 5. 当上传的是整章 / 单元复习页（Chapter Review / Unit Review）时自动启用
 - 如果上传的页面标题含 `Chapter Review`、`Unit Review` 或 `Pagbabalik-aral`（而不是单课），
