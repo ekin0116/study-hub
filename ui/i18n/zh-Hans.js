@@ -426,7 +426,11 @@ export const ZH_HANS_DICT = {
       warnMissingAnswer: "第 {num} 题缺少答案",
       warnUnknownType: "第 {num} 题使用了未知题型 slug：{type}",
       warnZujuPinyin: "第 {num} 题为 [zuju]，已自动隐藏并清空 Pinyin",
-      itemCountBadge: "共 {count} 题"
+      itemCountBadge: "共 {count} 题",
+      copyPromptBtn: "复制当前科目 AI 提示词",
+      copyPromptSuccess: "已复制 AI 提示词（含当前 Frontmatter）：{file}",
+      copyPromptFallbackTitle: "剪贴板受限，请全选复制以下提示词：",
+      copyPromptMissing: "未找到对应的提示词文件（{file}）。"
     }
   },
   about: {
