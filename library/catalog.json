@@ -423,6 +423,20 @@
       "language": "zh-en",
       "path": "library/lessons/grade-5/flbhy05-b10-l08-huayuzhou.md",
       "archived": false
+    },
+    {
+      "id": "invl205-b01-l01-robot-superpowers",
+      "title": "Lesson 1 - Robot Superpowers: Movement, Senses, Brains, and Energy",
+      "levelId": "grade-5",
+      "level": "Grade 5",
+      "subjectId": "robotics",
+      "subject": "Robotics",
+      "bookId": "innovators-level-2",
+      "book": "Innovators Level 2",
+      "term": "Term 3",
+      "language": "en",
+      "path": "library/lessons/grade-5/robotics/invl205-b01-l01-robot-superpowers.md",
+      "archived": false
     }
   ]
 }
