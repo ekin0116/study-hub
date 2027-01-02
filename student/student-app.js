@@ -1200,7 +1200,7 @@ function renderQuizRunnerView() {
           : t("runner.incorrectFeedback", {}, uiLang);
         return `<div class="notice ${bannerCls}" style="margin-top:12px;">
           <strong>${escapeHtml(headingText)}</strong>
-          <div>${escapeHtml(t("report.colCorrectAnswer", {}, uiLang))}: <strong>${escapeHtml(gradedNow.correctDisplay)}</strong></div>
+          <div>${escapeHtml(t("report.colCorrectAnswer", {}, uiLang))}: <strong>${escapeHtml(localizeBinaryDisplayText(gradedNow.correctDisplay, item))}</strong></div>
           ${item.note ? `<div style="margin-top:4px;">${escapeHtml(item.note)}</div>` : ""}
         </div>`;
       })()
@@ -1464,8 +1464,12 @@ function renderScoreReportView() {
           .split(/\s*\|\s*/)
           .map((seg) => seg.trim())
           .filter(Boolean);
-      const stuLines = splitPipeLines(r.studentDisplay);
-      const corLines = splitPipeLines(r.correctDisplay);
+      const stuLines = splitPipeLines(
+        localizeBinaryDisplayText(r.studentDisplay, r.rawItem || r, r.lessonMeta)
+      );
+      const corLines = splitPipeLines(
+        localizeBinaryDisplayText(r.correctDisplay, r.rawItem || r, r.lessonMeta)
+      );
       const isMultiAligned = stuLines.length >= 2 || corLines.length >= 2;
       const rowCount = Math.max(stuLines.length, corLines.length);
       const renderAlignedCol = (lines, bold, fallback) => {
