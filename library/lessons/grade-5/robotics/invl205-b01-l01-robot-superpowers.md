@@ -108,6 +108,7 @@ B) Actuator
 C) Processor
 D) Battery
 **Answer:** B
+**Note:** B) Actuator
 
 ### 2. [multiple-choice] What is the main function of sensors in a robot?
 **Difficulty:** easy
@@ -117,6 +118,7 @@ B) To process data
 C) To detect and respond to environmental inputs
 D) To control movement
 **Answer:** C
+**Note:** C) To detect and respond to environmental inputs
 
 ### 3. [multiple-choice] Which component of a robot collects data and information from its surroundings?
 **Difficulty:** easy
@@ -126,6 +128,7 @@ B) Output
 C) Connectivity
 D) Energy
 **Answer:** A
+**Note:** A) Input
 
 ### 4. [multiple-choice] How does artificial intelligence benefit robots?
 **Difficulty:** average
@@ -135,6 +138,7 @@ B) It provides physical strength to robots
 C) It supplies energy to robots
 D) It connects robots to the internet
 **Answer:** A
+**Note:** A) It allows robots to perform tasks without human intervention
 
 ### 5. [multiple-choice] Which of the following is a common power source for mobile robots?
 **Difficulty:** easy
@@ -144,6 +148,7 @@ B) Wind turbines
 C) Batteries
 D) Hydroelectric power
 **Answer:** C
+**Note:** C) Batteries
 
 ### 6. [matching] Match each mBot Neo component to its everyday real-world analogy.
 **Difficulty:** average
@@ -163,6 +168,7 @@ B) Ultrasonic sensor
 C) Camera system
 D) RGB light sensor
 **Answer:** B
+**Note:** B) Ultrasonic sensor
 
 ### 8. [multiple-choice] What do infrared sensors primarily detect for proximity sensing?
 **Difficulty:** easy
@@ -172,6 +178,7 @@ B) Heat
 C) Magnetic fields
 D) Color codes
 **Answer:** B
+**Note:** B) Heat
 
 ### 9. [multiple-choice] How many light sensors are built into the mBot Neo's Quad RGB Sensor?
 **Difficulty:** easy
@@ -181,6 +188,7 @@ B) Three
 C) Four
 D) Six
 **Answer:** C
+**Note:** C) Four
 
 ### 10. [multiple-choice] Which component acts as the microcontroller "brain" of the mBot Neo?
 **Difficulty:** easy
@@ -190,6 +198,7 @@ B) Ultrasonic Sensor 2
 C) CyberPi
 D) mBot2 Chassis
 **Answer:** C
+**Note:** C) CyberPi
 
 ### 11. [multiple-choice] Which power source is best suited for stationary robots with a constant energy supply?
 **Difficulty:** easy
@@ -199,6 +208,7 @@ B) Disposable coin cells
 C) Solar panels indoors
 D) Hand cranks
 **Answer:** A
+**Note:** A) Direct power supply
 
 ### 12. [multiple-choice] What type of battery is built into the mBot Neo?
 **Difficulty:** average
@@ -208,6 +218,7 @@ B) Rechargeable lithium-ion battery
 C) Alkaline AA pack
 D) Zinc-carbon battery
 **Answer:** B
+**Note:** B) Rechargeable lithium-ion battery
 
 ### 13. [multiple-choice] Which sensor provides visual information for tasks like object recognition?
 **Difficulty:** easy
@@ -217,6 +228,7 @@ B) Encoder motor
 C) Direct power supply
 D) Ultrasonic wave emitter
 **Answer:** A
+**Note:** A) Camera system
 
 ### 14. [multiple-choice] Why does the mBot Neo use encoder motors to drive its wheels?
 **Difficulty:** average
@@ -226,6 +238,7 @@ B) To provide precise control over movement
 C) To emit sound echoes
 D) To store solar energy
 **Answer:** B
+**Note:** B) To provide precise control over movement
 
 ### 15. [true-false] Common robot movement systems include wheels, tracks, and legs.
 **Difficulty:** easy
