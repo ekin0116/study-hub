@@ -1034,9 +1034,357 @@ function renderIdentityTab() {
   ].join("\n");
 }
 
+function parseOcrTableText(rawText) {
+  const lines = String(rawText || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (!lines.length) return [];
+  return lines
+    .filter((l) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(l))
+    .map((line) => {
+      if (line.includes("|")) {
+        return line
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+      }
+      if (line.includes("\t")) {
+        return line.split("\t").map((c) => c.trim());
+      }
+      return line.split(/\s{2,}/).map((c) => c.trim());
+    });
+}
+
+function serializeMarkdownTable(rows, headerMode = "empty") {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  const colCount = Math.max(1, ...rows.map((r) => (Array.isArray(r) ? r.length : 1)));
+  const norm = (r) =>
+    Array.from({ length: colCount }, (_, i) => String((r && r[i]) || "").trim());
+  const sep = "| " + Array.from({ length: colCount }, () => "---").join(" | ") + " |";
+  const formatRow = (r) => "| " + norm(r).join(" | ") + " |";
+  if (headerMode === "with" && rows.length >= 1) {
+    return [formatRow(rows[0]), sep, ...rows.slice(1).map(formatRow)].join("\n");
+  }
+  if (headerMode === "none") {
+    return rows.map(formatRow).join("\n");
+  }
+  const emptyHead = "| " + Array.from({ length: colCount }, () => "").join(" | ") + " |";
+  return [emptyHead, sep, ...rows.map(formatRow)].join("\n");
+}
+
+function buildGeneratedMarkdown(g) {
+  syncMdGenDerived(g);
+  const fm = [
+    "---",
+    "id: " + yamlScalar(g.id),
+    "title: " + yamlScalar(g.title),
+    "level_id: " + yamlScalar(g.levelId),
+    "level: " + yamlScalar(g.level),
+    "subject_id: " + yamlScalar(g.subjectId),
+    "subject: " + yamlScalar(g.subject),
+    "book_id: " + yamlScalar(g.bookId),
+    "book: " + yamlScalar(g.book),
+    "term: " + yamlScalar(g.term),
+    "language: " + yamlScalar(g.language),
+    "---"
+  ];
+  const parts = [fm.join("\n"), "# " + g.title];
+
+  if (String(g.readingBody || "").trim()) {
+    parts.push("## " + (g.readingHeading || "Full Lesson") + "\n" + String(g.readingBody).trim());
+  }
+
+  for (const card of g.cards || []) {
+    const heading = String(card.title || "").trim();
+    const body = String(card.body || "").trim();
+    const tblMd = serializeMarkdownTable(card.rows || [], card.headerMode || "empty");
+    if (!heading && !body && !tblMd) continue;
+    const secParts = [];
+    if (body) secParts.push(body);
+    if (tblMd) secParts.push(tblMd);
+    parts.push("## " + (heading || "Notes") + "\n" + secParts.join("\n\n"));
+  }
+
+  if ((g.questions || []).length > 0) {
+    const qBlocks = g.questions.map((q, idx) => {
+      const slug = String(q.typeSlug || "identification").trim() || "identification";
+      const lines = ["### " + (idx + 1) + ". [" + slug + "]"];
+      const promptParts = [];
+      if (slug === "pianpang" && String(q.sharedBank || "").trim()) {
+        promptParts.push("（" + String(q.sharedBank).trim() + "）");
+      } else if ((slug === "xuanliangci" || slug === "wanxingtiankong") && String(q.sharedBank || "").trim()) {
+        const prefixLabel = slug === "xuanliangci" ? "选量词：" : "选词：";
+        promptParts.push("（" + prefixLabel + String(q.sharedBank).trim() + "）");
+      }
+      if (String(q.prompt || "").trim()) promptParts.push(String(q.prompt).trim());
+      if (promptParts.length) lines.push(promptParts.join(" "));
+      if (String(q.image || "").trim()) {
+        lines.push("**Image:** " + String(q.image).trim());
+      }
+      if (slug !== "zuju" && String(q.pinyin || "").trim()) {
+        lines.push("**Pinyin:** " + String(q.pinyin).trim());
+      }
+      let ans = String(q.answer || "").trim();
+      if (slug === "lianxianchengzi" && String(q.rightPart || "").trim()) {
+        const comb = String(q.combinedChar || "").trim();
+        ans = comb ? String(q.rightPart).trim() + "（" + comb + "）" : String(q.rightPart).trim();
+      } else if (slug === "xuanliangci" || slug === "wanxingtiankong") {
+        ans = ans.replace(/\s*[;；]\s*/g, "；");
+      }
+      if (ans) lines.push("**Answer:** " + ans);
+      return lines.join("\n");
+    });
+    parts.push("## Questions\n\n" + qBlocks.join("\n\n"));
+  }
+
+  return parts.join("\n\n") + "\n";
+}
+
+function getMdGenTypeOrder(subjectId) {
+  const zhSlugs = [
+    "shengci", "zuci", "dapeiduanyu", "pianpang", "lianxianchengzi",
+    "xuanliangci", "xuancitiankong", "wanxingtiankong",
+    "zuju", "wanchengjuzi", "koutoubiaoda", "zuowen"
+  ];
+  const base = ["multiple-choice", "true-false", "modified-true-false", "identification", "matching", "fill-in-blanks", "short-essay"];
+  const customIds = (adminState.customTypes || []).filter((c) => !c.archived).map((c) => c.id);
+  const preset = SUBJECT_PRESETS.find((p) => p.id === subjectId);
+  const preferred = preset?.zhDept ? zhSlugs : base;
+  return Array.from(new Set([...preferred, ...base, ...customIds]));
+}
+
+function renderMdGenTab() {
+  const uiLang = getActiveUiLanguage();
+  const g = adminState.mdGen;
+  syncMdGenDerived(g);
+  const rawMd = buildGeneratedMarkdown(g);
+  const parsed = parseLessonMarkdown(rawMd, adminState.customTypes, adminState.appMeta);
+  const typeCounts = new Map();
+  const warnings = [];
+  const knownTypes = new Set(getMdGenTypeOrder(g.subjectId));
+
+  (g.questions || []).forEach((q, idx) => {
+    const slug = String(q.typeSlug || "identification").trim();
+    typeCounts.set(slug, (typeCounts.get(slug) || 0) + 1);
+    if (!knownTypes.has(slug)) {
+      warnings.push(t("admin.mdGen.warnUnknownType", { num: idx + 1, type: slug }, uiLang));
+    }
+    if (slug === "zuju" && String(q.pinyin || "").trim()) {
+      q.pinyin = "";
+      warnings.push(t("admin.mdGen.warnZujuPinyin", { num: idx + 1 }, uiLang));
+    }
+    const effectiveAns =
+      slug === "lianxianchengzi"
+        ? String(q.rightPart || q.answer || "").trim()
+        : String(q.answer || "").trim();
+    if (!effectiveAns) {
+      warnings.push(t("admin.mdGen.warnMissingAnswer", { num: idx + 1 }, uiLang));
+    }
+  });
+
+  const levelOpts = Array.from({ length: 12 }, (_, i) => {
+    const id = "grade-" + (i + 1);
+    return '<option value="' + id + '"' + (g.levelId === id ? " selected" : "") + ">Grade " + (i + 1) + "</option>";
+  }).join("");
+
+  const subjectOpts = SUBJECT_PRESETS.map(
+    (p) => '<option value="' + p.id + '"' + (g.subjectId === p.id ? " selected" : "") + ">" + escapeHtml(p.id + " — " + p.label) + "</option>"
+  ).join("");
+  const curPreset = SUBJECT_PRESETS.find((p) => p.id === g.subjectId) || SUBJECT_PRESETS[0];
+  const altChips = (curPreset.alts || [])
+    .map(
+      (alt) =>
+        '<button type="button" class="btn btn-sm" data-mdgen-subject-alt="' + escapeHtml(alt) + '">' + escapeHtml(alt) + "</button>"
+    )
+    .join("");
+
+  const termChips = TERM_PRESET_GROUPS.flat()
+    .map(
+      (tm) =>
+        '<button type="button" class="btn btn-sm" data-mdgen-term-pick="' + escapeHtml(tm) + '">' + escapeHtml(tm) + "</button>"
+    )
+    .join("");
+
+  const viewSwitcher =
+    '<div class="action-bar" style="margin-bottom:12px;">' +
+    '<button type="button" class="btn btn-sm ' + (g.viewMode === "edit" ? "btn-primary" : "") + '" data-mdgen-view="edit">' + escapeHtml(t("admin.mdGen.viewEdit", {}, uiLang)) + "</button>" +
+    '<button type="button" class="btn btn-sm ' + (g.viewMode === "preview" ? "btn-primary" : "") + '" data-mdgen-view="preview">' + escapeHtml(t("admin.mdGen.viewPreview", {}, uiLang)) + "</button>" +
+    '<button type="button" class="btn btn-sm ' + (g.viewMode === "raw" ? "btn-primary" : "") + '" data-mdgen-view="raw">' + escapeHtml(t("admin.mdGen.viewRaw", {}, uiLang)) + "</button>" +
+    '<span class="badge" style="margin-left:auto;">' + escapeHtml(t("admin.mdGen.itemCountBadge", { count: parsed.items.length }, uiLang)) + "</span>" +
+    "</div>";
+
+  let stageHtml = "";
+  if (g.viewMode === "raw") {
+    stageHtml = '<textarea class="mono" readonly style="min-height:320px;width:100%;">' + escapeHtml(rawMd) + "</textarea>";
+  } else if (g.viewMode === "preview") {
+    const countPills = [...typeCounts.entries()]
+      .map(([k, v]) => '<span class="badge">' + escapeHtml(k + ": " + v) + "</span>")
+      .join(" ");
+    const warnHtml = warnings.length
+      ? '<div class="notice notice-warning" style="margin:10px 0;">' + warnings.map((w) => "<div>" + escapeHtml(w) + "</div>").join("") + "</div>"
+      : "";
+    const previewItems = parsed.items
+      .map(
+        (it, i) =>
+          '<div style="padding:8px 0;border-bottom:1px solid var(--border,#e5e7eb);"><strong>' +
+          (i + 1) + ". [" + escapeHtml(it.typeId) + "]</strong> " +
+          escapeHtml(it.prompt) +
+          (it.answer ? '<div style="font-size:0.88rem;color:var(--text-muted);">→ ' + escapeHtml(it.answer) + "</div>" : "") +
+          "</div>"
+      )
+      .join("");
+    stageHtml =
+      '<div style="margin-bottom:8px;"><strong>' + escapeHtml(parsed.meta.lessonTitle) + '</strong> <small class="mono">(' + escapeHtml(parsed.meta.lessonId) + ")</small></div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' + countPills + "</div>" +
+      warnHtml +
+      previewItems;
+  } else {
+    const formulaBar = FORMULA_QUICK_SYMBOLS.map(
+      (sym) => '<button type="button" class="btn btn-sm" data-mdgen-insert-sym="' + escapeHtml(sym) + '">' + escapeHtml(sym) + "</button>"
+    ).join("");
+    const cardTitleChips = CARD_TITLE_QUICK_PICKS.map(
+      (lbl) => '<button type="button" class="btn btn-sm" data-mdgen-card-pick="' + escapeHtml(lbl) + '">' + escapeHtml(lbl) + "</button>"
+    ).join("");
+
+    const cardsHtml = (g.cards || [])
+      .map((card, cIdx) => {
+        const rows = card.rows || [];
+        const expectedCols = rows[0] ? rows[0].length : 0;
+        const mismatchHtml = rows
+          .map((r, rIdx) =>
+            rIdx > 0 && r.length !== expectedCols
+              ? '<div class="notice notice-warning" style="margin-top:4px;">' +
+                escapeHtml(t("admin.mdGen.rowMismatchWarn", { row: rIdx + 1, cols: r.length, expected: expectedCols }, uiLang)) +
+                "</div>"
+              : ""
+          )
+          .join("");
+        const colControls =
+          expectedCols > 0
+            ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' +
+              Array.from({ length: expectedCols }, (_, col) =>
+                '<span class="badge" style="display:inline-flex;align-items:center;gap:4px;">' +
+                "C" + (col + 1) +
+                (col > 0 ? ' <button type="button" class="btn btn-sm" data-mdgen-col-swap="' + cIdx + ":" + col + ':-1">←</button>' : "") +
+                (col < expectedCols - 1 ? ' <button type="button" class="btn btn-sm" data-mdgen-col-swap="' + cIdx + ":" + col + ':1">→</button>' : "") +
+                ' <button type="button" class="btn btn-sm btn-danger" style="margin-left:6px;" data-mdgen-col-del="' + cIdx + ":" + col + '">×</button>' +
+                "</span>"
+              ).join("") +
+              "</div>"
+            : "";
+        return (
+          '<div style="border:1px solid var(--border,#cbd5e1);border-radius:8px;padding:10px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
+          '<input type="text" data-mdgen-card-field="' + cIdx + ':title" value="' + escapeHtml(card.title || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.cardTitlePlaceholder", {}, uiLang)) + '" style="flex:1;">' +
+          '<button type="button" class="btn btn-sm btn-danger" style="margin-left:8px;" data-mdgen-card-del="' + cIdx + '">' + escapeHtml(t("common.delete", {}, uiLang)) + "</button>" +
+          "</div>" +
+          '<textarea data-mdgen-card-field="' + cIdx + ':body" placeholder="' + escapeHtml(t("admin.mdGen.cardBodyPlaceholder", {}, uiLang)) + '" style="min-height:64px;width:100%;margin-bottom:6px;">' + escapeHtml(card.body || "") + "</textarea>" +
+          '<textarea data-mdgen-card-ocr="' + cIdx + '" placeholder="' + escapeHtml(t("admin.mdGen.ocrPastePlaceholder", {}, uiLang)) + '" style="min-height:64px;width:100%;">' + escapeHtml(card.ocrRaw || "") + "</textarea>" +
+          '<div style="margin-top:6px;">' +
+          '<select data-mdgen-card-field="' + cIdx + ':headerMode">' +
+          '<option value="empty"' + ((card.headerMode || "empty") === "empty" ? " selected" : "") + ">" + escapeHtml(t("admin.mdGen.headerModeEmpty", {}, uiLang)) + "</option>" +
+          '<option value="with"' + (card.headerMode === "with" ? " selected" : "") + ">" + escapeHtml(t("admin.mdGen.headerModeWith", {}, uiLang)) + "</option>" +
+          '<option value="none"' + (card.headerMode === "none" ? " selected" : "") + ">" + escapeHtml(t("admin.mdGen.headerModeNone", {}, uiLang)) + "</option>" +
+          "</select></div>" +
+          colControls +
+          mismatchHtml +
+          "</div>"
+        );
+      })
+      .join("");
+
+    const slugList = getMdGenTypeOrder(g.subjectId);
+    const questionsHtml = (g.questions || [])
+      .map((q, qIdx) => {
+        const slug = String(q.typeSlug || "identification");
+        const slugOpts = slugList
+          .map((s) => '<option value="' + escapeHtml(s) + '"' + (slug === s ? " selected" : "") + ">" + escapeHtml(s) + "</option>")
+          .join("");
+        const showBank = slug === "pianpang" || slug === "xuanliangci" || slug === "wanxingtiankong";
+        const isLianxian = slug === "lianxianchengzi";
+        return (
+          '<div style="border:1px solid var(--border,#cbd5e1);border-radius:8px;padding:10px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
+          "<strong>#" + (qIdx + 1) + "</strong>" +
+          '<select data-mdgen-q-field="' + qIdx + ':typeSlug" style="flex:1;">' + slugOpts + "</select>" +
+          '<button type="button" class="btn btn-sm btn-danger" style="margin-left:8px;" data-mdgen-q-del="' + qIdx + '">' + escapeHtml(t("common.delete", {}, uiLang)) + "</button>" +
+          "</div>" +
+          (showBank
+            ? '<input type="text" data-mdgen-q-field="' + qIdx + ':sharedBank" value="' + escapeHtml(q.sharedBank || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.sharedBankPlaceholder", {}, uiLang)) + '" style="width:100%;margin-bottom:6px;">'
+            : "") +
+          '<textarea data-mdgen-q-field="' + qIdx + ':prompt" placeholder="Prompt" style="min-height:56px;width:100%;margin-bottom:6px;">' + escapeHtml(q.prompt || "") + "</textarea>" +
+          '<input type="text" data-mdgen-q-field="' + qIdx + ':image" value="' + escapeHtml(q.image || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.imagePlaceholder", { id: g.id }, uiLang)) + '" style="width:100%;margin-bottom:6px;">' +
+          (slug !== "zuju"
+            ? '<input type="text" data-mdgen-q-field="' + qIdx + ':pinyin" value="' + escapeHtml(q.pinyin || "") + '" placeholder="Pinyin" style="width:100%;margin-bottom:6px;">'
+            : "") +
+          (isLianxian
+            ? '<div class="two-col-grid"><input type="text" data-mdgen-q-field="' + qIdx + ':rightPart" value="' + escapeHtml(q.rightPart || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.rightPartPlaceholder", {}, uiLang)) + '"><input type="text" data-mdgen-q-field="' + qIdx + ':combinedChar" value="' + escapeHtml(q.combinedChar || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.combinedCharPlaceholder", {}, uiLang)) + '"></div>'
+            : '<input type="text" data-mdgen-q-field="' + qIdx + ':answer" value="' + escapeHtml(q.answer || "") + '" placeholder="' + escapeHtml(t("admin.mdGen.answerPlaceholder", {}, uiLang)) + '" style="width:100%;">') +
+          "</div>"
+        );
+      })
+      .join("");
+    stageHtml =
+      '<div class="three-col-grid">' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.levelIdLabel", {}, uiLang)) + '</label><select data-mdgen-field="levelId">' + levelOpts + "</select></div>" +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.levelDisplayLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="level" value="' + escapeHtml(g.level) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.subjectPresetLabel", {}, uiLang)) + '</label><select data-mdgen-field="subjectId">' + subjectOpts + "</select></div>" +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.subjectDisplayLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="subject" value="' + escapeHtml(g.subject) + '">' + (altChips ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">' + altChips + "</div>" : "") + "</div>" +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.abbrLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="abbr" value="' + escapeHtml(g.abbr) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.slugLabel", {}, uiLang)) + '</label><input type="text" class="mono" data-mdgen-field="bookGradeSlug" value="' + escapeHtml(g.bookGradeSlug) + '"></div>' +
+      "</div>" +
+      '<div class="action-bar" style="margin-bottom:10px;align-items:center;">' +
+      '<button type="button" class="btn btn-sm ' + (g.groupMode === "chapter" ? "btn-primary" : "") + '" data-mdgen-gmode="chapter">' + escapeHtml(t("admin.mdGen.modeChapter", {}, uiLang)) + "</button>" +
+      '<button type="button" class="btn btn-sm ' + (g.groupMode === "book" ? "btn-primary" : "") + '" data-mdgen-gmode="book">' + escapeHtml(t("admin.mdGen.modeBook", {}, uiLang)) + "</button>" +
+      '<label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"><input type="checkbox" data-mdgen-field="isReview"' + (g.isReview ? " checked" : "") + "> " + escapeHtml(t("admin.mdGen.reviewToggle", {}, uiLang)) + "</label>" +
+      "</div>" +
+      '<div class="three-col-grid">' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.groupNumLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="groupNum" value="' + escapeHtml(g.groupNum) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.groupNameLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="groupName" value="' + escapeHtml(g.groupName) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.lessonNumLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="lessonNum" value="' + escapeHtml(g.lessonNum) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.lessonNameLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="lessonName" value="' + escapeHtml(g.lessonName) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.lessonSlugLabel", {}, uiLang)) + '</label><input type="text" class="mono" data-mdgen-field="lessonSlug" value="' + escapeHtml(g.lessonSlug) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.termLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="term" value="' + escapeHtml(g.term) + '"></div>' +
+      "</div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + termChips + "</div>" +
+      '<div class="three-col-grid">' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.idLabel", {}, uiLang)) + '</label><input type="text" class="mono" data-mdgen-field="id" value="' + escapeHtml(g.id) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.filenameLabel", {}, uiLang)) + '</label><input type="text" class="mono" data-mdgen-field="filename" value="' + escapeHtml(g.filename) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.titleLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="title" value="' + escapeHtml(g.title) + '"></div>' +
+      "</div>" +
+      '<div class="two-col-grid">' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.readingHeadingLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="readingHeading" value="' + escapeHtml(g.readingHeading) + '"></div>' +
+      '  <div class="field"><label>' + escapeHtml(t("admin.mdGen.langLabel", {}, uiLang)) + '</label><input type="text" data-mdgen-field="language" value="' + escapeHtml(g.language) + '"></div>' +
+      "</div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">' + formulaBar + "</div>" +
+      '<div class="field"><label>' + escapeHtml(t("admin.mdGen.readingBodyLabel", {}, uiLang)) + '</label><textarea data-mdgen-field="readingBody" style="min-height:110px;">' + escapeHtml(g.readingBody) + "</textarea></div>" +
+      '<h3 style="margin:12px 0 6px;">' + escapeHtml(t("admin.mdGen.cardsHeading", {}, uiLang)) + "</h3>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">' + cardTitleChips + "</div>" +
+      cardsHtml +
+      '<button type="button" class="btn btn-sm" id="mdGenAddCardBtn" style="margin-bottom:12px;">' + escapeHtml(t("admin.mdGen.addCardBtn", {}, uiLang)) + "</button>" +
+      '<h3 style="margin:12px 0 6px;">' + escapeHtml(t("admin.mdGen.questionsHeading", {}, uiLang)) + "</h3>" +
+      questionsHtml +
+      '<button type="button" class="btn btn-sm" id="mdGenAddQuestionBtn">' + escapeHtml(t("admin.mdGen.addQuestionBtn", {}, uiLang)) + "</button>";
+  }
+
+  return (
+    '<h2 class="card-title" style="margin-bottom:10px;">' + escapeHtml(t("admin.mdGen.title", {}, uiLang)) + "</h2>" +
+    viewSwitcher +
+    stageHtml +
+    '<div class="action-bar" style="margin-top:14px;">' +
+    '  <button type="button" class="btn btn-primary" id="mdGenPushToUploadBtn">' + escapeHtml(t("admin.mdGen.pushToUploadBtn", {}, uiLang)) + "</button>" +
+    '  <button type="button" class="btn btn-danger" id="mdGenClearDraftBtn" style="margin-left:auto;">' + escapeHtml(t("admin.mdGen.clearDraftBtn", {}, uiLang)) + "</button>" +
+    "</div>"
+  );
+}
+
 function renderAdminActiveTab() {
   const stage = document.getElementById("adminTabStage");
   if (adminState.activeTab === "github") stage.innerHTML = renderGithubTab();
+  else if (adminState.activeTab === "mdGen") stage.innerHTML = renderMdGenTab();
   else if (adminState.activeTab === "upload") stage.innerHTML = renderUploadTab();
   else if (adminState.activeTab === "taxonomy") stage.innerHTML = renderTaxonomyTab();
   else if (adminState.activeTab === "customTypes") stage.innerHTML = renderCustomTypesTab();
