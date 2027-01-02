@@ -837,7 +837,12 @@ async function renderStudyGuideView() {
           <h3>${escapeHtml(t("exports.textbookQaKey", {}, uiLang))}</h3>
           ${(les.items || [])
             .map((item, idx) => {
-              const ans = item.pattern === "pair-matching" ? (item.pairs || []).map((p) => `${p.left} → ${p.right}`).join("; ") : item.pattern === "binary-correction" && item.replacement ? `${item.answer} (${item.replacement})` : item.answer || item.sampleAnswer || "";
+              const ans =
+                item.pattern === "pair-matching"
+                  ? (item.pairs || []).map((p) => `${p.left} → ${p.right}`).join("; ")
+                  : item.pattern === "binary-correction" && item.replacement
+                  ? `${formatBinaryChoiceLabel(item.answer, item, m)} (${item.replacement})`
+                  : localizeBinaryDisplayText(item.answer || item.sampleAnswer || "", item, m);
               return `
                 <div style="padding:8px 0;border-bottom:1px solid var(--border-subtle);">
                   <div><strong>${idx + 1}.</strong> ${formatPromptHtml(item.prompt)}</div>
