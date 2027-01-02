@@ -492,17 +492,16 @@ export function validateLessonMarkdown(mdText, customTypes = [], readingConfig =
           issues.push(`${label}: Answer "${item.answer}" does not match any choice label.`);
         }
       }
-    } else if (item.pattern === "binary-choice") {
-      const low = item.answer.trim().toLowerCase();
-      if (low !== "true" && low !== "false" && low !== "t" && low !== "f") {
-        issues.push(`${label}: True or False answer must be True or False.`);
+    } else if (item.pattern === "binary-choice" || item.pattern === "binary-correction") {
+      const low = item.answer.normalize("NFC").trim().toLowerCase();
+      const trueTokens = new Set(["true", "t", "yes", "tama", "是", "对", "對"]);
+      const falseTokens = new Set(["false", "f", "no", "mali", "非", "错", "錯"]);
+      if (!trueTokens.has(low) && !falseTokens.has(low)) {
+        issues.push(
+          `${label}: ${item.pattern === "binary-correction" ? "Modified True or False" : "True or False"} answer must be True or False.`
+        );
       }
-    } else if (item.pattern === "binary-correction") {
-      const low = item.answer.trim().toLowerCase();
-      if (low !== "true" && low !== "false" && low !== "t" && low !== "f") {
-        issues.push(`${label}: Modified True or False answer must be True or False.`);
-      }
-      if ((low === "false" || low === "f") && !item.replacement) {
+      if (item.pattern === "binary-correction" && falseTokens.has(low) && !item.replacement) {
         issues.push(`${label}: Modified True or False item is False and requires **Replacement:**.`);
       }
     } else if (item.pattern === "pair-matching") {
