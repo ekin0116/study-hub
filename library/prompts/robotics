@@ -36,17 +36,21 @@
 ### 4. 题目区（标题固定写 `## Questions`，含原书题 + 大量客观拓展题）
 1. **先完整收录原书测评题**：按顺序录入 `ASSESSMENT TIME!` 全部题目（`**Source:** Assessment Time p. X`），
    并将 `GUIDED ACTIVITIES` 部件对照表转成 1 组 `[matching]` 配对题。
-2. **再根据本课概念与硬件说明补充拓展练习题**：紧接原书题之后继续连续编号，
-   `**Source:**` 统一标注 `Extra Practice`，重点扩充客观自动计分题型（`short-essay` 保持少量）：
-   - `[multiple-choice]`（8～10 题）：列出 `A)`、`B)`、`C)`、`D)`，`**Answer:**` 写单个字母。
-   - `[true-false]`（6～8 题）：`**Answer:**` 写 `True` 或 `False`。
+2. **再根据本课正文与数据表补充拓展练习题**：紧接原书题之后继续连续编号，
+   `**Source:**` 统一标注 `Extra Practice`，重点扩充客观与自动计分题型（`short-essay` 保持少量）：
+   - `[multiple-choice]`（8～10 题）：列出 `A)`、`B)`、`C)`、`D)` 选项，`**Answer:**` 写单个字母，
+     并紧跟一行 `**Note:** <字母>) <正确选项全文>`（例如 `**Note:** D) 9 months`），
+     方便在 Study Guide 和答案卷里直接看到选项内容（原书选择题同样遵守此规则）。
+   - `[true-false]`（6～8 题）：`**Answer:**` 写 `True` 或 `False`；
+     当答案为 `False` 时，紧跟一行 `**Note:** <为什么错，以及正确的说法/答案>`
+     （原书判断题同样遵守此规则，答案为 `True` 时可不写 `**Note:**`）。
    - `[modified-true-false]`（6～8 题）：用 `==目标词==` 标出待判词；
      `**Answer:**` 写 `True` 或 `False`，为 `False` 时另起一行写 `**Replacement:** 正确词`。
-   - `[matching]`（2～3 组，每组 5～6 对）：硬件部件 ↔ 所属系统 / 功能 / 日常类比，
+   - `[matching]`（2～3 组，每组 5～6 对）：概念、部件、属性或数值配对，
      `**Pairs:**` 下逐行写 `- 左侧 -> 右侧`。
-   - `[identification]`（8～10 题）：传感器、控制器、电源类型或硬件名称填空；
-     多空题各空用 `____`，`**Answer:**` 按顺序用中文分号 `；` 分隔。
-   - `[short-essay]`（1～2 题）：紧扣本课原理对比（如超声波与红外传感器区别、移动与固定机器人电源选择）。
+   - `[identification]`（8～10 题）：术语填空、读表查值或单位换算/比例计算；
+     多空题各空用 `____`，`**Answer:**` 按顺序用中文分号 `；` 分隔（数值题带单位）。
+   - `[short-essay]`（1～2 题）：紧扣本课原理与重要图注的解释题，`**Answer:**` 给要点式参考答案。
 3. **通用字段要求**：每道题标题格式为 `### 题号. [type-slug] 题干`（题号从 `1` 连续递增），
    每题必须带 `**Difficulty:** easy`、`average` 或 `difficult` 以及 `**Source:**`。
 
