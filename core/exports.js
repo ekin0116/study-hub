@@ -1582,9 +1582,13 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
             ]);
             blocks.push({ kind: "table", headers: [], rows: pairRows, keepTogether: true });
           } else if (item.pattern === "binary-choice") {
-            blocks.push({ kind: "paragraph", text: "[ ] True   [ ] False" });
+            const trueLbl = formatBinaryChoiceLabel("True", item);
+            const falseLbl = formatBinaryChoiceLabel("False", item);
+            blocks.push({ kind: "paragraph", text: `[ ] ${trueLbl}   [ ] ${falseLbl}` });
           } else if (item.pattern === "binary-correction") {
-            blocks.push({ kind: "paragraph", text: `[ ] True   [ ] False   ${t("report.colReplacement", {}, uiLang)}: __________________` });
+            const trueLbl = formatBinaryChoiceLabel("True", item);
+            const falseLbl = formatBinaryChoiceLabel("False", item);
+            blocks.push({ kind: "paragraph", text: `[ ] ${trueLbl}   [ ] ${falseLbl}   ${t("report.colReplacement", {}, uiLang)}: __________________` });
           } else {
             blocks.push({
               kind: "answerBlank",
