@@ -57,3 +57,15 @@
    - `[short-essay]`（1～2 题）：紧扣本课原理与重要图注的解释题，`**Answer:**` 给要点式参考答案。
 3. **通用字段要求**：每道题标题格式为 `### 题号. [type-slug] 题干`（题号从 `1` 连续递增），
    每题必须带 `**Difficulty:** easy`、`average` 或 `difficult` 以及 `**Source:**`。
+
+### 5. 当上传的是整章复习页（Chapter Review）时自动启用
+- 如果上传的页面标题含 `Chapter Review`（而不是单课 `Lesson`），按下面规则切换，其余规范保持不变：
+  1. `id` 沿用 `<书名年级slug>-<ch两位补零>-review-<chapter-slug>`，
+     `title` 写为 `"Chapter X - Chapter Review"`（按实际章号填写）。
+  2. 将整章 `Visual Summary`（各课一句话总结）按条收进 `## Story Summary`；
+     跳过 `Foldables`、`Log On` 链接以及需要查外部资料做海报/图表的 `Performance Assessment`。
+  3. `Vocabulary` 选词填空用 `[identification]`，每小题保留完整括号词库（词间用空格隔开）；
+     `Skills and Concepts` 中带 `True or False ... Explain` 的题拆成一道 `[modified-true-false]`
+     （自动计分）和一道原因简答 `[short-essay]`。
+  4. 原书题全部录完后，紧接着按第 4 节的题量继续补充覆盖全章各课的客观拓展题，
+     `**Source:**` 统一标注 `Extra Practice`。
