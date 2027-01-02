@@ -124,9 +124,29 @@ function splitSlashVariants(answerKey) {
 }
 
 function normalizeBinary(val) {
-  const low = String(val || "").trim().toLowerCase();
-  if (low === "true" || low === "t" || low === "yes" || low === "tama") return "true";
-  if (low === "false" || low === "f" || low === "no" || low === "mali") return "false";
+  const low = String(val || "").normalize("NFC").trim().toLowerCase();
+  if (
+    low === "true" ||
+    low === "t" ||
+    low === "yes" ||
+    low === "tama" ||
+    low === "是" ||
+    low === "对" ||
+    low === "對"
+  ) {
+    return "true";
+  }
+  if (
+    low === "false" ||
+    low === "f" ||
+    low === "no" ||
+    low === "mali" ||
+    low === "非" ||
+    low === "错" ||
+    low === "錯"
+  ) {
+    return "false";
+  }
   return "";
 }
 
