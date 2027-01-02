@@ -741,6 +741,8 @@ function renderAdminTopbar() {
   langSel.options[0].textContent = t("appearance.langSystem", {}, uiLang);
 
   document.getElementById("tabBtnGithub").textContent = t("admin.navGithub", {}, uiLang);
+  const mdGenTabBtn = document.getElementById("tabBtnMdGen");
+  if (mdGenTabBtn) mdGenTabBtn.textContent = t("admin.navMdGen", {}, uiLang);
   document.getElementById("tabBtnUpload").textContent = t("admin.navUpload", {}, uiLang);
   document.getElementById("tabBtnTaxonomy").textContent = t("admin.navTaxonomy", {}, uiLang);
   document.getElementById("tabBtnCustomTypes").textContent = t("admin.navCustomTypes", {}, uiLang);
@@ -801,7 +803,7 @@ function renderUploadTab() {
   const levelOpts = levels
     .map((l) => '<option value="' + escapeHtml(l.id) + '"' + (d.levelId === l.id ? " selected" : "") + ">" + escapeHtml(l.name) + "</option>")
     .join("");
-  const langOpts = ["en", "fil", "en-fil", "zh", "zh-en"]
+  const langOpts = ["en", "fil", "fil-en", "en-fil", "zh", "zh-en"]
     .map((code) => '<option value="' + code + '"' + (d.language === code ? " selected" : "") + ">" + escapeHtml(t("lessonLanguages." + code, {}, uiLang)) + "</option>")
     .join("");
 
@@ -816,7 +818,7 @@ function renderUploadTab() {
     '  <div class="field"><label for="upLang">' + escapeHtml(t("admin.lessonLanguage", {}, uiLang)) + '</label><select id="upLang">' + langOpts + "</select></div>",
     "</div>",
     '<div class="field"><label for="upPath">' + escapeHtml(t("admin.filePath", {}, uiLang)) + '</label><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="upPath" class="mono" value="' + escapeHtml(d.path) + '"><button type="button" class="btn btn-sm" id="upRegenPathBtn" style="white-space:nowrap;">↻ Auto</button></div></div>',
-    '<div class="action-bar" style="margin-bottom:10px;"><input type="file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden"><button type="button" class="btn btn-sm" id="upChooseFileBtn">' + escapeHtml(t("admin.chooseMdFile", {}, uiLang)) + '</button><button type="button" class="btn btn-sm" id="upClearMdBtn">' + escapeHtml(t("admin.clearMdText", {}, uiLang)) + "</button></div>",
+    '<div class="action-bar" style="margin-bottom:10px;"><input type=file" id="upFileInput" accept=".md,.markdown,text/markdown,text/plain" class="hidden"><button type="button" class="btn btn-sm" id="upChooseFileBtn">' + escapeHtml(t("admin.chooseMdFile", {}, uiLang)) + '</button>'<button type="button" class="btn btn-sm btn-danger" id="upClearMdBtn" style="margin-left:auto;">' + escapeHtml(t("admin.clearMdText", {}, uiLang)) + "</button></div>",
     '<div class="field"><label for="upMarkdown">' + escapeHtml(t("admin.pasteOrEditMd", {}, uiLang)) + '</label><textarea id="upMarkdown" class="mono" style="min-height:220px;">' + escapeHtml(d.markdown) + "</textarea></div>",
     valBox,
     '<div class="action-bar"><button type="button" class="btn" id="upValidateBtn">' + escapeHtml(t("admin.validateBtn", {}, uiLang)) + '</button><button type="button" class="btn btn-primary" id="upCommitBtn"' + (!val?.valid ? " disabled" : "") + ">" + escapeHtml(t("admin.uploadCommitBtn", {}, uiLang)) + "</button></div>"
@@ -1160,6 +1162,8 @@ function bindAdminEvents() {
       setAdminStatus(t("common.ready", {}, uiLang), "success");
       renderAdminActiveTab();
     } else if (btn.id === "ghClearTokenBtn") {
+      const hasToken = Boolean(getAdminGithubConfig().token);
+      if (!confirmAdminAction("admin.confirmClearToken", {}, hasToken)) return;
       clearAdminGithubToken();
       setAdminStatus(t("admin.clearToken", {}, uiLang), "info");
       renderAdminActiveTab();
@@ -1185,6 +1189,7 @@ function bindAdminEvents() {
     } else if (btn.id === "upChooseFileBtn") {
       document.getElementById("upFileInput").click();
     } else if (btn.id === "upClearMdBtn") {
+      if (!confirmAdminAction("admin.confirmClearMd", {}, Boolean(adminState.uploadDraft.markdown.trim()))) return;
       adminState.uploadDraft.markdown = "";
       adminState.uploadDraft.validation = null;
       const mdEl = document.getElementById("upMarkdown");
@@ -1279,7 +1284,7 @@ function bindAdminEvents() {
     } else if (btn.dataset.deleteLoggedPath) {
       const targetPath = btn.dataset.deleteLoggedPath;
       const targetId = btn.dataset.deleteLoggedId;
-      if (!confirm("Delete " + targetPath + " from GitHub and remove it from catalog.json?")) return;
+      if (!confirmAdminAction("admin.confirmDeleteLesson", { path: targetPath }, true)) return;
       try {
         await githubDeleteFile(targetPath, "Delete lesson file: " + targetPath);
         adminState.catalog.lessons = (adminState.catalog.lessons || []).filter(
@@ -1306,7 +1311,7 @@ function bindAdminEvents() {
       }
     } else if (btn.dataset.deleteUnloggedPath) {
       const targetPath = btn.dataset.deleteUnloggedPath;
-      if (!confirm("Delete unlogged file " + targetPath + " from GitHub?")) return;
+      if (!confirmAdminAction("admin.confirmDeleteUnlogged", { path: targetPath }, true)) return;
       try {
         await githubDeleteFile(targetPath, "Delete unlogged lesson file: " + targetPath);
         if (adminState.repoAudit.scanned) await runRepoAudit();
@@ -1318,6 +1323,7 @@ function bindAdminEvents() {
     } else if (btn.dataset.removeMissingId || btn.dataset.removeMissingPath) {
       const missingId = btn.dataset.removeMissingId;
       const missingPath = btn.dataset.removeMissingPath;
+      if (!confirmAdminAction("admin.confirmRemoveMissing", { path: missingPath }, true)) return;
       try {
         adminState.catalog.lessons = (adminState.catalog.lessons || []).filter(
           (l) => !(l.id === missingId && String(l.path || "").trim() === missingPath)
