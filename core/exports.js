@@ -1025,8 +1025,14 @@ export function buildScoreReportHtml(report, options = {}) {
         <tr>
           <td>${idx + 1}</td>
           <td><small>${escapeHtml(typeLabel)}</small><br>${formatPromptForPrint(r)}</td>
-          <td>${escapeHtml(r.studentDisplay || t("report.noAnswerGiven", {}, uiLang))}</td>
-          <td><strong>${escapeHtml(r.correctDisplay)}</strong>${
+          <td>${escapeHtml(
+            r.studentDisplay
+              ? localizeBinaryDisplayText(r.studentDisplay, r.rawItem || r, r.lessonMeta)
+              : t("report.noAnswerGiven", {}, uiLang)
+          )}</td>
+          <td><strong>${escapeHtml(
+            localizeBinaryDisplayText(r.correctDisplay, r.rawItem || r, r.lessonMeta)
+          )}</strong>${
             r.replacementDisplay ? `<br><small>${escapeHtml(t("report.colReplacement", {}, uiLang))}: ${escapeHtml(r.replacementDisplay)}</small>` : ""
           }</td>
           <td>${escapeHtml(r.pairTotalCount > 0 && r.status !== "override" ? `${statusText} (${r.pairMatchedCount}/${r.pairTotalCount})` : statusText)}</td>
@@ -1609,8 +1615,13 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
     const rows = (payload?.rows || []).map((r, idx) => [
       String(idx + 1),
       stripHighlightMarkup(r.prompt),
-      r.studentDisplay || t("report.noAnswerGiven", {}, uiLang),
-      r.replacementDisplay ? `${r.correctDisplay} (${r.replacementDisplay})` : r.correctDisplay,
+      r.studentDisplay
+        ? localizeBinaryDisplayText(r.studentDisplay, r.rawItem || r, r.lessonMeta)
+        : t("report.noAnswerGiven", {}, uiLang),
+      (() => {
+        const cor = localizeBinaryDisplayText(r.correctDisplay, r.rawItem || r, r.lessonMeta);
+        return r.replacementDisplay ? `${cor} (${r.replacementDisplay})` : cor;
+      })(),
       (() => {
         const base =
           r.status === "override"
