@@ -33,6 +33,54 @@ export function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+const ZH_BINARY_SUBJECTS = new Set([
+  "chinese",
+  "chinese-speaking",
+  "chinese-values",
+  "chinese-math"
+]);
+
+export function formatBinaryChoiceLabel(value, item = {}, lesson = null) {
+  const raw = String(value ?? "").trim();
+  const low = raw.toLowerCase();
+  const isTrue = low === "true" || low === "t";
+  const isFalse = low === "false" || low === "f";
+  if (!isTrue && !isFalse) return raw;
+
+  const typeId = String(item?.typeId || "").trim().toLowerCase();
+  if (typeId === "tama-o-mali" || typeId === "binagong-tama-o-mali") {
+    return isTrue ? "Tama" : "Mali";
+  }
+
+  const meta = lesson || item?.lessonMeta || {};
+  const lang = String(meta.language || "").trim();
+  const subId = String(meta.subjectId || "").trim().toLowerCase();
+  const isZhLesson =
+    lang === "zh" ||
+    lang === "zh-en" ||
+    lang === "zh-Hans" ||
+    lang === "zh-Hant" ||
+    ZH_BINARY_SUBJECTS.has(subId);
+  if (isZhLesson) {
+    return isTrue ? "是" : "非";
+  }
+
+  return isTrue ? "True" : "False";
+}
+
+export function localizeBinaryDisplayText(text, item = {}, lesson = null) {
+  const raw = String(text ?? "");
+  const isBinaryItem =
+    item?.pattern === "binary-choice" ||
+    item?.pattern === "binary-correction" ||
+    item?.typeId === "true-false" ||
+    item?.typeId === "modified-true-false" ||
+    item?.typeId === "tama-o-mali" ||
+    item?.typeId === "binagong-tama-o-mali";
+  if (!isBinaryItem) return raw;
+  return raw.replace(/\b(True|False)\b/gi, (m) => formatBinaryChoiceLabel(m, item, lesson));
+}
+
 export function resolveExportPageSpec(overrides = {}) {
   const prefs = getDevicePreferences();
   const paperSize = overrides.paperSize || prefs.paperSize || "folio";
@@ -723,8 +771,8 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
           item.pattern === "pair-matching"
             ? (item.pairs || []).map((p) => `${p.left} → ${p.right}`).join("; ")
             : item.pattern === "binary-correction" && item.replacement
-            ? `${item.answer} → ${item.replacement}`
-            : item.answer || item.sampleAnswer || "";
+            ? `${formatBinaryChoiceLabel(item.answer, item)} → ${item.replacement}`
+            : localizeBinaryDisplayText(item.answer || item.sampleAnswer || "", item);
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -917,9 +965,13 @@ export function buildBlankQuizAndAnswerKeyHtml(quizSet, mode = "blank", options 
             ) {
               answerArea = buildTianZiGeHtml(Math.max(4, String(item.answer || "").length));
             } else if (item.pattern === "binary-choice") {
-              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False</div>`;
+              const trueLbl = escapeHtml(formatBinaryChoiceLabel("True", item));
+              const falseLbl = escapeHtml(formatBinaryChoiceLabel("False", item));
+              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] ${trueLbl} &nbsp;&nbsp;&nbsp; [ &nbsp; ] ${falseLbl}</div>`;
             } else if (item.pattern === "binary-correction") {
-              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] True &nbsp;&nbsp;&nbsp; [ &nbsp; ] False &nbsp;&nbsp;|&nbsp;&nbsp; ${escapeHtml(
+              const trueLbl = escapeHtml(formatBinaryChoiceLabel("True", item));
+              const falseLbl = escapeHtml(formatBinaryChoiceLabel("False", item));
+              answerArea = `<div style="margin-top:4px;">[ &nbsp; ] ${trueLbl} &nbsp;&nbsp;&nbsp; [ &nbsp; ] ${falseLbl} &nbsp;&nbsp;|&nbsp;&nbsp; ${escapeHtml(
                 t("report.colReplacement", {}, uiLang)
               )}: <span class="export-answer-line"></span></div>`;
             } else {
@@ -1303,8 +1355,8 @@ export function buildExportDocumentBlocks(docType, payload, options = {}) {
           item.pattern === "pair-matching"
             ? (item.pairs || []).map((p) => `${p.left} -> ${p.right}`).join("; ")
             : item.pattern === "binary-correction" && item.replacement
-            ? `${item.answer} (${item.replacement})`
-            : item.answer || item.sampleAnswer || "";
+            ? `${formatBinaryChoiceLabel(item.answer, item)} -> ${item.replacement}`
+            : localizeBinaryDisplayText(item.answer || item.sampleAnswer || "", item);
         rows.push([String(num), les.meta?.lessonTitle || "", stripHighlightMarkup(item.prompt), ans]);
         num += 1;
       }
